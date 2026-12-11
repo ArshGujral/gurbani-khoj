@@ -2,11 +2,11 @@
  * Service worker for the Gurbani Khoj website (copied to dist/sw.js by finalize-web.ts).
  * - Files whose names carry a content hash (app code, fonts, icons, search index) never change, so
  *   they are served from the phone's cache first: later visits open without waiting for the network.
- * - The page itself and *.json settings files are fetched fresh when online, from the cache offline.
+ * - The page itself and *.json files are fetched fresh when online; offline, the saved copy is used.
  * - Database reads (HTTP range requests) are left to the browser.
  */
 const BASE = '__BASE__';
-const CACHE = 'gurbani-khoj-v1';
+const CACHE = 'gurbani-khoj-v2';
 const OLD_CACHE_PREFIX = 'gurbani-khoj-';
 const HASHED = /[.-][a-f0-9]{12,}\.[a-z0-9]+$/;
 
@@ -32,17 +32,41 @@ async function cacheFirst(request) {
   return response;
 }
 
-async function networkFirst(request, fallbackUrl) {
+/** Fresh from the network; the cached copy only when offline. */
+async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    // GitHub Pages answers links into the app (e.g. /shabad/...) with 404.html, which is the app itself
-    if (response.ok || (request.mode === 'navigate' && response.status === 404)) {
+    if (response.ok) {
       const cache = await caches.open(CACHE);
-      cache.put(fallbackUrl ?? request, response.clone());
+      cache.put(request, response.clone());
     }
     return response;
   } catch (error) {
-    const cached = await caches.match(fallbackUrl ?? request);
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+const APP_PAGE = `${BASE}/`;
+
+/**
+ * Pages: always the network when online. Offline, every address of the app opens the saved app page
+ * (GitHub Pages serves the app for links like /shabad/... with a 404 status, so only the start page
+ * is saved, and only when it is a real 200 HTML answer).
+ */
+async function navigate(request) {
+  try {
+    const response = await fetch(request);
+    const url = new URL(request.url);
+    const isAppPage = url.pathname === APP_PAGE || url.pathname === `${BASE}/index.html`;
+    if (isAppPage && response.ok && (response.headers.get('content-type') ?? '').includes('text/html')) {
+      const cache = await caches.open(CACHE);
+      cache.put(APP_PAGE, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await caches.match(APP_PAGE);
     if (cached) return cached;
     throw error;
   }
@@ -69,7 +93,7 @@ self.addEventListener('fetch', (event) => {
   if (path.startsWith('db/') && !path.endsWith('.json')) return; // database chunks: range reads
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, `${BASE}/index.html`));
+    event.respondWith(navigate(request));
   } else if (path.endsWith('.json')) {
     event.respondWith(networkFirst(request));
   } else if (HASHED.test(path) || path.startsWith('_expo/')) {
