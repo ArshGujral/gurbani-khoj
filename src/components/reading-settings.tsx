@@ -9,9 +9,13 @@ import { Button, Chip, SectionTitle, Segmented, ToggleRow, Txt } from '@/compone
 import { GURMUKHI_FONTS, HINDI_FONTS } from '@/constants/fonts';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
+import type { MatchPosition, SearchMode } from '@/lib/search/query';
 import {
   FONT_MAX,
   FONT_MIN,
+  MAX_HITS_CHOICES,
+  type KeyboardLanguage,
   TEXT_COLOURS,
   THEME_COLOUR,
   TRANSLATION_LABELS,
@@ -21,9 +25,12 @@ import {
   type ThemePreference,
   type TranslationKey,
 } from '@/lib/settings';
+import { SOURCE_NAMES } from '@/lib/sources';
 import { useSettings } from '@/providers/app-data';
 
 const THEMES = [
+  { value: 'frosted', label: 'Frosted' },
+  { value: 'frosted-dark', label: 'Frosted Dark' },
   { value: 'classic', label: 'Classic' },
   { value: 'dark', label: 'Dark' },
   { value: 'dark-cursive', label: 'Dark Cursive' },
@@ -40,6 +47,23 @@ const VIEWS = [
   { value: 'autoscroll', label: 'AutoScroll View' },
   { value: 'granth', label: 'Granth View' },
 ] as const satisfies readonly { value: ReadingView; label: string }[];
+
+const SEARCH_MODES = [
+  { value: 'first-letters', label: 'First letters' },
+  { value: 'words', label: 'Words' },
+  { value: 'ang', label: 'Ang' },
+] as const satisfies readonly { value: SearchMode; label: string }[];
+
+const QUERY_FORMATS = [
+  { value: 'start', label: 'Starts with (abc*)' },
+  { value: 'anywhere', label: 'Anywhere (*abc*)' },
+  { value: 'exact', label: 'Exact' },
+] as const satisfies readonly { value: MatchPosition; label: string }[];
+
+const KEYBOARD_LANGUAGES = [
+  { value: 'gurmukhi', label: 'Gurmukhi' },
+  { value: 'hindi', label: 'Hindi' },
+] as const satisfies readonly { value: KeyboardLanguage; label: string }[];
 
 const SIZE_STEP = 2;
 const MIN_SPEED = 1;
@@ -201,6 +225,44 @@ export function ReadingSettings() {
       <ToggleRow label="Granth view border" value={settings.granthBorder} onChange={(granthBorder) => update({ granthBorder })} />
       <Stepper label="Auto scroll speed" step={1} min={MIN_SPEED} max={MAX_SPEED} value={settings.autoScrollSpeed} onChange={(autoScrollSpeed) => update({ autoScrollSpeed })} />
       <ToggleRow label="Keep screen on while reading" value={settings.keepScreenOn} onChange={(keepScreenOn) => update({ keepScreenOn })} />
+    </>
+  );
+}
+
+/** Everything about how searching works: search type, matching, granths, results and keyboard. */
+export function SearchSettings() {
+  const [settings, update] = useSettings();
+
+  const toggleSource = (source: SourceId, isOn: boolean) => {
+    const next = ALL_SOURCES.filter((s) => (s === source ? isOn : settings.sources.includes(s)));
+    if (next.length > 0) update({ sources: next });
+  };
+
+  return (
+    <>
+      <SectionTitle>Search</SectionTitle>
+      <Labelled label="Search by">
+        <ChipRow options={SEARCH_MODES} value={settings.searchMode} onChange={(searchMode) => update({ searchMode })} />
+      </Labelled>
+      <Labelled label="Query format">
+        <ChipRow options={QUERY_FORMATS} value={settings.matchPosition} onChange={(matchPosition) => update({ matchPosition })} />
+      </Labelled>
+      <ToggleRow label="Fuzzy word matching (ignores vowel signs)" value={settings.fuzzy} onChange={(fuzzy) => update({ fuzzy })} />
+      <Labelled label="Main search max hits">
+        <ChipRow options={MAX_HITS_CHOICES.map((n) => ({ value: n, label: String(n) }))} value={settings.maxHits} onChange={(maxHits) => update({ maxHits })} />
+      </Labelled>
+      <ToggleRow label="One result per shabad" value={settings.onePerShabad} onChange={(onePerShabad) => update({ onePerShabad })} />
+
+      <SectionTitle>Granths to search</SectionTitle>
+      {ALL_SOURCES.map((source) => (
+        <ToggleRow key={source} label={SOURCE_NAMES[source].full} value={settings.sources.includes(source)} onChange={(isOn) => toggleSource(source, isOn)} />
+      ))}
+
+      <SectionTitle>Keyboard</SectionTitle>
+      <ToggleRow label="Enable built-in keyboard" value={settings.builtinKeyboard} onChange={(builtinKeyboard) => update({ builtinKeyboard })} />
+      <Labelled label="Keyboard language">
+        <ChipRow options={KEYBOARD_LANGUAGES} value={settings.keyboardLanguage} onChange={(keyboardLanguage) => update({ keyboardLanguage })} />
+      </Labelled>
     </>
   );
 }

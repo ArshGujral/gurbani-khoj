@@ -3,24 +3,12 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { GurbaniText } from '@/components/gurbani-text';
-import { ChipRow, Labelled, ReadingSettings } from '@/components/reading-settings';
-import { Button, Card, ListRow, Screen, SectionTitle, ToggleRow } from '@/components/ui';
+import { ChipRow, Labelled, ReadingSettings, SearchSettings } from '@/components/reading-settings';
+import { Button, Card, ListRow, Screen, SectionTitle } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { confirmAction } from '@/lib/dialogs';
-import { DEFAULT_SETTINGS, MAX_HITS_CHOICES, type FavoritesGroupBy, type KeyboardLanguage, type ShareFormat } from '@/lib/settings';
-import type { MatchPosition } from '@/lib/search/query';
+import { DEFAULT_SETTINGS, type FavoritesGroupBy, type ShareFormat } from '@/lib/settings';
 import { useSettings } from '@/providers/app-data';
-
-const KEYBOARD_LANGUAGES = [
-  { value: 'gurmukhi', label: 'Gurmukhi' },
-  { value: 'hindi', label: 'Hindi' },
-] as const satisfies readonly { value: KeyboardLanguage; label: string }[];
-
-const QUERY_FORMATS = [
-  { value: 'anywhere', label: 'Anywhere (*abc*)' },
-  { value: 'start', label: 'Starts with (abc*)' },
-  { value: 'exact', label: 'Exact' },
-] as const satisfies readonly { value: MatchPosition; label: string }[];
 
 const FAVORITE_FIELDS = [
   { value: 'shabad', label: 'Shabad' },
@@ -53,20 +41,7 @@ export default function SettingsScreen() {
 
       <ReadingSettings />
 
-      <SectionTitle>Keyboard</SectionTitle>
-      <ToggleRow label="Enable built-in keyboard" value={settings.builtinKeyboard} onChange={(builtinKeyboard) => update({ builtinKeyboard })} />
-      <Labelled label="Keyboard language">
-        <ChipRow options={KEYBOARD_LANGUAGES} value={settings.keyboardLanguage} onChange={(keyboardLanguage) => update({ keyboardLanguage })} />
-      </Labelled>
-
-      <SectionTitle>Search</SectionTitle>
-      <Labelled label="Query format">
-        <ChipRow options={QUERY_FORMATS} value={settings.matchPosition} onChange={(matchPosition) => update({ matchPosition })} />
-      </Labelled>
-      <Labelled label="Main search max hits">
-        <ChipRow options={MAX_HITS_CHOICES.map((n) => ({ value: n, label: String(n) }))} value={settings.maxHits} onChange={(maxHits) => update({ maxHits })} />
-      </Labelled>
-      <ToggleRow label="One result per shabad" value={settings.onePerShabad} onChange={(onePerShabad) => update({ onePerShabad })} />
+      <SearchSettings />
 
       <SectionTitle>Favorites and sharing</SectionTitle>
       <Labelled label="Favorites field (group saved shabads by)">

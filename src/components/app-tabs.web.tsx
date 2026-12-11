@@ -4,7 +4,8 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MaxContentWidth } from '@/constants/theme';
+import { glass, softShadow } from '@/constants/glass';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
@@ -13,8 +14,8 @@ function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   const theme = useTheme();
   return (
     <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.button}>
-      <View style={[styles.pill, isFocused && { backgroundColor: theme.accentSoft }]}>
-        <Text style={[styles.label, { color: isFocused ? theme.accent : theme.textSecondary }]}>{children}</Text>
+      <View style={[styles.pill, isFocused && { backgroundColor: theme.ink }]}>
+        <Text style={[styles.label, { color: isFocused ? theme.onInk : theme.textSecondary }]}>{children}</Text>
       </View>
     </Pressable>
   );
@@ -26,7 +27,7 @@ export default function AppTabs() {
   return (
     <Tabs style={styles.root}>
       <TabSlot style={styles.slot} />
-      <TabList style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
+      <TabList style={[styles.bar, glass(theme, true, true), softShadow, { marginBottom: Math.max(insets.bottom, Spacing.two) }]}>
         <TabTrigger name="index" href="/" asChild>
           <TabButton>Home</TabButton>
         </TabTrigger>
@@ -50,13 +51,15 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 6,
-    width: '100%',
+    padding: 5,
+    marginHorizontal: Spacing.three,
+    marginTop: Spacing.one,
+    borderRadius: Radius.pill,
+    width: 'auto',
     maxWidth: MaxContentWidth,
-    alignSelf: 'center',
+    alignSelf: 'stretch',
   },
-  button: { flex: 1, alignItems: 'center' },
-  pill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 },
-  label: { fontSize: 14, fontWeight: '700' },
+  button: { flex: 1, alignItems: 'stretch' },
+  pill: { paddingVertical: 10, borderRadius: Radius.pill, alignItems: 'center' },
+  label: { fontSize: 14, fontWeight: '500' },
 });

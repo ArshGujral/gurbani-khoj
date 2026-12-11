@@ -6,7 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GurbaniKeyboard } from '@/components/gurbani-keyboard';
 import { GurbaniText } from '@/components/gurbani-text';
-import { Button, Chip, Loading, Message, Segmented, Txt } from '@/components/ui';
+import { ReadingSettings, SearchSettings } from '@/components/reading-settings';
+import { SettingsSheet } from '@/components/reading-settings-sheet';
+import { Backdrop, Button, Chip, Loading, Message, Segmented, Txt } from '@/components/ui';
+import { glass, softShadow } from '@/constants/glass';
 import { KEYBOARD_FONTS } from '@/constants/fonts';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useAsync, useDebounced } from '@/hooks/use-async';
@@ -45,6 +48,7 @@ const DEBOUNCE_MS = 150;
 /** Translations fetched for the first results (the website reads them over the network). */
 const DETAILS_BATCH = 25;
 const HISTORY_SHOWN = 30;
+const FAB_SIZE = 48;
 const UNICODE_SCRIPT = /[ऀ-ॿ਀-੿]/;
 
 function SearchHistory({ onPick }: { onPick: (text: string) => void }) {
@@ -90,6 +94,7 @@ export default function SearchScreen() {
   const params = useLocalSearchParams<{ q?: string }>();
   const [text, setText] = useState(params.q ?? '');
   const [isKeyboardOpen, setKeyboardOpen] = useState(true);
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
   // A search picked from History arrives as ?q=; adopt it when it changes (state adjusted during render).
   const [seenQ, setSeenQ] = useState(params.q);
   if (params.q !== seenQ) {
@@ -173,7 +178,7 @@ export default function SearchScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => openResult(item)}
-            style={({ pressed }) => [styles.result, { borderBottomColor: theme.border, backgroundColor: pressed ? theme.backgroundSelected : 'transparent' }]}>
+            style={({ pressed }) => [styles.result, glass(theme), { opacity: pressed ? 0.75 : 1 }]}>
             <GurbaniText line={item.gurmukhi} />
             {englishOf(item) ? (
               <Txt kind="caption" numberOfLines={2} color={theme.translationEnglish}>
@@ -191,6 +196,7 @@ export default function SearchScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: theme.background }]}>
+      <Backdrop />
       <View style={styles.inner}>
         <View style={styles.header}>
           <View style={styles.searchRow}>
@@ -209,10 +215,11 @@ export default function SearchScreen() {
               accessibilityLabel="Search Gurbani"
               style={[
                 styles.input,
+                glass(theme, true, true),
+                softShadow,
                 {
                   color: theme.text,
-                  backgroundColor: theme.backgroundElement,
-                  borderColor: isKeyboardOpen ? theme.accent : theme.border,
+                  borderColor: isKeyboardOpen ? theme.accent : theme.glassBorder,
                   fontFamily: isBuiltin && keyboardFont && (usesKeyboardFont || !text) ? keyboardFont : GurbaniFonts.gurmukhi,
                   fontSize: usesKeyboardFont || (isBuiltin && !text) ? 26 : 20,
                 },
@@ -231,8 +238,8 @@ export default function SearchScreen() {
                 setKeyboardOpen(true);
               }}
               hitSlop={8}
-              style={[styles.kbToggle, { borderColor: theme.border }]}>
-              <Txt kind="caption" color={theme.accent}>
+              style={[styles.kbToggle, glass(theme)]}>
+              <Txt kind="caption" color={theme.text}>
                 {isBuiltin ? 'ABC' : 'ੳਅੲ'}
               </Txt>
             </Pressable>
@@ -255,7 +262,25 @@ export default function SearchScreen() {
             ))}
           </ScrollView>
         </View>
-        <View style={styles.body}>{renderBody()}</View>
+        <View style={styles.body}>
+          {renderBody()}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Search settings"
+            onPress={() => {
+              setKeyboardOpen(false);
+              setSettingsOpen(true);
+            }}
+            style={[styles.fab, glass(theme, true, true), softShadow]}>
+            <Txt color={theme.text} style={styles.fabText}>
+              Aa
+            </Txt>
+          </Pressable>
+        </View>
+        <SettingsSheet title="Search settings" isOpen={isSettingsOpen} onClose={() => setSettingsOpen(false)}>
+          <SearchSettings />
+          <ReadingSettings />
+        </SettingsSheet>
         {isBuiltin && isKeyboardOpen ? (
           <GurbaniKeyboard
             key={settings.searchMode === 'ang' ? 'numeric' : 'letters'}
@@ -278,13 +303,24 @@ const styles = StyleSheet.create({
   inner: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { flex: 1, minWidth: 0, width: '100%', borderWidth: 1.5, borderRadius: Radius.medium, paddingHorizontal: Spacing.three, paddingVertical: 8, paddingRight: 36, minHeight: 50 },
-  clear: { position: 'absolute', right: 64, padding: 4 },
-  kbToggle: { borderWidth: 1, borderRadius: Radius.small, paddingHorizontal: 8, paddingVertical: 10, minWidth: 48, alignItems: 'center' },
+  input: { flex: 1, minWidth: 0, width: '100%', borderRadius: Radius.pill, paddingHorizontal: Spacing.four, paddingVertical: 8, paddingRight: 40, minHeight: 52 },
+  clear: { position: 'absolute', right: 70, padding: 4 },
+  kbToggle: { borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 12, minWidth: 54, alignItems: 'center' },
+  fab: {
+    position: 'absolute',
+    right: Spacing.three,
+    bottom: Spacing.three,
+    width: FAB_SIZE,
+    height: FAB_SIZE,
+    borderRadius: FAB_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fabText: { fontSize: 18, fontWeight: '700' },
   chips: { gap: Spacing.two, paddingVertical: 2 },
   body: { flex: 1 },
   count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  result: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.three, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  result: { marginHorizontal: Spacing.three, marginBottom: Spacing.two, padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
   history: { padding: Spacing.three, gap: Spacing.one },
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' },
   row: { flexDirection: 'row', gap: Spacing.one },

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { KEYBOARD_FONTS } from '@/constants/fonts';
+import { glass } from '@/constants/glass';
 import { GurbaniFonts } from '@/constants/theme';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
@@ -63,8 +64,8 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
   const theme = useTheme();
   const [layer, setLayer] = useState<Layer>(isNumeric ? 'symbols' : 'letters');
   const label = useKeyLabel(language);
-  const keyStyle = [styles.key, { backgroundColor: theme.backgroundSelected }];
-  const actionStyle = [styles.key, { backgroundColor: theme.backgroundElement }];
+  const keyStyle = [styles.key, glass(theme, true)];
+  const actionStyle = [styles.key, glass(theme)];
   const actionText = [styles.actionText, { color: theme.text }];
 
   const press = (key: string) => {
@@ -84,7 +85,7 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
   };
 
   return (
-    <View style={[styles.board, { backgroundColor: theme.background, borderTopColor: theme.border }]}>
+    <View style={[styles.board, glass(theme, false, true), { borderTopColor: theme.glassBorder }]}>
       <View style={styles.row}>{row1.map(letterKey)}</View>
       <View style={[styles.row, styles.rowInset]}>{row2.map(letterKey)}</View>
       <View style={styles.row}>
@@ -95,8 +96,8 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
             accessibilityRole="button"
             accessibilityLabel="Shift"
             onPress={() => setLayer(layer === 'shift' ? 'letters' : 'shift')}
-            style={[actionStyle, styles.wide, layer === 'shift' && { backgroundColor: theme.accent }]}>
-            <Text style={[actionText, layer === 'shift' && { color: theme.onAccent }]}>⇧</Text>
+            style={[actionStyle, styles.wide, layer === 'shift' && { backgroundColor: theme.ink }]}>
+            <Text style={[actionText, layer === 'shift' && { color: theme.onInk }]}>⇧</Text>
           </Pressable>
         )}
         {row3.map(letterKey)}
@@ -117,8 +118,8 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
         <Pressable accessibilityRole="button" accessibilityLabel="Hide keyboard" onPress={onHide} style={[actionStyle, styles.wide]}>
           <Text style={actionText}>⌄</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={onSubmit} style={[styles.key, styles.wide, { backgroundColor: theme.accent }]}>
-          <Text style={[actionText, { color: theme.onAccent }]}>⌕</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={onSubmit} style={[styles.key, styles.wide, { backgroundColor: theme.ink }]}>
+          <Text style={[actionText, { color: theme.onInk }]}>⌕</Text>
         </Pressable>
       </View>
     </View>

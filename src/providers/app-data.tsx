@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { openDatabases } from '@/lib/db/open';
 import type { Db } from '@/lib/db/types';
 import { saveSetting } from '@/lib/db/user';
-import { DEFAULT_SETTINGS, parseSettings, type Settings } from '@/lib/settings';
+import { DEFAULT_SETTINGS, DESIGN_VERSION, parseSettings, type Settings } from '@/lib/settings';
 
 interface AppData {
   content: Db;
@@ -34,6 +34,18 @@ function openOnce(): Promise<{ content: Db; user: Db; settings: Settings }> {
   return openPromise;
 }
 
+/** Moves the user to the Frosted theme once, when the frosted glass look first arrives. */
+function adoptNewDesign(user: Db, settings: Settings): Settings {
+  if (settings.designVersion >= DESIGN_VERSION) return settings;
+  const patch = { theme: 'frosted', designVersion: DESIGN_VERSION } as const;
+  for (const [key, value] of Object.entries(patch)) {
+    saveSetting(user, key, value).catch(() => {
+      // not saved: the switch simply happens again next time
+    });
+  }
+  return { ...settings, ...patch };
+}
+
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error';
 }
@@ -44,7 +56,7 @@ export function AppDataProvider({ children, fallback }: { children: ReactNode; f
   useEffect(() => {
     let cancelled = false;
     openOnce()
-      .then((ready) => !cancelled && setState({ status: 'ready', ...ready }))
+      .then((ready) => !cancelled && setState({ status: 'ready', ...ready, settings: adoptNewDesign(ready.user, ready.settings) }))
       .catch((error: unknown) => !cancelled && setState({ status: 'error', message: describeError(error) }));
     return () => {
       cancelled = true;

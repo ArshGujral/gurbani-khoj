@@ -4,8 +4,9 @@ import { useRouter, type Href } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SectionTitle, Txt } from '@/components/ui';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Backdrop, SectionTitle, Txt } from '@/components/ui';
+import { glass, softShadow } from '@/constants/glass';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useBackup } from '@/hooks/use-backup';
 import { useTheme } from '@/hooks/use-theme';
@@ -67,9 +68,11 @@ function TileButton({ tile }: { tile: Tile }) {
       accessibilityRole="button"
       accessibilityLabel={tile.label}
       onPress={tile.onPress}
-      style={({ pressed }) => [styles.tile, pressed && { backgroundColor: theme.backgroundSelected }]}>
-      <Image source={TILES[tile.icon]} style={styles.tileImage} contentFit="contain" />
-      <Txt style={styles.tileLabel} numberOfLines={2}>
+      style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.7 : 1 }]}>
+      <View style={[styles.tileGlass, glass(theme), softShadow]}>
+        <Image source={TILES[tile.icon]} style={styles.tileImage} contentFit="contain" />
+      </View>
+      <Txt style={styles.tileLabel} numberOfLines={2} color={theme.text}>
         {tile.label}
       </Txt>
     </Pressable>
@@ -104,14 +107,18 @@ function UpcomingEvents() {
   const next = (events.data ?? []).flatMap((day) => day.events.map((e) => ({ key: `${day.date}-${e.id}`, date: day.date, summary: e.summary }))).slice(0, UPCOMING_COUNT);
   if (next.length === 0) return null;
   return (
-    <View style={[styles.events, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
-      <Txt kind="label" color={theme.accent}>
-        Upcoming Events:
-      </Txt>
+    <View style={[styles.events, glass(theme, false, true), softShadow]}>
+      <View style={styles.eventsHead}>
+        <View style={[styles.dot, { backgroundColor: theme.accent }]} />
+        <Txt kind="label">Upcoming</Txt>
+      </View>
       {next.map((e) => (
-        <Txt key={e.key} kind="caption">
-          {formatShortDay(e.date)} — {e.summary}
-        </Txt>
+        <View key={e.key} style={styles.eventRow}>
+          <Txt style={styles.eventDay}>{formatShortDay(e.date)}</Txt>
+          <Txt kind="caption" style={styles.eventText} numberOfLines={2}>
+            {e.summary}
+          </Txt>
+        </View>
       ))}
     </View>
   );
@@ -163,13 +170,14 @@ export default function HomeScreen() {
   ];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: theme.background }]}>
+    <View style={[styles.outer, { backgroundColor: theme.background }]}>
+      <Backdrop />
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Txt kind="title" style={styles.brand}>
-            Gurbani <Txt kind="title" color={theme.accent}>Khoj</Txt>
-          </Txt>
-          <Txt kind="caption">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Txt>
+          <Txt kind="caption">Gurbani Khoj</Txt>
+          <Txt style={styles.day}>{new Date().toLocaleDateString(undefined, { weekday: 'short' })}</Txt>
+          <Txt style={[styles.day, { color: theme.textSecondary }]}>{new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</Txt>
         </View>
         <UpcomingEvents />
         <TileGrid title="Gurbani" tiles={gurbani} />
@@ -183,19 +191,29 @@ export default function HomeScreen() {
           </Txt>
         </Pressable>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
+const TILE_GLASS = 68;
+
 const styles = StyleSheet.create({
+  outer: { flex: 1 },
   screen: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingBottom: Spacing.five },
-  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: 2 },
-  brand: { fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
-  events: { marginHorizontal: Spacing.three, marginTop: Spacing.three, padding: Spacing.three, borderWidth: 1, borderRadius: 10, gap: 2 },
+  header: { paddingHorizontal: Spacing.three + 4, paddingTop: Spacing.four },
+  day: { fontSize: 44, lineHeight: 50, fontWeight: '300', letterSpacing: -1.2 },
+  events: { marginHorizontal: Spacing.three, marginTop: Spacing.four, padding: Spacing.three + 4, borderRadius: Radius.large, gap: Spacing.two },
+  eventsHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  eventRow: { flexDirection: 'row', gap: Spacing.three, alignItems: 'baseline' },
+  eventDay: { width: 56, fontSize: 15, fontWeight: '500' },
+  eventText: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.two },
-  tile: { width: '25%', alignItems: 'center', paddingVertical: Spacing.two, paddingHorizontal: Spacing.one, borderRadius: 10, gap: 4 },
-  tileImage: { width: 56, height: 56 },
+  tile: { width: '25%', alignItems: 'center', paddingVertical: Spacing.two, paddingHorizontal: Spacing.one, gap: 6 },
+  tileGlass: { width: TILE_GLASS, height: TILE_GLASS, borderRadius: Radius.large - 4, alignItems: 'center', justifyContent: 'center' },
+  tileImage: { width: 42, height: 42 },
   tileLabel: { fontSize: 12, lineHeight: 15, textAlign: 'center' },
   credits: { padding: Spacing.three, alignItems: 'center' },
 });

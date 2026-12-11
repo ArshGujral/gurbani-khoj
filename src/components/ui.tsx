@@ -14,14 +14,22 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { backdrop, glass, softShadow } from '@/constants/glass';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+/** The page background: the theme colour and, in the Frosted themes, a soft glow. */
+export function Backdrop() {
+  const theme = useTheme();
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, backdrop(theme)]} />;
+}
 
 export function Screen({ children, scroll = false }: { children: ReactNode; scroll?: boolean }) {
   const theme = useTheme();
   const body = <View style={styles.content}>{children}</View>;
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.screen, { backgroundColor: theme.background }]}>
+      <Backdrop />
       {scroll ? <ScrollView contentContainerStyle={styles.scrollContent}>{body}</ScrollView> : body}
     </SafeAreaView>
   );
@@ -61,7 +69,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const theme = useTheme();
-  return <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }, style]}>{children}</View>;
+  return <View style={[styles.card, glass(theme, false, true), softShadow, style]}>{children}</View>;
 }
 
 export function Chip({
@@ -81,13 +89,10 @@ export function Chip({
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        {
-          backgroundColor: isSelected ? theme.accent : theme.backgroundElement,
-          borderColor: isSelected ? theme.accent : theme.border,
-          opacity: pressed ? 0.75 : 1,
-        },
+        isSelected ? { backgroundColor: theme.ink, borderColor: theme.ink, borderWidth: 1 } : glass(theme),
+        { opacity: pressed ? 0.75 : 1 },
       ]}>
-      <Text style={[styles.chipText, { color: isSelected ? theme.onAccent : theme.text }]}>{label}</Text>
+      <Text style={[styles.chipText, { color: isSelected ? theme.onInk : theme.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -103,7 +108,7 @@ export function Segmented<T extends string>({
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.segmented, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+    <View style={[styles.segmented, glass(theme)]}>
       {options.map((option) => {
         const isSelected = option.value === value;
         return (
@@ -112,8 +117,8 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, isSelected && { backgroundColor: theme.background, borderColor: theme.border }]}>
-            <Text style={[styles.segmentText, { color: isSelected ? theme.accent : theme.textSecondary }]}>{option.label}</Text>
+            style={[styles.segment, isSelected && [{ backgroundColor: theme.ink }, softShadow]]}>
+            <Text style={[styles.segmentText, { color: isSelected ? theme.onInk : theme.textSecondary }]}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -169,9 +174,10 @@ export function Button({ label, onPress, kind = 'primary' }: { label: string; on
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: isPrimary ? theme.accent : theme.accentSoft, opacity: pressed ? 0.8 : 1 },
+        isPrimary ? { backgroundColor: theme.ink, borderColor: theme.ink, borderWidth: 1 } : glass(theme),
+        { opacity: pressed ? 0.8 : 1 },
       ]}>
-      <Text style={[styles.buttonText, { color: isPrimary ? theme.onAccent : theme.accent }]}>{label}</Text>
+      <Text style={[styles.buttonText, { color: isPrimary ? theme.onInk : theme.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -204,8 +210,8 @@ export function Message({ title, detail, isError = false }: { title: string; det
 const textStyles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 23 },
   caption: { fontSize: 13, lineHeight: 18 },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+  title: { fontSize: 26, lineHeight: 32, fontWeight: '300', letterSpacing: -0.4 },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '500', letterSpacing: 0.2 },
   gurmukhi: { fontSize: 19, lineHeight: 30, fontFamily: GurbaniFonts.gurmukhi },
 });
 
@@ -214,12 +220,12 @@ const styles = StyleSheet.create({
   content: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   scrollContent: { paddingBottom: Spacing.six },
   sectionTitle: { marginTop: Spacing.four, marginBottom: Spacing.two, marginHorizontal: Spacing.three },
-  card: { borderRadius: Radius.medium, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.three },
-  chip: { borderRadius: Radius.pill, borderWidth: 1, paddingHorizontal: Spacing.three, paddingVertical: 6 },
-  chipText: { fontSize: 14, fontWeight: '600' },
-  segmented: { flexDirection: 'row', borderRadius: Radius.medium, borderWidth: StyleSheet.hairlineWidth, padding: 3 },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: Radius.small, borderWidth: StyleSheet.hairlineWidth, borderColor: 'transparent' },
-  segmentText: { fontSize: 14, fontWeight: '700' },
+  card: { borderRadius: Radius.large, padding: Spacing.three + 4 },
+  chip: { borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: 7 },
+  chipText: { fontSize: 14, fontWeight: '500' },
+  segmented: { flexDirection: 'row', borderRadius: Radius.pill, padding: 4 },
+  segment: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: Radius.pill },
+  segmentText: { fontSize: 14, fontWeight: '500' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -229,8 +235,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowText: { flex: 1, gap: 2 },
-  button: { borderRadius: Radius.medium, paddingVertical: 12, paddingHorizontal: Spacing.four, alignItems: 'center' },
-  buttonText: { fontSize: 15, fontWeight: '700' },
+  button: { borderRadius: Radius.pill, paddingVertical: 11, paddingHorizontal: Spacing.four, alignItems: 'center' },
+  buttonText: { fontSize: 15, fontWeight: '500' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.two },
   centerText: { textAlign: 'center' },
 });

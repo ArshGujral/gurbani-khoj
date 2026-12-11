@@ -3,8 +3,8 @@ import type { GurmukhiFontId, HindiFontId } from '../constants/fonts';
 import type { MatchPosition, SearchMode } from './search/query';
 import { ALL_SOURCES, type SourceId } from './db/types';
 
-/** Colour themes of Gurbani Searcher, plus following the phone's light/dark setting. */
-export type ThemePreference = 'system' | 'classic' | 'dark' | 'dark-cursive';
+/** Frosted glass (light and dark), Gurbani Searcher's colour themes, or following the phone's light/dark setting. */
+export type ThemePreference = 'frosted' | 'frosted-dark' | 'system' | 'classic' | 'dark' | 'dark-cursive';
 
 /** Script Gurbani is shown in. */
 export type ShabadLanguage = 'gurmukhi' | 'hindi' | 'both';
@@ -52,6 +52,8 @@ export interface Settings {
   shareFormat: ShareFormat;
   baniOrder: number[];
   keepScreenOn: boolean;
+  /** Which look the user has been moved to (see DESIGN_VERSION). */
+  designVersion: number;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -75,7 +77,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   translationSize: 15,
   gurmukhiColor: 'theme',
   hindiColor: 'theme',
-  theme: 'dark',
+  theme: 'frosted',
   readingView: 'autoscroll',
   granthBorder: true,
   autoScrollSpeed: 3,
@@ -83,7 +85,11 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   shareFormat: 'image',
   baniOrder: [],
   keepScreenOn: true,
+  designVersion: 0,
 };
+
+/** Version 2 is the frosted glass look: on first start after it arrived, the theme switches to Frosted once. */
+export const DESIGN_VERSION = 2;
 
 export const TRANSLATION_LABELS: Readonly<Record<TranslationKey, string>> = {
   en: 'English — Dr. Sant Singh Khalsa (SGGS)',
@@ -125,7 +131,7 @@ export const MAX_HITS_CHOICES: readonly number[] = [50, 100, 200, 500];
 
 const SEARCH_MODES: readonly SearchMode[] = ['first-letters', 'words', 'ang'];
 const POSITIONS: readonly MatchPosition[] = ['start', 'anywhere', 'exact'];
-const THEMES: readonly ThemePreference[] = ['system', 'classic', 'dark', 'dark-cursive'];
+const THEMES: readonly ThemePreference[] = ['frosted', 'frosted-dark', 'system', 'classic', 'dark', 'dark-cursive'];
 const LANGUAGES: readonly ShabadLanguage[] = ['gurmukhi', 'hindi', 'both'];
 const KEYBOARD_LANGUAGES: readonly KeyboardLanguage[] = ['gurmukhi', 'hindi'];
 const GURMUKHI_FONT_IDS: readonly GurmukhiFontId[] = ['amarlipi', 'anmol', 'gurbanilipi', 'prabhki', 'raaj', 'raajaa', 'ghw', 'noto'];
@@ -205,5 +211,6 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     shareFormat: oneOf(SHARE_FORMATS, stored.shareFormat, d.shareFormat),
     baniOrder: idList(stored.baniOrder),
     keepScreenOn: bool(stored.keepScreenOn, d.keepScreenOn),
+    designVersion: intIn(stored.designVersion, 0, DESIGN_VERSION, d.designVersion),
   };
 }

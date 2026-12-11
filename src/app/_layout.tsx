@@ -6,8 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { Loading, Message, Screen } from '@/components/ui';
-import { Colors } from '@/constants/theme';
-import { useSchemeName } from '@/hooks/use-theme';
+import { useSchemeName, useTheme } from '@/hooks/use-theme';
 import { AppDataProvider } from '@/providers/app-data';
 
 SplashScreen.preventAutoHideAsync();
@@ -22,7 +21,7 @@ function StartupScreen({ error }: { error?: string }) {
 
 function ThemedStack() {
   const scheme = useSchemeName();
-  const palette = Colors[scheme];
+  const palette = useTheme();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
@@ -30,7 +29,7 @@ function ThemedStack() {
   };
   return (
     <ThemeProvider value={theme}>
-      <Stack screenOptions={{ headerTintColor: palette.accent, headerTitleStyle: { color: palette.text }, headerShadowVisible: false }}>
+      <Stack screenOptions={{ headerTintColor: palette.accent, headerTitleStyle: { color: palette.text, fontWeight: '400' }, headerShadowVisible: false }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Gurbani Khoj' }} />
         <Stack.Screen name="shabad/[source]/[id]" options={{ title: 'Shabad' }} />
         <Stack.Screen name="ang/[source]/[ang]" options={{ title: 'Ang' }} />
