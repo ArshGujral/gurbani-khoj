@@ -18,7 +18,9 @@ const HEAD_TAGS = [
   '<meta name="mobile-web-app-capable" content="yes" />',
   '<meta name="apple-mobile-web-app-title" content="Gurbani Khoj" />',
   '<meta name="apple-mobile-web-app-status-bar-style" content="default" />',
-  '<meta name="theme-color" content="#FBF7F0" />',
+  '<meta name="theme-color" content="#EEE7DF" />',
+  // the app's sand behind everything from the first paint, so no white band shows at the top or bottom
+  '<style>html,body{background-color:#EEE7DF}</style>',
   `<link rel="apple-touch-icon" href="${BASE}/apple-touch-icon.png" />`,
   `<link rel="manifest" href="${BASE}/manifest.webmanifest" />`,
 ].join('\n    ');

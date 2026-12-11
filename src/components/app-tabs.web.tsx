@@ -2,6 +2,7 @@
  * Bottom tab bar for the website (native builds use the platform tab bar in app-tabs.tsx).
  * Liquid glass: a frosted bar with a clear, bright glass bubble behind the current tab. When the tab
  * changes, the bubble slides over with a spring and stretches a little while it moves, like a drop.
+ * The bar floats over the screen, so the page runs behind its glass right to the bottom edge.
  * The bar steps aside while the built-in Gurbani keyboard is open, so the keyboard owns the bottom.
  */
 import { usePathname } from 'expo-router';
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { glass, softShadow } from '@/constants/glass';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { TabBarSpaceContext } from '@/hooks/use-tab-bar-space';
 import { useSchemeName, useTheme } from '@/hooks/use-theme';
 import { useIsTyping } from '@/hooks/use-typing-mode';
 
@@ -26,6 +28,8 @@ const BAR_PADDING = 5;
 /** How far the bubble stretches sideways while it travels. */
 const STRETCH = 1.22;
 const STRETCH_MS = 140;
+/** Bar height before it has been measured: 44px buttons plus padding. */
+const BAR_HEIGHT_GUESS = 44 + BAR_PADDING * 2;
 
 /** Glass of the bubble: bright and clear, with a light top edge and a soft drop shadow. */
 const BUBBLE_LIGHT = {
@@ -93,23 +97,28 @@ export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const index = tabIndex(usePathname());
   const [barWidth, setBarWidth] = useState(0);
+  const [barHeight, setBarHeight] = useState(BAR_HEIGHT_GUESS);
+  const bottomGap = Math.max(insets.bottom, Spacing.two);
   const slotWidth = barWidth > 0 ? (barWidth - BAR_PADDING * 2) / TABS.length : 0;
   const bubble = useBubble(index, slotWidth);
 
   const isTyping = useIsTyping();
   // a hidden bar measures 0 wide; keep the last width so the bubble stays put
   const onLayout = (event: LayoutChangeEvent) => {
-    const { width } = event.nativeEvent.layout;
+    const { width, height } = event.nativeEvent.layout;
     if (width > 0) setBarWidth(width);
+    if (height > 0) setBarHeight(height);
   };
 
   return (
     <Tabs style={styles.root}>
-      <TabSlot style={styles.slot} />
+      <TabBarSpaceContext.Provider value={isTyping ? 0 : barHeight + bottomGap}>
+        <TabSlot style={styles.slot} />
+      </TabBarSpaceContext.Provider>
       <TabList
         onLayout={onLayout}
         role="tablist"
-        style={[isTyping && styles.hidden, styles.bar, glass(theme, false, true), softShadow, { marginBottom: Math.max(insets.bottom, Spacing.two) }]}>
+        style={[isTyping && styles.hidden, styles.bar, glass(theme, false, true), softShadow, { bottom: bottomGap }]}>
         {slotWidth > 0 ? (
           <Animated.View
             pointerEvents="none"
@@ -135,13 +144,15 @@ const styles = StyleSheet.create({
   slot: { flex: 1 },
   bar: {
     flexDirection: 'row',
-    width: 'auto',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    // centred, with a margin each side, and no wider than the content
+    width: `calc(100% - ${Spacing.three * 2}px)` as unknown as number,
+    marginHorizontal: 'auto',
     padding: BAR_PADDING,
-    marginHorizontal: Spacing.three,
-    marginTop: Spacing.one,
     borderRadius: Radius.pill,
     maxWidth: MaxContentWidth,
-    alignSelf: 'stretch',
   },
   bubble: {
     position: 'absolute',

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GurbaniText } from '@/components/gurbani-text';
 import { Button, Card, Chip, Loading, Message, Txt } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useAsync } from '@/hooks/use-async';
 import { useBackup } from '@/hooks/use-backup';
 import { useScript } from '@/hooks/use-script';
@@ -48,6 +49,7 @@ function groupFavorites(
 
 export default function FavoritesScreen() {
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { content, user, settings } = useAppData();
   const { text: inScript } = useScript();
@@ -74,7 +76,7 @@ export default function FavoritesScreen() {
       <SectionList
         sections={data.data.sections}
         keyExtractor={(f) => String(f.id)}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: Spacing.three + tabBarSpace }]}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) =>
           section.title ? (

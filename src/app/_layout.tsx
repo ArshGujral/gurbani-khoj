@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { Loading, Message, Screen } from '@/components/ui';
 import { useSchemeName, useTheme } from '@/hooks/use-theme';
@@ -19,9 +20,24 @@ function StartupScreen({ error }: { error?: string }) {
   );
 }
 
+/**
+ * On the website the page behind the app takes the theme's background, so the phone's status bar and
+ * the strip under the tab bar match the app instead of showing a white band. (Safari takes its top and
+ * bottom bar colour from the page background.)
+ */
+function usePageBackground(color: string) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  }, [color]);
+}
+
 function ThemedStack() {
   const scheme = useSchemeName();
   const palette = useTheme();
+  usePageBackground(palette.background);
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,

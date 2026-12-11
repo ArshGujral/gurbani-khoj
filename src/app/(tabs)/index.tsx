@@ -7,6 +7,7 @@ import { TileIcon, type TileIconName } from '@/components/tile-icon';
 import { Backdrop, SectionTitle, Txt } from '@/components/ui';
 import { glass, softShadow } from '@/constants/glass';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useAsync } from '@/hooks/use-async';
 import { useBackup } from '@/hooks/use-backup';
 import { useTheme } from '@/hooks/use-theme';
@@ -94,6 +95,7 @@ function UpcomingEvents() {
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { backup, restore } = useBackup();
   const go = (href: Href) => () => router.push(href);
@@ -141,7 +143,7 @@ export default function HomeScreen() {
     <View style={[styles.outer, { backgroundColor: theme.background }]}>
       <Backdrop />
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Spacing.five + tabBarSpace }]}>
         <View style={styles.header}>
           <Txt style={styles.logo}>
             Gurbani <Txt style={styles.logo} color={theme.accentText}>Khoj</Txt>

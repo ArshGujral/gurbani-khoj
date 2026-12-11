@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ListRow, Loading, Message, Txt } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { listGutkaBanis, type GutkaBani } from '@/lib/db/content';
@@ -18,6 +19,7 @@ function applyOrder(banis: readonly GutkaBani[], order: readonly number[]): Gutk
 
 export default function GutkaScreen() {
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const params = useLocalSearchParams<{ edit?: string }>();
   const { content, settings, updateSettings } = useAppData();
@@ -45,6 +47,7 @@ export default function GutkaScreen() {
     return (
       <SectionList
         sections={sections}
+        contentContainerStyle={{ paddingBottom: Spacing.three + tabBarSpace }}
         keyExtractor={(b) => String(b.id)}
         renderSectionHeader={({ section }) => (
           <Txt kind="label" style={[styles.section, { backgroundColor: theme.background }]}>

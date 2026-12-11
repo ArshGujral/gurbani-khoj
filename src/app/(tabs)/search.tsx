@@ -13,6 +13,7 @@ import { Backdrop, Button, Chip, Loading, Message, Segmented, Txt } from '@/comp
 import { glass, selectedGlass, softShadow } from '@/constants/glass';
 import { KEYBOARD_FONTS } from '@/constants/fonts';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useAsync, useDebounced } from '@/hooks/use-async';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useScript } from '@/hooks/use-script';
@@ -96,6 +97,7 @@ function FirstLettersHint({ language }: { language: KeyboardLanguage }) {
 /** Shabads opened before, newest first; tap one to open it again. */
 function SearchHistory({ onScrollStart }: { onScrollStart: () => void }) {
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { user, settings } = useAppData();
   const history = useAsync('shabad-history', () => listShabadHistory(user));
@@ -112,7 +114,7 @@ function SearchHistory({ onScrollStart }: { onScrollStart: () => void }) {
   // one line per shabad, in the app language
   const isHindi = useScript().script === 'hindi';
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" onScrollBeginDrag={onScrollStart} contentContainerStyle={styles.history}>
+    <ScrollView keyboardShouldPersistTaps="handled" onScrollBeginDrag={onScrollStart} contentContainerStyle={[styles.history, { paddingBottom: Spacing.five + tabBarSpace }]}>
       {items.length === 0 ? <FirstLettersHint language={settings.keyboardLanguage} /> : null}
       <Txt kind="label">Recently opened</Txt>
       {items.length === 0 ? <Txt kind="caption">Shabads you open appear here.</Txt> : null}
@@ -215,6 +217,7 @@ function FilterPanel({ onMoreSettings }: { onMoreSettings: () => void }) {
 
 export default function SearchScreen() {
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const isFocused = useIsFocused();
   const { text: inScript } = useScript();
@@ -322,7 +325,7 @@ export default function SearchScreen() {
         keyboardShouldPersistTaps="handled"
         onScrollBeginDrag={() => setKeyboardOpen(false)}
         style={isRefreshing && styles.refreshing}
-        contentContainerStyle={styles.resultsContent}
+        contentContainerStyle={[styles.resultsContent, { paddingBottom: Spacing.five + tabBarSpace }]}
         ListHeaderComponent={
           <View aria-live="polite" style={styles.count}>
             <Txt kind="caption">{isRefreshing ? `Searching… · ${scopeText(settings)}` : countText(results.data?.length ?? 0, settings)}</Txt>
