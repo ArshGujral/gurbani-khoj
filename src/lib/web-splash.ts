@@ -6,8 +6,8 @@
 import { Platform } from 'react-native';
 
 const SPLASH_ID = 'gk-splash';
-/** The splash's intro (book, ੴ, then the arc) lasts about this long. */
-const MIN_SHOWN_MS = 1900;
+/** The splash's intro (the book opens, ੴ and the arc pop out) lasts about this long. */
+const MIN_SHOWN_MS = 2300;
 const FADE_MS = 350;
 
 export function hideWebSplash(): void {

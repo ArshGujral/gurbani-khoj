@@ -44,6 +44,23 @@ for k, layer in layers.items():
     for folder in (logo_dir, public / 'logo'):
         layer.crop(crop).save(folder / f'{k}.png', optimize=True)
 mark = full.crop(crop)
+# the book in halves, split at its spine, so the animation can open it like a real book
+spine_x = None
+covers = layers['covers'].crop(crop)
+alpha = covers.getchannel('A')
+for y in range(covers.height - 1, -1, -1):
+    xs = [x for x in range(covers.width) if alpha.getpixel((x, y)) > 128]
+    if xs:
+        spine_x = (min(xs) + max(xs) + 1) // 2
+        print('spine', spine_x, y, 'of', covers.size)
+        break
+for k in ('covers', 'pages'):
+    layer = layers[k].crop(crop)
+    for side, box in (('left', (0, 0, spine_x, layer.height)), ('right', (spine_x, 0, layer.width, layer.height))):
+        half = Image.new('RGBA', layer.size, (0, 0, 0, 0))
+        half.paste(layer.crop(box), box[:2])
+        for folder in (logo_dir, public / 'logo'):
+            half.save(folder / f'{k}-{side}.png', optimize=True)
 for folder in (logo_dir, public / 'logo'):
     mark.save(folder / 'mark.png', optimize=True)
 print('mark size', mark.size)

@@ -370,6 +370,15 @@ export default function SearchScreen() {
       <View style={styles.inner}>
         <View style={styles.header}>
           <View style={styles.searchRow}>
+            {/* The frosted glass sits on this box, not on the text field: iPhone Safari draws the text of a
+                blurred-glass field soft and smeared, so the field itself stays plain and sharp. */}
+            <View
+              style={[
+                styles.inputGlass,
+                glass(theme, true, true),
+                softShadow,
+                { borderColor: isKeyboardOpen ? theme.accent : theme.glassBorder },
+              ]}>
             <TextInput
               value={text}
               onChangeText={type}
@@ -386,16 +395,14 @@ export default function SearchScreen() {
               accessibilityLabel={typedUnicode ? `Search Gurbani: ${settings.keyboardLanguage === 'hindi' ? toDevanagari(typedUnicode) : typedUnicode}` : 'Search Gurbani'}
               style={[
                 styles.input,
-                glass(theme, true, true),
-                softShadow,
                 {
                   color: theme.text,
-                  borderColor: isKeyboardOpen ? theme.accent : theme.glassBorder,
                   fontFamily: isBuiltin && keyboardFont && (usesKeyboardFont || !text) ? keyboardFont : GurbaniFonts.gurmukhi,
                   fontSize: usesKeyboardFont || (isBuiltin && !text) ? 26 : 20,
                 },
               ]}
             />
+            </View>
             {text ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => type('')} style={styles.clear}>
                 <ActionIcon name="close" size={18} color={theme.textSecondary} />
@@ -469,7 +476,8 @@ const styles = StyleSheet.create({
   inner: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { flex: 1, minWidth: 0, width: '100%', borderRadius: Radius.pill, paddingHorizontal: Spacing.four, paddingVertical: 8, paddingRight: TARGET + Spacing.one, minHeight: 52 },
+  inputGlass: { flex: 1, minWidth: 0, borderRadius: Radius.pill, overflow: 'hidden' },
+  input: { width: '100%', backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: Spacing.four, paddingVertical: 8, paddingRight: TARGET + Spacing.one, minHeight: 50 },
   // a full 44px target inside the field's right end, clear of the keyboard toggle beside it
   clear: { position: 'absolute', right: 64 + Spacing.two + 4, width: TARGET, height: TARGET, alignItems: 'center', justifyContent: 'center' },
   kbToggle: { borderRadius: Radius.pill, minWidth: 64, height: 52, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', gap: 1 },

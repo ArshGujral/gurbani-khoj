@@ -71,33 +71,54 @@ const SERVICE_WORKER_TAG = `<script>
     </script>`;
 
 /**
- * The logo's intro, the same one the app plays (src/components/logo-mark.tsx): the book's covers rise,
- * its pages open, ੴ settles in, the arc sweeps over, then the arc breathes until the app is ready.
+ * The logo's intro, the same sequence the app plays (src/components/logo-mark.tsx; keep them in step):
+ * a closed book drops in, its cover swings open on the spine with the pages following, sparks rise from
+ * the fold, ੴ pops up out of the book and the arc springs open over it; then ੴ floats and the arc
+ * breathes until the app is ready.
  */
+const SPARKS = [
+  [-34, -60],
+  [-15, -81],
+  [3, -92],
+  [20, -74],
+  [37, -55],
+];
+
 const SPLASH_STYLE = `<style>
       #gk-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:48px;background:#EEE7DF;transition:opacity .35s ease}
       #gk-splash.gk-hide{opacity:0;pointer-events:none}
       .gk-m{position:relative;width:168px;height:133px}
-      .gk-m img{position:absolute;left:0;top:0;width:100%;height:100%}
-      .gk-cov{animation:gk-rise .52s cubic-bezier(.2,.8,.2,1) both}
-      .gk-pag{animation:gk-open .56s .28s cubic-bezier(.2,.8,.2,1) both}
-      .gk-onk{animation:gk-onk .62s .64s cubic-bezier(.2,.8,.2,1) both}
-      .gk-arc{animation:gk-sweep .9s .98s cubic-bezier(.3,.7,.2,1) both,gk-breathe 2.8s 1.9s ease-in-out infinite}
-      .gk-w{margin:0;font:300 30px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.5px;color:#1E1B18;animation:gk-rise .6s 1.2s both}
+      .gk-m img,.gk-book{position:absolute;left:0;top:0;width:100%;height:100%}
+      .gk-book{animation:gk-drop .52s cubic-bezier(.22,1,.36,1) both}
+      .gk-cr,.gk-pr{transform-origin:50% 98%;backface-visibility:visible}
+      .gk-cr{animation:gk-swing .82s .48s cubic-bezier(.65,0,.35,1) both}
+      .gk-pr{animation:gk-swing .82s .6s cubic-bezier(.65,0,.35,1) both}
+      .gk-s{position:absolute;left:81px;top:104px;width:6px;height:6px;border-radius:3px;background:#EA8826;opacity:0;animation:gk-spark .9s 1.15s cubic-bezier(.33,1,.68,1) both}
+      .gk-onk{animation:gk-pop .64s 1.18s cubic-bezier(.34,1.56,.64,1) both,gk-float 3.2s 1.9s ease-in-out infinite}
+      .gk-arc{transform-origin:50% 98%;animation:gk-arc .72s 1.42s cubic-bezier(.34,1.4,.64,1) both,gk-breathe 3.2s 2.2s ease-in-out infinite}
+      .gk-w{margin:0;font:300 30px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.5px;color:#1E1B18;animation:gk-word .7s 1.6s cubic-bezier(.22,1,.36,1) both}
       .gk-w span{color:#A84B14;font-weight:400}
-      @keyframes gk-rise{from{opacity:0;transform:translateY(14px)}}
-      @keyframes gk-open{from{opacity:0;transform:scaleX(.55)}}
-      @keyframes gk-onk{from{opacity:0;transform:translateY(8px) scale(.9)}}
-      @keyframes gk-sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-      @keyframes gk-breathe{50%{opacity:.62}}
+      @keyframes gk-drop{from{opacity:0;transform:translateY(-30px) scale(.9)}}
+      @keyframes gk-swing{from{transform:perspective(700px) rotateY(180deg)}to{transform:perspective(700px) rotateY(0deg)}}
+      @keyframes gk-spark{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1;transform:translate(calc(var(--dx) * .25),calc(var(--dy) * .25)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+      @keyframes gk-pop{0%{opacity:0;transform:translateY(42px) scale(.25)}30%{opacity:1}100%{opacity:1;transform:none}}
+      @keyframes gk-float{50%{transform:translateY(-3px)}}
+      @keyframes gk-arc{0%{opacity:0;transform:scale(.35) rotate(-14deg)}40%{opacity:1}100%{opacity:1;transform:none}}
+      @keyframes gk-breathe{50%{opacity:.7}}
+      @keyframes gk-word{from{opacity:0;transform:translateY(10px)}}
       @media (prefers-reduced-motion:reduce){#gk-splash *{animation:none!important}}
     </style>`;
 
 const SPLASH = `<div id="gk-splash" role="status" aria-label="Opening Gurbani Khoj">
       <div class="gk-m">
         <img class="gk-arc" src="${BASE}/logo/arc.png" alt="" />
-        <img class="gk-pag" src="${BASE}/logo/pages.png" alt="" />
-        <img class="gk-cov" src="${BASE}/logo/covers.png" alt="" />
+        <div class="gk-book">
+          <img src="${BASE}/logo/pages-left.png" alt="" />
+          <img src="${BASE}/logo/covers-left.png" alt="" />
+          <img class="gk-pr" src="${BASE}/logo/pages-right.png" alt="" />
+          <img class="gk-cr" src="${BASE}/logo/covers-right.png" alt="" />
+        </div>
+        ${SPARKS.map(([dx, dy]) => `<i class="gk-s" style="--dx:${dx}px;--dy:${dy}px"></i>`).join('')}
         <img class="gk-onk" src="${BASE}/logo/onkar.png" alt="" />
       </div>
       <p class="gk-w">Gurbani <span>Khoj</span></p>
