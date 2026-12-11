@@ -346,7 +346,12 @@ export default function SearchScreen() {
               ) : null}
               <View style={styles.resultMeta}>
                 <Txt kind="caption">{where}</Txt>
-                {isSaved ? <ActionIcon name="heart" isFilled size={18} /> : null}
+                {isSaved ? (
+                  // the same saved-heart badge as on the shabad page: kesri wash, kesri rim
+                  <View style={[styles.savedBadge, glass(theme), { backgroundColor: theme.accentSoft, borderColor: theme.accent }]}>
+                    <ActionIcon name="heart" isFilled size={18} />
+                  </View>
+                ) : null}
               </View>
             </Pressable>
           );
@@ -480,6 +485,7 @@ const styles = StyleSheet.create({
   refreshing: { opacity: 0.45 },
   resultsContent: { paddingBottom: Spacing.five },
   count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  savedBadge: { width: 32, height: 32, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   resultMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   result: { marginHorizontal: Spacing.three, marginBottom: Spacing.two, padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
   history: { padding: Spacing.three, paddingBottom: Spacing.five, gap: Spacing.two },
