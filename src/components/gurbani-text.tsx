@@ -8,7 +8,7 @@ import { useTheme } from '@/hooks/use-theme';
 import type { ShabadLine } from '@/lib/db/content';
 import { toDisplayWords, wordSeparator } from '@/lib/gurmukhi/display';
 import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
-import { TRANSLATION_LABELS, type Settings, type TranslationKey } from '@/lib/settings';
+import { THEME_COLOUR, TRANSLATION_LABELS, type Settings, type TranslationKey } from '@/lib/settings';
 import { useSettings } from '@/providers/app-data';
 
 type Script = 'gurmukhi' | 'hindi';
@@ -39,8 +39,11 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted }: Scr
   const unicodeFamily = script === 'hindi' ? GurbaniFonts.devanagari : isHeading ? GurbaniFonts.gurmukhiBold : GurbaniFonts.gurmukhi;
   const fontFamily = asciiFamily ?? unicodeFamily;
   // the classic fonts draw smaller than Noto at the same size
-  const size = (isHeading ? settings.gurmukhiSize + 2 : settings.gurmukhiSize) + (isAscii ? 4 : 0);
-  const baseColor = script === 'hindi' ? theme.hindi : theme.gurbani;
+  const scriptSize = script === 'hindi' ? settings.hindiSize : settings.gurmukhiSize;
+  const size = (isHeading ? scriptSize + 2 : scriptSize) + (isAscii ? 4 : 0);
+  const chosenColour = script === 'hindi' ? settings.hindiColor : settings.gurmukhiColor;
+  const themeColour = script === 'hindi' ? theme.hindi : theme.gurbani;
+  const baseColor = chosenColour === THEME_COLOUR ? themeColour : chosenColour;
 
   const colorFor = (vishraam: string): string => {
     if (isHighlighted) return theme.accent;

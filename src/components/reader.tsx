@@ -1,12 +1,14 @@
 /**
  * The shared reading view for shabads, angs, banis and pothis. It shows either the AutoScroll view
  * (each line with its translations) or the Granth view (Gurbani only, as a page), as chosen in Settings,
- * with an auto-scroll button whose speed is also set in Settings.
+ * with an auto-scroll button whose speed is also set in Settings, and a floating "Aa" button that
+ * opens the reading settings over the text.
  */
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { GranthPage } from '@/components/gurbani-text';
+import { ReadingSettingsSheet } from '@/components/reading-settings-sheet';
 import { Txt } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,6 +18,7 @@ const TICK_MS = 50;
 /** Pixels scrolled per tick at speed 1; speed 10 is ten times faster. */
 const PIXELS_PER_SPEED = 0.6;
 const SCROLL_RETRY_MS = 100;
+const FAB_SIZE = 48;
 
 export interface ReaderLine {
   id: number;
@@ -57,6 +60,7 @@ export function Reader<T extends ReaderLine>({ lines, highlightId = null, header
   const [settings] = useSettings();
   const listRef = useRef<FlatList<Row<T>>>(null);
   const autoScroll = useAutoScroll(listRef, settings.autoScrollSpeed);
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
 
   const isGranth = settings.readingView === 'granth';
   const rows: Row<T>[] = isGranth ? [{ kind: 'page' }] : lines.map((line) => ({ kind: 'line', line }));
@@ -90,6 +94,19 @@ export function Reader<T extends ReaderLine>({ lines, highlightId = null, header
           {autoScroll.isScrolling ? '❚❚' : '▼'}
         </Txt>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Reading settings"
+        onPress={() => {
+          autoScroll.setScrolling(false);
+          setSettingsOpen(true);
+        }}
+        style={[styles.fab, styles.settingsFab, { backgroundColor: theme.backgroundElement, borderColor: theme.accent }]}>
+        <Txt color={theme.accent} style={styles.fabText}>
+          Aa
+        </Txt>
+      </Pressable>
+      <ReadingSettingsSheet isOpen={isSettingsOpen} onClose={() => setSettingsOpen(false)} />
     </View>
   );
 }
@@ -100,12 +117,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: Spacing.three,
     bottom: Spacing.four,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: FAB_SIZE,
+    height: FAB_SIZE,
+    borderRadius: FAB_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     opacity: 0.9,
   },
+  settingsFab: { bottom: Spacing.four + FAB_SIZE + Spacing.three, borderWidth: 2, opacity: 1 },
   fabText: { fontSize: 18, fontWeight: '700' },
 });

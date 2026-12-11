@@ -14,6 +14,7 @@ import { addFavorite, isFavorite, recordShabadView, removeFavorite } from '@/lib
 import { notify } from '@/lib/dialogs';
 import { plainLine } from '@/lib/gurmukhi/display';
 import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
+import { THEME_COLOUR } from '@/lib/settings';
 import { shareShabad } from '@/lib/share-shabad';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
@@ -54,6 +55,12 @@ export default function ShabadScreen() {
     setIsSaved(!isSaved);
   };
 
+  const textColour = (isHindi: boolean): string => {
+    const chosen = isHindi ? settings.hindiColor : settings.gurmukhiColor;
+    if (chosen !== THEME_COLOUR) return chosen;
+    return isHindi ? theme.hindi : theme.gurbani;
+  };
+
   const share = () => {
     const isHindi = settings.shabadLanguage === 'hindi';
     const options = { hindiScript: isHindi, larivaar: settings.larivaar };
@@ -65,7 +72,7 @@ export default function ShabadScreen() {
         fontLines,
         fontFamily: isHindi ? fonts.hindi : fonts.gurmukhi,
         caption: headerLine(first),
-        colors: { background: theme.background, text: isHindi ? theme.hindi : theme.gurbani, caption: theme.textSecondary },
+        colors: { background: theme.background, text: textColour(isHindi), caption: theme.textSecondary },
       },
       settings.shareFormat === 'image',
     ).then(

@@ -38,7 +38,7 @@ const dark = {
   accentSoft: '#33240F',
   onAccent: '#1A1208',
   gurbani: '#FFF8DC',
-  hindi: '#D2B48C',
+  hindi: '#8FD3FF',
   translationEnglish: '#D3D3D3',
   translationPunjabi: '#ACB507',
   translationHindi: '#D2B48C',
