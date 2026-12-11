@@ -41,9 +41,6 @@ export interface Settings {
   gurmukhiSize: number;
   hindiSize: number;
   translationSize: number;
-  /** Colour of Gurbani in Gurmukhi and in Hindi: THEME_COLOUR follows the theme, otherwise one of TEXT_COLOURS. */
-  gurmukhiColor: string;
-  hindiColor: string;
   theme: ThemePreference;
   readingView: ReadingView;
   granthBorder: boolean;
@@ -75,8 +72,6 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   gurmukhiSize: 24,
   hindiSize: 22,
   translationSize: 15,
-  gurmukhiColor: 'theme',
-  hindiColor: 'theme',
   theme: 'frosted',
   readingView: 'autoscroll',
   granthBorder: true,
@@ -101,30 +96,6 @@ export const TRANSLATION_LABELS: Readonly<Record<TranslationKey, string>> = {
   hi_arth: 'Hindi teeka: word meanings',
   hi_bhav: 'Hindi teeka: meaning',
 };
-
-/** The colour setting value meaning "the theme's own colour". */
-export const THEME_COLOUR = 'theme';
-
-/** Colours offered for Gurbani text, in addition to the theme's own. */
-export const TEXT_COLOURS: readonly { value: string; label: string }[] = [
-  { value: '#FFF8DC', label: 'Cream' },
-  { value: '#FFFFFF', label: 'White' },
-  { value: '#000000', label: 'Black' },
-  { value: '#F0C05A', label: 'Gold' },
-  { value: '#F0A04B', label: 'Kesri' },
-  { value: '#E8743B', label: 'Orange' },
-  { value: '#E25A5A', label: 'Red' },
-  { value: '#800000', label: 'Maroon' },
-  { value: '#D2B48C', label: 'Tan' },
-  { value: '#E07BA8', label: 'Pink' },
-  { value: '#B48CF0', label: 'Lavender' },
-  { value: '#4B0082', label: 'Indigo' },
-  { value: '#8FD3FF', label: 'Sky blue' },
-  { value: '#1F5FBF', label: 'Blue' },
-  { value: '#9ACD32', label: 'Light green' },
-  { value: '#1F7A4D', label: 'Green' },
-];
-const COLOUR_VALUES: readonly string[] = [THEME_COLOUR, ...TEXT_COLOURS.map((c) => c.value)];
 
 /** Choices offered for the main search's maximum number of results. */
 export const MAX_HITS_CHOICES: readonly number[] = [50, 100, 200, 500];
@@ -201,8 +172,6 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     gurmukhiSize: intIn(stored.gurmukhiSize, FONT_MIN, FONT_MAX, d.gurmukhiSize),
     hindiSize: intIn(stored.hindiSize, FONT_MIN, FONT_MAX, d.hindiSize),
     translationSize: intIn(stored.translationSize, FONT_MIN, FONT_MAX, d.translationSize),
-    gurmukhiColor: oneOf(COLOUR_VALUES, stored.gurmukhiColor, d.gurmukhiColor),
-    hindiColor: oneOf(COLOUR_VALUES, stored.hindiColor, d.hindiColor),
     theme: oneOf(THEMES, legacyTheme(stored.theme), d.theme),
     readingView: oneOf(VIEWS, stored.readingView, d.readingView),
     granthBorder: bool(stored.granthBorder, d.granthBorder),

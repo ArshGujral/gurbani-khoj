@@ -60,7 +60,7 @@ export default function SehajPaathReader() {
         renderLine={(line) => <ShabadLineView line={line} isHighlighted={false} />}
         header={
           <View style={[styles.header, { borderBottomColor: theme.border }]}>
-            <Txt kind="label" color={theme.accent}>
+            <Txt kind="label" color={theme.accentText}>
               Sehaj Paath · Ang {current.current_ang} of {LAST_SGGS_ANG}
               {current.completed_at ? ' · Completed' : ''}
             </Txt>

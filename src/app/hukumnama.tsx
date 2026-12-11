@@ -54,7 +54,7 @@ export default function HukumnamaScreen() {
       <Txt kind="title" style={styles.title}>
         Hukamnama Sahib
       </Txt>
-      <Txt kind="label" color={theme.accent}>
+      <Txt kind="label" color={theme.accentText}>
         Sri Darbar Sahib, Amritsar · {date} · Ang {ang}
       </Txt>
     </View>

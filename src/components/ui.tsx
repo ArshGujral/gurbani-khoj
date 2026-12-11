@@ -72,20 +72,27 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, glass(theme, false, true), softShadow, style]}>{children}</View>;
 }
 
+/**
+ * A pill choice. `role` says how it behaves for screen readers: `radio` (one of a set), `checkbox`
+ * (several may be on) or `button` (an action, never "on").
+ */
 export function Chip({
   label,
   isSelected,
   onPress,
+  role = 'button',
 }: {
   label: string;
   isSelected: boolean;
   onPress: () => void;
+  role?: 'button' | 'radio' | 'checkbox';
 }) {
   const theme = useTheme();
+  const state = role === 'button' ? { 'aria-pressed': isSelected } : { 'aria-checked': isSelected };
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: isSelected }}
+      role={role}
+      {...state}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
@@ -108,14 +115,14 @@ export function Segmented<T extends string>({
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.segmented, glass(theme)]}>
+    <View role="tablist" style={[styles.segmented, glass(theme)]}>
       {options.map((option) => {
         const isSelected = option.value === value;
         return (
           <Pressable
             key={option.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected }}
+            role="tab"
+            aria-selected={isSelected}
             onPress={() => onChange(option.value)}
             style={[styles.segment, isSelected && selectedGlass(theme)]}>
             <Text style={[styles.segmentText, { color: isSelected ? theme.onInk : theme.textSecondary }]}>{option.label}</Text>
@@ -160,7 +167,14 @@ export function ToggleRow({ label, value, onChange }: { label: string; value: bo
   return (
     <View style={[styles.row, { borderBottomColor: theme.border }]}>
       <Txt style={styles.rowText}>{label}</Txt>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: theme.accent, false: theme.border }} accessibilityLabel={label} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: theme.accent, false: theme.border }}
+        thumbColor="#FFFFFF"
+        {...{ activeThumbColor: '#FFFFFF' }}
+        accessibilityLabel={label}
+      />
     </View>
   );
 }
@@ -202,10 +216,11 @@ export function Loading() {
   );
 }
 
-export function Message({ title, detail, isError = false }: { title: string; detail?: string; isError?: boolean }) {
+/** A centred message; `children` holds its actions (buttons) when it offers a way forward. */
+export function Message({ title, detail, isError = false, children }: { title: string; detail?: string; isError?: boolean; children?: ReactNode }) {
   const theme = useTheme();
   return (
-    <View style={styles.center}>
+    <View style={styles.center} role={isError ? 'alert' : 'status'}>
       <Txt kind="title" color={isError ? theme.danger : undefined} style={styles.centerText}>
         {title}
       </Txt>
@@ -214,6 +229,7 @@ export function Message({ title, detail, isError = false }: { title: string; det
           {detail}
         </Txt>
       ) : null}
+      {children ? <View style={styles.actions}>{children}</View> : null}
     </View>
   );
 }
@@ -232,10 +248,10 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: Spacing.six },
   sectionTitle: { marginTop: Spacing.four, marginBottom: Spacing.two, marginHorizontal: Spacing.three },
   card: { borderRadius: Radius.large, padding: Spacing.three + 4 },
-  chip: { borderRadius: Radius.pill, paddingHorizontal: Spacing.three, paddingVertical: 7 },
+  chip: { borderRadius: Radius.pill, paddingHorizontal: Spacing.three, minHeight: 44, justifyContent: 'center' },
   chipText: { fontSize: 14, fontWeight: '500' },
   segmented: { flexDirection: 'row', borderRadius: Radius.pill, padding: 4 },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: Radius.pill },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: Radius.pill },
   segmentText: { fontSize: 14, fontWeight: '500' },
   row: {
     flexDirection: 'row',
@@ -251,5 +267,6 @@ const styles = StyleSheet.create({
   buttonSmall: { paddingVertical: 6, paddingHorizontal: Spacing.three },
   buttonTextSmall: { fontSize: 13 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.two },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.two, marginTop: Spacing.two },
   centerText: { textAlign: 'center' },
 });

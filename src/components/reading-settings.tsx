@@ -1,14 +1,13 @@
 /**
- * The reading options (theme, script, fonts, sizes, colours, translations, view). Shown on the
+ * The reading options (theme, script, fonts, sizes, translations, view). Gurbani colours are fixed by the theme. Shown on the
  * Settings screen and in the floating panel of every reading screen; changes apply at once.
  */
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Chip, SectionTitle, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { GURMUKHI_FONTS, HINDI_FONTS } from '@/constants/fonts';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
 import type { MatchPosition, SearchMode } from '@/lib/search/query';
 import {
@@ -16,8 +15,6 @@ import {
   FONT_MIN,
   MAX_HITS_CHOICES,
   type KeyboardLanguage,
-  TEXT_COLOURS,
-  THEME_COLOUR,
   TRANSLATION_LABELS,
   type ReadingView,
   type Settings,
@@ -48,15 +45,16 @@ const VIEWS = [
   { value: 'granth', label: 'Granth View' },
 ] as const satisfies readonly { value: ReadingView; label: string }[];
 
-const SEARCH_MODES = [
+/** Search types and match positions: the same words on the Search screen and in Settings. */
+export const SEARCH_MODES = [
   { value: 'first-letters', label: 'First letters' },
   { value: 'words', label: 'Words' },
   { value: 'ang', label: 'Ang' },
 ] as const satisfies readonly { value: SearchMode; label: string }[];
 
-const QUERY_FORMATS = [
-  { value: 'start', label: 'Starts with (abc*)' },
-  { value: 'anywhere', label: 'Anywhere (*abc*)' },
+export const MATCH_POSITIONS = [
+  { value: 'start', label: 'Starts with' },
+  { value: 'anywhere', label: 'Anywhere' },
   { value: 'exact', label: 'Exact' },
 ] as const satisfies readonly { value: MatchPosition; label: string }[];
 
@@ -68,7 +66,6 @@ const KEYBOARD_LANGUAGES = [
 const SIZE_STEP = 2;
 const MIN_SPEED = 1;
 const MAX_SPEED = 10;
-const SWATCH = 30;
 
 export function Stepper({
   label,
@@ -124,38 +121,6 @@ export function Labelled({ label, children }: { label: string; children: ReactNo
   );
 }
 
-/** A row of colour swatches; the first follows the theme. */
-function ColourRow({ label, value, themeColour, onChange }: { label: string; value: string; themeColour: string; onChange: (value: string) => void }) {
-  const theme = useTheme();
-  const options = [{ value: THEME_COLOUR, label: 'Theme colour', swatch: themeColour }, ...TEXT_COLOURS.map((c) => ({ ...c, swatch: c.value }))];
-  return (
-    <Labelled label={label}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        {options.map((o) => {
-          const isSelected = o.value === value;
-          return (
-            <Pressable
-              key={o.value}
-              accessibilityRole="button"
-              accessibilityLabel={`${label}: ${o.label}`}
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => onChange(o.value)}
-              style={[styles.swatchRing, { borderColor: isSelected ? theme.accent : 'transparent' }]}>
-              <View style={[styles.swatch, { backgroundColor: o.swatch, borderColor: theme.border }]}>
-                {o.value === THEME_COLOUR ? (
-                  <Txt kind="caption" color={theme.background} style={styles.swatchMark}>
-                    T
-                  </Txt>
-                ) : null}
-              </View>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </Labelled>
-  );
-}
-
 /** Dark Cursive is the Dark theme with the Raajaa font, as in the original app. */
 export function themeChange(theme: ThemePreference): Partial<Settings> {
   if (theme === 'dark-cursive') return { theme, gurmukhiFont: 'raajaa' };
@@ -164,7 +129,6 @@ export function themeChange(theme: ThemePreference): Partial<Settings> {
 
 /** Everything about how Gurbani is shown. */
 export function ReadingSettings() {
-  const theme = useTheme();
   const [settings, update] = useSettings();
   const showsGurmukhi = settings.shabadLanguage !== 'hindi';
   const showsHindi = settings.shabadLanguage !== 'gurmukhi';
@@ -192,7 +156,6 @@ export function ReadingSettings() {
             <ChipRow options={GURMUKHI_FONTS.map((f) => ({ value: f.id, label: f.label }))} value={settings.gurmukhiFont} onChange={(gurmukhiFont) => update({ gurmukhiFont })} />
           </Labelled>
           <Stepper label="Gurmukhi size" value={settings.gurmukhiSize} onChange={(gurmukhiSize) => update({ gurmukhiSize })} />
-          <ColourRow label="Gurmukhi colour" value={settings.gurmukhiColor} themeColour={theme.gurbani} onChange={(gurmukhiColor) => update({ gurmukhiColor })} />
         </>
       ) : null}
 
@@ -203,7 +166,6 @@ export function ReadingSettings() {
             <ChipRow options={HINDI_FONTS.map((f) => ({ value: f.id, label: f.label }))} value={settings.hindiFont} onChange={(hindiFont) => update({ hindiFont })} />
           </Labelled>
           <Stepper label="Hindi size" value={settings.hindiSize} onChange={(hindiSize) => update({ hindiSize })} />
-          <ColourRow label="Hindi colour" value={settings.hindiColor} themeColour={theme.hindi} onChange={(hindiColor) => update({ hindiColor })} />
         </>
       ) : null}
 
@@ -229,8 +191,11 @@ export function ReadingSettings() {
   );
 }
 
-/** Everything about how searching works: search type, matching, granths, results and keyboard. */
-export function SearchSettings() {
+/**
+ * Everything about how searching works: search type, matching, granths, results and keyboard.
+ * `isCompact` (the Search screen's sheet) leaves out what the Search screen's filter panel already has.
+ */
+export function SearchSettings({ isCompact = false }: { isCompact?: boolean }) {
   const [settings, update] = useSettings();
 
   const toggleSource = (source: SourceId, isOn: boolean) => {
@@ -240,23 +205,31 @@ export function SearchSettings() {
 
   return (
     <>
-      <SectionTitle>Search</SectionTitle>
-      <Labelled label="Search by">
-        <ChipRow options={SEARCH_MODES} value={settings.searchMode} onChange={(searchMode) => update({ searchMode })} />
-      </Labelled>
-      <Labelled label="Query format">
-        <ChipRow options={QUERY_FORMATS} value={settings.matchPosition} onChange={(matchPosition) => update({ matchPosition })} />
-      </Labelled>
-      <ToggleRow label="Fuzzy word matching (ignores vowel signs)" value={settings.fuzzy} onChange={(fuzzy) => update({ fuzzy })} />
+      <SectionTitle>{isCompact ? 'Results' : 'Search'}</SectionTitle>
+      {isCompact ? null : (
+        <>
+          <Labelled label="Search by">
+            <ChipRow options={SEARCH_MODES} value={settings.searchMode} onChange={(searchMode) => update({ searchMode })} />
+          </Labelled>
+          <Labelled label="Match">
+            <ChipRow options={MATCH_POSITIONS} value={settings.matchPosition} onChange={(matchPosition) => update({ matchPosition })} />
+          </Labelled>
+          <ToggleRow label="Fuzzy (Words search; ignores vowel signs)" value={settings.fuzzy} onChange={(fuzzy) => update({ fuzzy })} />
+        </>
+      )}
       <Labelled label="Main search max hits">
         <ChipRow options={MAX_HITS_CHOICES.map((n) => ({ value: n, label: String(n) }))} value={settings.maxHits} onChange={(maxHits) => update({ maxHits })} />
       </Labelled>
       <ToggleRow label="One result per shabad" value={settings.onePerShabad} onChange={(onePerShabad) => update({ onePerShabad })} />
 
-      <SectionTitle>Granths to search</SectionTitle>
-      {ALL_SOURCES.map((source) => (
-        <ToggleRow key={source} label={SOURCE_NAMES[source].full} value={settings.sources.includes(source)} onChange={(isOn) => toggleSource(source, isOn)} />
-      ))}
+      {isCompact ? null : (
+        <>
+          <SectionTitle>Granths to search</SectionTitle>
+          {ALL_SOURCES.map((source) => (
+            <ToggleRow key={source} label={SOURCE_NAMES[source].full} value={settings.sources.includes(source)} onChange={(isOn) => toggleSource(source, isOn)} />
+          ))}
+        </>
+      )}
 
       <SectionTitle>Keyboard</SectionTitle>
       <ToggleRow label="Enable built-in keyboard" value={settings.builtinKeyboard} onChange={(builtinKeyboard) => update({ builtinKeyboard })} />
@@ -274,7 +247,4 @@ const styles = StyleSheet.create({
   chips: { gap: Spacing.two, paddingVertical: 2, paddingHorizontal: Spacing.three, alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   grow: { flex: 1 },
-  swatchRing: { borderWidth: 2, borderRadius: SWATCH, padding: 2 },
-  swatch: { width: SWATCH, height: SWATCH, borderRadius: SWATCH / 2, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  swatchMark: { fontWeight: '700' },
 });

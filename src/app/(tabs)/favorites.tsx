@@ -76,7 +76,7 @@ export default function FavoritesScreen() {
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) =>
           section.title ? (
-            <Txt kind="label" color={theme.accent} style={styles.group}>
+            <Txt kind="label" color={theme.accentText} style={styles.group}>
               {section.title} ({section.data.length})
             </Txt>
           ) : null
@@ -89,7 +89,7 @@ export default function FavoritesScreen() {
             style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>
             <Card style={styles.card}>
               <GurbaniText line={item.gurmukhi} />
-              <Txt kind="label" color={theme.accent}>
+              <Txt kind="label" color={theme.accentText}>
                 {SOURCE_NAMES[item.source].short}
                 {item.tags.length ? `  ·  ${item.tags.join(' · ')}` : ''}
               </Txt>

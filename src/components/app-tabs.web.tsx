@@ -2,6 +2,7 @@
  * Bottom tab bar for the website (native builds use the platform tab bar in app-tabs.tsx).
  * Liquid glass: a frosted bar with a clear, bright glass bubble behind the current tab. When the tab
  * changes, the bubble slides over with a spring and stretches a little while it moves, like a drop.
+ * The bar steps aside while the built-in Gurbani keyboard is open, so the keyboard owns the bottom.
  */
 import { usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { glass, softShadow } from '@/constants/glass';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useSchemeName, useTheme } from '@/hooks/use-theme';
+import { useIsTyping } from '@/hooks/use-typing-mode';
 
 const TABS = [
   { name: 'index', href: '/', label: 'Home' },
@@ -52,7 +54,7 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typ
 function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   const theme = useTheme();
   return (
-    <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.button}>
+    <Pressable {...props} role="tab" aria-selected={Boolean(isFocused)} style={styles.button}>
       <Text style={[styles.label, { color: isFocused ? theme.text : theme.textSecondary, fontWeight: isFocused ? '600' : '500' }]}>{children}</Text>
     </Pressable>
   );
@@ -94,14 +96,20 @@ export default function AppTabs() {
   const slotWidth = barWidth > 0 ? (barWidth - BAR_PADDING * 2) / TABS.length : 0;
   const bubble = useBubble(index, slotWidth);
 
-  const onLayout = (event: LayoutChangeEvent) => setBarWidth(event.nativeEvent.layout.width);
+  const isTyping = useIsTyping();
+  // a hidden bar measures 0 wide; keep the last width so the bubble stays put
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout;
+    if (width > 0) setBarWidth(width);
+  };
 
   return (
     <Tabs style={styles.root}>
       <TabSlot style={styles.slot} />
       <TabList
         onLayout={onLayout}
-        style={[styles.bar, glass(theme, false, true), softShadow, { marginBottom: Math.max(insets.bottom, Spacing.two) }]}>
+        role="tablist"
+        style={[isTyping && styles.hidden, styles.bar, glass(theme, false, true), softShadow, { marginBottom: Math.max(insets.bottom, Spacing.two) }]}>
         {slotWidth > 0 ? (
           <Animated.View
             pointerEvents="none"
@@ -143,6 +151,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     borderWidth: 1,
   },
-  button: { flex: 1, alignItems: 'center', paddingVertical: 10 },
+  hidden: { display: 'none' },
+  // 44px tall touch targets
+  button: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   label: { fontSize: 14 },
 });

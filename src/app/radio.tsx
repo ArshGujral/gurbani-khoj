@@ -57,7 +57,7 @@ export default function RadioScreen() {
     <Screen>
       {nowPlaying ? (
         <Card style={styles.player}>
-          <Txt kind="label" color={theme.accent}>
+          <Txt kind="label" color={theme.accentText}>
             {stateText}
           </Txt>
           <Txt kind="title">{nowPlaying.channel.name}</Txt>
@@ -77,7 +77,7 @@ export default function RadioScreen() {
             title={item.name}
             subtitle={item.description || `${item.streams.length} stream${item.streams.length > 1 ? 's' : ''}`}
             onPress={() => play(item)}
-            right={nowPlaying?.channel.id === item.id ? <Txt color={theme.accent}>●</Txt> : undefined}
+            right={nowPlaying?.channel.id === item.id ? <Txt color={theme.accentText}>●</Txt> : undefined}
           />
         )}
       />

@@ -74,7 +74,8 @@ export function Reader<T extends ReaderLine>({ lines, highlightId = null, header
         data={rows}
         keyExtractor={(row) => (row.kind === 'page' ? 'page' : String(row.line.id))}
         initialNumToRender={Math.max(30, highlightIndex + 5)}
-        initialScrollIndex={highlightIndex > 0 ? highlightIndex : undefined}
+        // open with the line before the searched one at the top, so the highlighted line sits in view with context
+        initialScrollIndex={highlightIndex > 1 ? highlightIndex - 1 : undefined}
         onScrollToIndexFailed={({ index }) => setTimeout(() => listRef.current?.scrollToIndex({ index, animated: false }), SCROLL_RETRY_MS)}
         onScroll={autoScroll.onScroll}
         scrollEventThrottle={32}

@@ -6,7 +6,8 @@
  * - every key's touch area fills its whole cell, so there are no dead gaps between keys (the visible
  *   key is drawn inside the cell with a margin), and the middle row's edge keys reach to the edge;
  * - keys type when the finger lifts, like the iPhone keyboard, so a key can be corrected by sliding off;
- * - the pressed key turns dark, delete repeats while held, and the page cannot zoom or select text.
+ * - the pressed key turns to bright glass, delete repeats while held, and the page cannot zoom or select text;
+ * - Ang search gets a plain number pad instead of the symbol board.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
@@ -14,6 +15,7 @@ import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'rea
 import { KEYBOARD_FONTS } from '@/constants/fonts';
 import { glass, selectedGlass } from '@/constants/glass';
 import { GurbaniFonts } from '@/constants/theme';
+import { ActionIcon } from '@/components/tile-icon';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
 import { asciiToUnicode } from '@/lib/gurmukhi/ascii-to-unicode';
@@ -48,6 +50,24 @@ const KEY_HEIGHT = 44;
 const KEY_GAP = 3;
 const DELETE_REPEAT_DELAY_MS = 420;
 const DELETE_REPEAT_MS = 70;
+const ICON_SIZE = 22;
+const SEARCH_ICON_SIZE = 26;
+
+/** A vowel sign or other combining mark, which needs a base to be seen: drawn on a dotted circle. */
+const COMBINING_MARK = /^\p{M}+$/u;
+const DOTTED_CIRCLE = '\u25CC';
+
+/** Labels of the layer keys, in the keyboard's own script. */
+const LAYER_LABELS: Readonly<Record<KeyboardLanguage, { numbers: string; letters: string; other: string }>> = {
+  gurmukhi: { numbers: '੧੨੩', letters: 'ੳਅੲ', other: 'हि' },
+  hindi: { numbers: '१२३', letters: 'अआइ', other: 'ਪੰ' },
+};
+
+const NUMBER_ROWS: readonly (readonly string[])[] = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+];
 
 /** On the website: no double-tap zoom, no text selection or grey tap flash while typing fast. */
 const NO_ZOOM_OR_SELECT = (
@@ -84,12 +104,20 @@ function Key({ label, onPress, onLongPress, onRelease, flex = 1, align, isDark =
         const isInk = isDark || isSelected || pressed;
         return (
           <View style={[styles.key, visibleWidth, isInk ? selectedGlass(theme) : glass(theme, true)]}>
-            <Text style={[styles.keyContent, { color: isInk ? theme.onInk : theme.text }]}>{children}</Text>
+            {typeof children === 'string' || isText(children) ? (
+              <Text style={[styles.keyContent, { color: isInk ? theme.onInk : theme.text }]}>{children}</Text>
+            ) : (
+              children
+            )}
           </View>
         );
       }}
     </Pressable>
   );
+}
+
+function isText(node: ReactNode): boolean {
+  return typeof node === 'object' && node !== null && 'type' in node && node.type === Text;
 }
 
 /** Delete key: one letter per tap; held down, it keeps deleting until the finger lifts. */
@@ -125,28 +153,71 @@ interface Props {
   onHide: () => void;
 }
 
-/** What a key shows: the font glyph, or the Unicode letter while the font is still loading. */
+/** The Unicode letter a key types, in the keyboard's script (also its spoken name). */
+function keyLetter(key: string, language: KeyboardLanguage): string {
+  const unicode = asciiToUnicode(KEY_TEXT[key] ?? key);
+  return language === 'hindi' ? toDevanagari(unicode) : unicode;
+}
+
+/**
+ * What a key shows: the font glyph, or the Unicode letter while the font is still loading. Vowel signs
+ * are always drawn in Unicode on a dotted circle (◌ੁ), so a lone mark is easy to tell apart.
+ */
 function useKeyLabel(language: KeyboardLanguage): (key: string) => { text: string; fontFamily: string } {
   const font = useLoadedFont(KEYBOARD_FONTS[language]);
+  const unicodeFamily = language === 'hindi' ? GurbaniFonts.devanagari : GurbaniFonts.gurmukhi;
   return (key) => {
+    const letter = keyLetter(key, language);
+    if (COMBINING_MARK.test(letter)) return { text: `${DOTTED_CIRCLE}${letter}`, fontFamily: unicodeFamily };
     if (font) return { text: KEY_TEXT[key] ?? key, fontFamily: font };
-    const unicode = asciiToUnicode(KEY_TEXT[key] ?? key);
-    return language === 'hindi'
-      ? { text: toDevanagari(unicode), fontFamily: GurbaniFonts.devanagari }
-      : { text: unicode, fontFamily: GurbaniFonts.gurmukhi };
+    return { text: letter, fontFamily: unicodeFamily };
   };
+}
+
+/** Ang search: a large number pad, 1–9 then hide, 0, delete and search. */
+function NumberPad({ onKey, deleting, onSubmit, onHide }: { onKey: (text: string) => void; deleting: ReturnType<typeof useRepeatingDelete>; onSubmit: () => void; onHide: () => void }) {
+  const theme = useTheme();
+  const digit = (d: string) => (
+    <Key key={d} label={d} onPress={() => onKey(d)}>
+      <Text style={styles.digitText}>{d}</Text>
+    </Key>
+  );
+  return (
+    <View style={[styles.board, glass(theme, false, true), { borderTopColor: theme.glassBorder }, NO_ZOOM_OR_SELECT]}>
+      {NUMBER_ROWS.map((row) => (
+        <View key={row.join('')} style={styles.row}>
+          {row.map(digit)}
+        </View>
+      ))}
+      <View style={styles.row}>
+        <Key label="Hide keyboard" onPress={onHide}>
+          <ActionIcon name="hide" size={ICON_SIZE} />
+        </Key>
+        {digit('0')}
+        <Key label="Delete" onPress={deleting.once} onLongPress={deleting.repeat} onRelease={deleting.stop}>
+          <ActionIcon name="delete" size={ICON_SIZE} />
+        </Key>
+        <Key label="Search" isDark onPress={onSubmit}>
+          <ActionIcon name="search" size={SEARCH_ICON_SIZE} color={theme.onInk} />
+        </Key>
+      </View>
+    </View>
+  );
 }
 
 export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspace, onSubmit, onToggleLanguage, onHide }: Props) {
   const theme = useTheme();
-  const [layer, setLayer] = useState<Layer>(isNumeric ? 'symbols' : 'letters');
+  const [layer, setLayer] = useState<Layer>('letters');
   const label = useKeyLabel(language);
   const deleting = useRepeatingDelete(onBackspace);
+  const layerLabels = LAYER_LABELS[language];
 
   const press = (key: string) => {
     onKey(KEY_TEXT[key] ?? key);
     if (layer === 'shift') setLayer('letters');
   };
+
+  if (isNumeric) return <NumberPad onKey={onKey} deleting={deleting} onSubmit={onSubmit} onHide={onHide} />;
 
   const [row1, row2, row3] = LAYERS[layer];
 
@@ -157,7 +228,7 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
     // the middle row is shorter: its edge keys take the leftover width as touch area
     const edge = isInset && (isFirst || isLast) ? { flex: INSET_EDGE_FLEX, align: isFirst ? ('end' as const) : ('start' as const) } : {};
     return (
-      <Key key={key} label={asciiToUnicode(KEY_TEXT[key] ?? key)} onPress={() => press(key)} {...edge}>
+      <Key key={key} label={keyLetter(key, language)} onPress={() => press(key)} {...edge}>
         <Text style={[styles.keyText, { fontFamily }]}>{text}</Text>
       </Key>
     );
@@ -172,29 +243,31 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
           <View style={[styles.cell, { flex: WIDE_FLEX }]} />
         ) : (
           <Key label="Shift" flex={WIDE_FLEX} isSelected={layer === 'shift'} onPress={() => setLayer(layer === 'shift' ? 'letters' : 'shift')}>
-            <Text style={styles.actionText}>⇧</Text>
+            <ActionIcon name="shift" size={ICON_SIZE} color={layer === 'shift' ? theme.onInk : theme.text} />
           </Key>
         )}
         {row3.map((k, i) => letterKey(k, i, row3))}
         <Key label="Delete" flex={WIDE_FLEX} onPress={deleting.once} onLongPress={deleting.repeat} onRelease={deleting.stop}>
-          <Text style={styles.actionText}>⌫</Text>
+          <ActionIcon name="delete" size={ICON_SIZE} />
         </Key>
       </View>
       <View style={styles.row}>
         <Key label="Numbers and symbols" flex={WIDE_FLEX} onPress={() => setLayer(layer === 'symbols' ? 'letters' : 'symbols')}>
-          <Text style={styles.actionText}>{layer === 'symbols' ? 'ੳਅੲ' : '੧੨੩'}</Text>
+          <Text style={[styles.actionText, { fontFamily: language === 'hindi' ? GurbaniFonts.devanagari : GurbaniFonts.gurmukhi }]}>
+            {layer === 'symbols' ? layerLabels.letters : layerLabels.numbers}
+          </Text>
         </Key>
         <Key label={language === 'hindi' ? 'Switch to Gurmukhi keyboard' : 'Switch to Hindi keyboard'} flex={WIDE_FLEX} onPress={onToggleLanguage}>
-          <Text style={styles.actionText}>{language === 'hindi' ? 'ਪੰ' : 'हि'}</Text>
+          <Text style={styles.actionText}>{layerLabels.other}</Text>
         </Key>
         <Key label="Space" flex={SPACE_FLEX} onPress={() => onKey(' ')}>
           <Text style={[styles.spaceText, { color: theme.textSecondary }]}>{language === 'hindi' ? 'हिंदी' : 'ਪੰਜਾਬੀ'}</Text>
         </Key>
         <Key label="Hide keyboard" flex={WIDE_FLEX} onPress={onHide}>
-          <Text style={styles.actionText}>⌄</Text>
+          <ActionIcon name="hide" size={ICON_SIZE} />
         </Key>
         <Key label="Search" flex={WIDE_FLEX} isDark onPress={onSubmit}>
-          <Text style={styles.actionText}>⌕</Text>
+          <ActionIcon name="search" size={SEARCH_ICON_SIZE} color={theme.onInk} />
         </Key>
       </View>
     </View>
@@ -215,4 +288,5 @@ const styles = StyleSheet.create({
   keyText: { fontSize: 24 },
   actionText: { fontSize: 18, fontWeight: '600' },
   spaceText: { fontSize: 14 },
+  digitText: { fontSize: 24, fontWeight: '500' },
 });

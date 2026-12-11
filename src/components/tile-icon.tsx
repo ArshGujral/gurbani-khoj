@@ -253,28 +253,41 @@ const ICONS: Record<TileIconName, (ink: Ink) => ReactElement> = {
   ),
 };
 
-/** Small action icons (shabad header). The heart fills when `isFilled`. */
-export type ActionIconName = 'share' | 'add' | 'heart';
+/** Small line icons for actions (shabad header, search bar, keyboard). The heart fills when `isFilled`. */
+export type ActionIconName = 'share' | 'add' | 'heart' | 'search' | 'delete' | 'shift' | 'hide' | 'keyboard' | 'close';
 
-export function ActionIcon({ name, isFilled = false, size = 22 }: { name: ActionIconName; isFilled?: boolean; size?: number }) {
+const ACTION_PATHS: Readonly<Record<Exclude<ActionIconName, 'heart'>, readonly string[]>> = {
+  share: ['M12 15V4M8 7.5 12 3.5l4 4', 'M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1'],
+  add: ['M12 5v14M5 12h14'],
+  search: ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z', 'm15.3 15.3 4.7 4.7'],
+  delete: ['M9 5h10.5A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9l-6-7 6-7Z', 'm12 9.5 5 5M17 9.5l-5 5'],
+  shift: ['M12 4 4 12.5h4.5V20h7v-7.5H20L12 4Z'],
+  hide: ['M4 7.5h16M6 11.5h12', 'm8.5 16 3.5 3.5 3.5-3.5'],
+  keyboard: ['M4 6.5h16A1.5 1.5 0 0 1 21.5 8v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 16V8A1.5 1.5 0 0 1 4 6.5Z', 'M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8'],
+  close: ['M6.5 6.5l11 11M17.5 6.5l-11 11'],
+};
+
+export function ActionIcon({
+  name,
+  isFilled = false,
+  size = 22,
+  color,
+}: {
+  name: ActionIconName;
+  isFilled?: boolean;
+  size?: number;
+  /** Stroke colour; the theme text colour by default. */
+  color?: string;
+}) {
   const theme = useTheme();
-  const s = theme.text;
+  const stroke = color ?? theme.text;
   const a = theme.accent;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      {name === 'share' ? (
-        <>
-          <Path d="M12 15V4M8 7.5 12 3.5l4 4" stroke={s} />
-          <Path d="M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1" stroke={s} />
-        </>
-      ) : name === 'add' ? (
-        <Path d="M12 5v14M5 12h14" stroke={s} />
+      {name === 'heart' ? (
+        <Path d="M12 20s-7.5-4.6-7.5-10A4 4 0 0 1 12 7.5 4 4 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" stroke={a} fill={isFilled ? a : 'none'} />
       ) : (
-        <Path
-          d="M12 20s-7.5-4.6-7.5-10A4 4 0 0 1 12 7.5 4 4 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"
-          stroke={a}
-          fill={isFilled ? a : 'none'}
-        />
+        ACTION_PATHS[name].map((d) => <Path key={d} d={d} stroke={stroke} />)
       )}
     </Svg>
   );

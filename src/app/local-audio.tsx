@@ -76,7 +76,7 @@ export default function LocalAudioScreen() {
           data={tracks}
           keyExtractor={(t, i) => `${i}:${t.uri}`}
           renderItem={({ item, index }) => (
-            <ListRow title={item.name} onPress={() => play(index)} right={index === current ? <Txt color={theme.accent}>♪</Txt> : undefined} />
+            <ListRow title={item.name} onPress={() => play(index)} right={index === current ? <Txt color={theme.accentText}>♪</Txt> : undefined} />
           )}
         />
       )}

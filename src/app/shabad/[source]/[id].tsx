@@ -16,7 +16,6 @@ import { addFavorite, isFavorite, recordShabadView, removeFavorite } from '@/lib
 import { notify } from '@/lib/dialogs';
 import { plainLine } from '@/lib/gurmukhi/display';
 import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
-import { THEME_COLOUR } from '@/lib/settings';
 import { shareShabad } from '@/lib/share-shabad';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
@@ -57,11 +56,7 @@ export default function ShabadScreen() {
     setIsSaved(!isSaved);
   };
 
-  const textColour = (isHindi: boolean): string => {
-    const chosen = isHindi ? settings.hindiColor : settings.gurmukhiColor;
-    if (chosen !== THEME_COLOUR) return chosen;
-    return isHindi ? theme.hindi : theme.gurbani;
-  };
+  const textColour = (isHindi: boolean): string => (isHindi ? theme.hindi : theme.gurbani);
 
   const share = () => {
     const isHindi = settings.shabadLanguage === 'hindi';
@@ -129,7 +124,7 @@ export default function ShabadScreen() {
         renderLine={(line, isHighlighted) => <ShabadLineView line={line} isHighlighted={isHighlighted} />}
         header={
           <View style={[styles.meta, { borderBottomColor: theme.border }]}>
-            <Txt kind="label" color={theme.accent}>
+            <Txt kind="label" color={theme.accentText}>
               {headerLine(first)}
             </Txt>
             {first.bani ? <Txt kind="caption">{first.bani}</Txt> : null}

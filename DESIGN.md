@@ -5,9 +5,10 @@ colors:
   sand: "#EEE7DF"
   sand-element: "#F7F3EE"
   ink-text: "#1E1B18"
-  ink-muted: "#7A716A"
+  ink-muted: "#645B54"
   kesri: "#DE6F28"
   kesri-deep: "#B9541A"
+  kesri-text: "#A84B14"
   kesri-glow: "#F08A3C"
   kesri-wash: "rgba(222, 111, 40, 0.13)"
   glass: "rgba(255, 255, 255, 0.42)"
@@ -18,7 +19,7 @@ colors:
   gurbani: "#2A2420"
   hindi-indigo: "#3F5F8A"
   punjabi-olive: "#5D6B3A"
-  translation-english: "#3A342F"
+  translation-english: "#6B4426"
   vishraam-short: "#2F7A55"
   vishraam-long: "#D0652A"
   danger: "#B3261E"
@@ -172,8 +173,11 @@ A warm, low-contrast palette of sand and glass, with kesri used only as light an
 selected text.
 
 ### Primary
-- **Kesri** (#DE6F28): the accent. Used for the "Khoj" half of the logo, switch tracks, focus and the
-  saved-favourite edge. It is also the glow colour family. Use it sparingly, on one thing per view.
+- **Kesri** (#DE6F28): the accent for marks that are not text: the focus rim, switch tracks, the
+  saved-favourite edge, the searched-line edge, the match underline and the filter dot. It is also the
+  glow colour family. Use it sparingly, on one thing per view.
+- **Kesri Text** (#A84B14): kesri for words: the "Khoj" half of the logo, the shabad header line and
+  group labels. It is dark enough for small text (4.5:1 on sand).
 - **Deep Kesri** (#B9541A): text and icons on selected glass (chips, segments, primary buttons, pressed
   keys). This is how the frosted themes say "this one is on".
 - **Kesri Glow** (#F08A3C): only in the page backdrop's two radial glows, at 40% and 22% alpha, fading
@@ -185,7 +189,7 @@ selected text.
 - **Sand** (#EEE7DF): the page ground in Frosted Light.
 - **Sand Element** (#F7F3EE): solid raised fill where glass cannot be used.
 - **Ink Text** (#1E1B18): interface text.
-- **Ink Muted** (#7A716A): secondary text, captions and unselected segment labels.
+- **Ink Muted** (#645B54): secondary text, captions, source/ang metadata and unselected segment labels.
 - **Glass** (rgba(255, 255, 255, 0.42)): every resting panel, chip, input and bar.
 - **Glass Edge** (rgba(255, 255, 255, 0.75)): the 1px border on all glass, which acts as a lit rim.
 - **Glass Strong** (rgba(247, 243, 238, 0.86)): sheets, and keys that sit over text.
@@ -193,25 +197,27 @@ selected text.
 - **Hairline** (rgba(30, 27, 24, 0.10)): row dividers.
 
 ### Script and reading colours
+These are fixed by the theme, never chosen by the user, so the three scripts always look different.
 - **Gurbani** (#2A2420): Gurmukhi lines. Warm near-black, the strongest text on screen.
-- **Hindi Indigo** (#3F5F8A): Devanagari Gurbani and the Hindi translation. It must stay clearly
-  different from the Gurmukhi colour.
+- **Hindi Indigo** (#3F5F8A): Devanagari Gurbani and the Hindi translation.
+- **Translation English** (#6B4426): the English translation, in warm umber.
 - **Punjabi Olive** (#5D6B3A): the Punjabi translation.
-- **Translation English** (#3A342F): the English translation.
 - **Vishraam Short / Long** (#2F7A55 / #D0652A): pause marks inside the line.
 - **Danger** (#B3261E): destructive confirmations and errors only.
 
 ### Night (Frosted Dark)
 The night palette mirrors the day palette: Night ground (#15110E), Night Element (#221C18), Night Text
-(#F3EDE6), Night Kesri (#F0974B) and text on selected glass (#F6A866). Glass becomes white at 6–18%
+(#F3EDE6), Night Kesri (#F0974B) and text on selected glass (#F6A866). At night Gurmukhi is cream
+(#F6EBDD), Hindi is sky blue (#8FD3FF) and English is sand gold (#E6C49A). Glass becomes white at 6–18%
 alpha. Classic and Dark keep Gurbani Searcher's original solid colours, for readers who want them.
 
 ### Named Rules
 **The Kesri Is Light Rule.** Kesri appears as glow, selected text, or a 1px edge. Never fill a button,
 banner or header with solid kesri.
 
-**The Two Scripts Rule.** Gurmukhi and Devanagari always have different colours (Gurbani versus Hindi
-Indigo), so a reader showing both scripts can tell them apart at a glance.
+**The Three Scripts Rule.** Gurmukhi, Devanagari and English always have different, fixed colours
+(Gurbani, Hindi Indigo, Translation English). There is no colour picker; a test checks every theme keeps
+them apart and readable.
 
 ## Typography
 
@@ -299,19 +305,30 @@ icon button has an `accessibilityLabel`.
   follows the reading setting: Hindi shows Devanagari, while Gurmukhi or both shows Gurmukhi.
 
 ### Search input
-A 52px-tall glass pill with 24px side padding and room on the right for a clear button. It is typed
-with the built-in keyboard. A 44px round filter button sits beside the mode Segmented control and opens
-a glass panel of position, fuzzy, raag/bani and source chips.
+A 52px-tall glass pill with 24px side padding and a 44px clear button inside its right end, beside a
+keyboard toggle (keyboard icon over "ABC"). A 52px round filter button sits beside the mode Segmented
+control (First letters / Words / Ang); a kesri dot on it means the scope differs from SGGS, starts with.
+It opens a glass panel with labelled, wrapping rows: **Match** and **Granths**, then links to raag/bani
+browsing and to the settings sheet. The scope is always written on the results line
+("1 result · SGGS · starts with"), and "No matches" offers buttons to widen it.
+
+### Search results and the searched line
+Result cards underline the words the search matched with a 2px kesri line (an edge, not a colour
+change). In the shabad, the line that was searched sits in a soft Kesri Wash card with a 1px kesri
+border all round and a 16px radius, scrolled into view with the line before it for context.
 
 ### Navigation (liquid-glass tab bar)
-A floating glass pill bar with 5px padding and 16px side margins. A bright glass bubble sits behind the
+A floating glass pill bar with 5px padding, 16px side margins and 44px-tall tabs. It steps aside while
+the built-in Gurbani keyboard is open, so the keyboard owns the bottom of the screen. A bright glass bubble sits behind the
 current tab. When the tab changes, the bubble slides on a spring (damping 16, stiffness 170, mass 0.9)
 and stretches to scaleX 1.22 over 140ms before springing back (damping 9, stiffness 180), like a drop
 of water.
 
 ### Signature component: the Gurbani keyboard
 A Gurmukhi/Hindi keyboard that follows the classic Gurbani font layout. Keys are 44px tall with an
-8px-radius cap on Glass Strong. A pressed or shifted key turns to selected glass. Keys fire on release
+8px-radius cap on Glass Strong. A pressed or shifted key turns to selected glass. Shift, delete, hide
+and search are line icons; layer keys are labelled in the keyboard's own script (੧੨੩ / १२३), and vowel
+signs sit on a dotted circle (◌ੁ). Ang search gets a large 3-column number pad. Keys fire on release
 (`onPress`). Delete repeats every 70ms after a 420ms long press. The wide keys (shift, delete) are 1.5×
 and space is 3.5×. On the web it sets `touch-action: manipulation`, disables text selection and makes
 the tap highlight transparent, so fast typing never zooms or selects.
@@ -323,8 +340,9 @@ the tap highlight transparent, so fast typing never zooms or selects.
   frosted themes.
 - **Do** show selection with `selectedGlass(theme)` and `theme.onInk` text (#B9541A in light, #F6A866
   in dark).
-- **Do** keep Gurmukhi (#2A2420) and Hindi (#3F5F8A) in different colours, and let the reading
-  settings decide the script everywhere Gurbani appears, including history.
+- **Do** keep Gurmukhi (#2A2420), Hindi (#3F5F8A) and English (#6B4426) in their fixed colours, and let
+  the reading settings decide the script everywhere Gurbani appears, including history.
+- **Do** use Kesri Text (#A84B14) for any kesri words; plain Kesri is for marks, edges and glow.
 - **Do** make touch targets at least 44px, and let a key's or row's Pressable fill its whole cell.
 - **Do** keep blur on bars, sheets and cards only.
 - **Do** use pills (999px) for every control, and 24px corners for cards.
@@ -337,3 +355,6 @@ the tap highlight transparent, so fast typing never zooms or selects.
 - **Don't** add badges, promos, ad slots or crowded tile grids.
 - **Don't** put text-label buttons (like "Open" or "Notes") where tapping the item itself is enough.
 - **Don't** blur each key, chip or list row.
+- **Don't** add a colour picker for Gurbani text or use a one-sided bar to mark a line; use the full
+  kesri edge.
+- **Don't** use Unicode glyphs (⌫ ⌕ ⇧) as icons; draw them with `ActionIcon`.

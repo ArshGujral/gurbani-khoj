@@ -33,7 +33,7 @@ function EntryEditor({ entries, baniId, onChanged }: { entries: readonly PothiEn
       renderItem={({ item }) => (
         <Card style={styles.card}>
           <GurbaniText line={item.gurmukhi} />
-          <Txt kind="label" color={theme.accent}>
+          <Txt kind="label" color={theme.accentText}>
             {SOURCE_NAMES[item.source].short}
           </Txt>
           <View style={styles.row}>
@@ -82,7 +82,7 @@ export default function PothiBaniScreen() {
 
   const editButton = (
     <Pressable accessibilityRole="button" onPress={() => setEditing(!isEditing)} hitSlop={8}>
-      <Txt color={theme.accent}>{isEditing ? 'Done' : 'Edit'}</Txt>
+      <Txt color={theme.accentText}>{isEditing ? 'Done' : 'Edit'}</Txt>
     </Pressable>
   );
 

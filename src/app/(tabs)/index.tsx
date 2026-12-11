@@ -144,7 +144,7 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Txt style={styles.logo}>
-            Gurbani <Txt style={styles.logo} color={theme.accent}>Khoj</Txt>
+            Gurbani <Txt style={styles.logo} color={theme.accentText}>Khoj</Txt>
           </Txt>
           <Txt kind="caption">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</Txt>
         </View>
@@ -155,7 +155,7 @@ export default function HomeScreen() {
         <TileGrid title="Listen" tiles={listen} />
         <TileGrid title="App" tiles={app} />
         <Pressable accessibilityRole="link" onPress={go('/credits')} style={styles.credits}>
-          <Txt kind="caption" color={theme.accent}>
+          <Txt kind="caption" color={theme.accentText}>
             Credits: everyone whose work makes this possible ›
           </Txt>
         </Pressable>

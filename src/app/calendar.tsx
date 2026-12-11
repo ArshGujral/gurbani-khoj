@@ -43,7 +43,7 @@ export default function CalendarScreen() {
         sections={events.data.map((g) => ({ title: g.date, data: g.events }))}
         keyExtractor={(e) => String(e.id)}
         renderSectionHeader={({ section }) => (
-          <Txt kind="label" color={theme.accent} style={[styles.day, { backgroundColor: theme.background }]}>
+          <Txt kind="label" color={theme.accentText} style={[styles.day, { backgroundColor: theme.background }]}>
             {formatDay(section.title)}
           </Txt>
         )}

@@ -1,14 +1,14 @@
 /** Renders Gurbani (a line or a gutka line) following the reading settings: script, font, larivaar, vishraam. */
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import { gurmukhiFamily, hindiFamily } from '@/constants/fonts';
-import { GurbaniFonts, Spacing, type Palette } from '@/constants/theme';
+import { GurbaniFonts, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
 import type { ShabadLine } from '@/lib/db/content';
 import { toDisplayWords, wordSeparator } from '@/lib/gurmukhi/display';
 import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
-import { THEME_COLOUR, TRANSLATION_LABELS, type Settings, type TranslationKey } from '@/lib/settings';
+import { TRANSLATION_LABELS, type Settings, type TranslationKey } from '@/lib/settings';
 import { useSettings } from '@/providers/app-data';
 
 type Script = 'gurmukhi' | 'hindi';
@@ -27,9 +27,16 @@ interface ScriptLineProps {
   asciiFamily: string | null;
   isHeading: boolean;
   isHighlighted: boolean;
+  matchedWords?: ReadonlySet<number>;
 }
 
-function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted }: ScriptLineProps) {
+/** A thin kesri underline under the words the search matched (kesri as an edge, not a fill). */
+function matchStyle(theme: Palette): TextStyle {
+  const web = Platform.OS === 'web' ? { textDecorationThickness: 2, textUnderlineOffset: 5 } : {};
+  return { textDecorationLine: 'underline', textDecorationColor: theme.accent, ...web } as TextStyle;
+}
+
+function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted, matchedWords }: ScriptLineProps) {
   const theme = useTheme();
   const [settings] = useSettings();
   const isAscii = asciiFamily !== null;
@@ -41,12 +48,10 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted }: Scr
   // the classic fonts draw smaller than Noto at the same size
   const scriptSize = script === 'hindi' ? settings.hindiSize : settings.gurmukhiSize;
   const size = (isHeading ? scriptSize + 2 : scriptSize) + (isAscii ? 4 : 0);
-  const chosenColour = script === 'hindi' ? settings.hindiColor : settings.gurmukhiColor;
-  const themeColour = script === 'hindi' ? theme.hindi : theme.gurbani;
-  const baseColor = chosenColour === THEME_COLOUR ? themeColour : chosenColour;
+  // fixed per theme, so Gurmukhi and Hindi always look different
+  const baseColor = script === 'hindi' ? theme.hindi : theme.gurbani;
 
   const colorFor = (vishraam: string): string => {
-    if (isHighlighted) return theme.accent;
     if (!settings.showVishraam) return baseColor;
     if (vishraam === 'long') return theme.vishraamLong;
     if (vishraam === 'short') return theme.vishraamShort;
@@ -54,9 +59,13 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted }: Scr
   };
 
   return (
-    <Text style={{ fontFamily, fontSize: size, lineHeight: Math.round(size * 1.5), textAlign: isHeading ? 'center' : 'left' }}>
+    <Text
+      style={[
+        { fontFamily, fontSize: size, lineHeight: Math.round(size * 1.5), textAlign: isHeading ? 'center' : 'left' },
+        isHighlighted && { backgroundColor: theme.accentSoft },
+      ]}>
       {words.map((word, index) => (
-        <Text key={`${index}-${word.text}`} style={{ color: colorFor(word.vishraam) }}>
+        <Text key={`${index}-${word.text}`} style={[{ color: colorFor(word.vishraam) }, matchedWords?.has(index) && matchStyle(theme)]}>
           {isAscii ? unicodeToAscii(word.text) : word.text}
           {index < words.length - 1 ? separator : ''}
         </Text>
@@ -66,7 +75,19 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted }: Scr
 }
 
 /** One line of Gurbani in Gurmukhi, Hindi or both, as chosen in Settings. */
-export function GurbaniText({ line, isHeading = false, isHighlighted = false }: { line: string; isHeading?: boolean; isHighlighted?: boolean }) {
+export function GurbaniText({
+  line,
+  isHeading = false,
+  isHighlighted = false,
+  matchedWords,
+}: {
+  line: string;
+  isHeading?: boolean;
+  /** Granth view: a soft kesri wash behind the line the user searched for. */
+  isHighlighted?: boolean;
+  /** Words to underline (indexes of the shown words), e.g. what a search matched. */
+  matchedWords?: ReadonlySet<number>;
+}) {
   const [settings] = useSettings();
   const fonts = useGurbaniFonts();
   const scripts: Script[] = settings.shabadLanguage === 'both' ? ['gurmukhi', 'hindi'] : [settings.shabadLanguage];
@@ -80,10 +101,16 @@ export function GurbaniText({ line, isHeading = false, isHighlighted = false }: 
           asciiFamily={script === 'hindi' ? fonts.hindi : fonts.gurmukhi}
           isHeading={isHeading}
           isHighlighted={isHighlighted}
+          matchedWords={matchedWords}
         />
       ))}
     </>
   );
+}
+
+/** Some stored translations begin with stray punctuation (": To take…"); drop it when showing them. */
+export function cleanTranslation(text: string): string {
+  return text.replace(/^[\s:;,.|]+/, '');
 }
 
 const PUNJABI_KEYS: readonly TranslationKey[] = ['pa', 'pa_arth', 'pa_bhav', 'faridkot'];
@@ -101,7 +128,7 @@ function Translation({ text, translationKey, settings }: { text: string; transla
     <View style={styles.translation}>
       <Text style={[styles.translationLabel, { color: theme.textSecondary }]}>{TRANSLATION_LABELS[translationKey].split(' — ')[0]}</Text>
       <Text style={[{ fontSize: settings.translationSize, lineHeight: Math.round(settings.translationSize * 1.5) }, translationStyle(translationKey, theme)]}>
-        {text}
+        {cleanTranslation(text)}
       </Text>
     </View>
   );
@@ -116,7 +143,8 @@ export function ShabadLineView({ line, isHighlighted }: { line: ShabadLine; isHi
     .filter((t): t is { key: TranslationKey; text: string } => Boolean(t.text));
 
   return (
-    <View style={[styles.line, isHighlighted && { backgroundColor: theme.backgroundSelected, borderLeftColor: theme.accent }]}>
+    <View
+      style={[styles.line, isHighlighted && [styles.searchedLine, { backgroundColor: theme.accentSoft, borderColor: theme.accent }]]}>
       <GurbaniText line={line.gurmukhi} />
       {settings.showTransliteration && line.translit ? (
         <Text style={[styles.translit, { color: theme.textSecondary, fontSize: settings.translationSize }]}>{line.translit}</Text>
@@ -149,9 +177,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.three,
     gap: Spacing.one,
-    borderLeftWidth: 3,
-    borderLeftColor: 'transparent',
   },
+  // the searched line: a soft kesri wash with a hairline kesri edge all round, like light on glass
+  searchedLine: { marginHorizontal: Spacing.two, paddingHorizontal: Spacing.two, borderWidth: 1, borderRadius: Radius.medium },
   translit: { fontStyle: 'italic' },
   translation: { marginTop: Spacing.one },
   translationLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 1 },
