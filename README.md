@@ -2,8 +2,8 @@
 
 A Gurbani search and reading app for iOS and Android, built with Expo. It works fully offline.
 
-**Private repository.** The content comes from the Gurbani Searcher app by Surinder Pal Singh,
-used with his permission. See [CREDITS.md](CREDITS.md) before sharing this app or its data.
+The content comes from the Gurbani Searcher app by Surinder Pal Singh, used with his permission.
+Translations remain the copyright of their translators; see [CREDITS.md](CREDITS.md).
 
 ## Features
 

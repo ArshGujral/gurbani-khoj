@@ -25,9 +25,9 @@ The data files do not name translators. Each one was identified by comparing sam
 | Kabit Savaiye Bhai Gurdas Ji | English: Dr. Shamsher Singh Puri | 300 / 300 lines |
 | Bhai Nand Lal Ji | English: Prof. Pritpal Singh Bindra | 134 / 300 lines |
 
-Some of these translations are published works whose rights belong to their authors or
-publishers. Permission from Gurbani Searcher may not cover them if this app is ever distributed
-publicly; check with the rights holders first.
+Each translation and teeka remains the copyright of its translator or publisher. They are included
+here with attribution, as distributed in Gurbani Searcher. If you hold the rights to one of them and
+want it credited differently or removed, please open an issue.
 
 ## Calendars
 
