@@ -1,4 +1,5 @@
 /** Faults found by scripts/audit-text.ts in the real data, each fixed for display. */
+import { asciiToUnicode } from '../ascii-to-unicode';
 import { onkarCode } from '../font-codes';
 import { plainLine, toDisplayWords } from '../display';
 import { toDevanagari } from '../to-devanagari';
@@ -93,5 +94,25 @@ describe('ik oankar in the classic fonts', () => {
   test('unicodeToAscii writes the code it is given', () => {
     expect(unicodeToAscii('ੴ ਸਤਿ', { onkar: '<' })).toBe('< siq');
     expect(unicodeToAscii('ੴ ਸਤਿ')).toBe('<> siq');
+  });
+});
+
+describe('converting the Gurbani Searcher text', () => {
+  test('Greek mu is tippi, as in the gutka files (Anμdu → ਅਨੰਦੁ)', () => {
+    expect(asciiToUnicode('Anμdu swihb')).toBe('ਅਨੰਦੁ ਸਾਹਿਬ');
+  });
+
+  test.each([
+    // bindi typed before bihari, with the font's spacing glyph between them
+    ['kcˆØI', 'ਕਚੀਂ'],
+    ['nNØIvW', 'ਨੀਂਵਾਂ'],
+    ['nMU', 'ਨੂੰ'],
+    ['gNuxI', 'ਗੁਂਣੀ'],
+  ])('a bindi or tippi goes after the matra of its letter: %s → %s', (ascii, expected) => {
+    expect(asciiToUnicode(ascii)).toBe(expected);
+  });
+
+  test('the display repairs the same order in text already stored', () => {
+    expect(plainLine('ਕਚਂੀ ਨੰੂ', gurmukhi)).toBe('ਕਚੀਂ ਨੂੰ');
   });
 });

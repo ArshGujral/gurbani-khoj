@@ -26,6 +26,8 @@ const NUKTA_AFTER_SIGN = /([\u0A3E-\u0A4C]+)\u0A3C/g;
 const SIGNS_BEFORE_PAIRIN = /([\u0A3E-\u0A4C\u0A70\u0A02\u0A51]+)((?:\u0A4D[\u0A15-\u0A39])+)/g;
 /** An addak goes after the matra of its own letter (ਖ਼ੱੁਮ → ਖ਼ੁੱਮ), else it draws on a dotted circle. */
 const ADDAK_BEFORE_SIGNS = /\u0A71([\u0A3E-\u0A4C\u0A70\u0A02]+)/g;
+/** A bindi or tippi stored before the matra of its letter goes after it: ਕਚਂੀ → ਕਚੀਂ. */
+const NASAL_BEFORE_MATRA = /([\u0A02\u0A70]+)([\u0A3E-\u0A4C]+)/g;
 /** The same sign typed twice: ਵਾਹਿਗੁਰੂੂ → ਵਾਹਿਗੁਰੂ. */
 const REPEATED_SIGN = /([\u0A3E-\u0A4C\u0A70\u0A71\u0A02])\1+/g;
 /** The same pairin letter typed twice: ਗ੍ਰ੍ਰਥ → ਗ੍ਰਥ. */
@@ -41,6 +43,7 @@ function repairWord(word: string): string {
     .replace(NUKTA_AFTER_SIGN, '\u0A3C$1')
     .replace(SIGNS_BEFORE_PAIRIN, '$2$1')
     .replace(ADDAK_BEFORE_SIGNS, '$1\u0A71')
+    .replace(NASAL_BEFORE_MATRA, '$2$1')
     .replace(REPEATED_PAIRIN, '$1')
     .replace(REPEATED_SIGN, '$1')
     .replace(VOWEL_WITH_OWN_SIGN, '$1')

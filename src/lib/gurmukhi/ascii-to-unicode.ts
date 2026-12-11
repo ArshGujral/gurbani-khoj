@@ -22,7 +22,8 @@ const BASE_MAP: Readonly<Record<string, string>> = {
   w: 'ਾ', I: 'ੀ', u: 'ੁ', 'ü': 'ੁ', U: 'ੂ', '¨': 'ੂ', y: 'ੇ', Y: 'ੈ', o: 'ੋ', O: 'ੌ',
   W: 'ਾਂ',
   // nasalisation, gemination, visarg, nukta, udaat, yakash
-  M: 'ੰ', 'µ': 'ੰ', N: 'ਂ', 'ˆ': 'ਂ', '`': 'ੱ', '~': 'ੱ', '¤': 'ੱ',
+  // tippi: 'µ' (micro sign) in the Granth files, 'μ' (Greek mu) in the gutka files
+  M: 'ੰ', 'µ': 'ੰ', 'μ': 'ੰ', N: 'ਂ', 'ˆ': 'ਂ', '`': 'ੱ', '~': 'ੱ', '¤': 'ੱ',
   'Ú': 'ਃ', 'æ': '਼', '@': 'ੑ', '´': 'ੵ', 'Ï': 'ੵ',
   // subjoined (pairin) letters
   H: '੍ਹ', R: '੍ਰ', '®': '੍ਰ', 'Í': '੍ਵ', 'Î': '੍ਯ', 'ç': '੍ਚ', '†': '੍ਟ', 'œ': '੍ਤ', '˜': '੍ਨ',
@@ -100,8 +101,12 @@ function reorderSihari(text: string): string {
 /** When aunkar and hora share a letter, the reference texts store hora first. */
 const MARK_ORDER: readonly (readonly [string, string])[] = [['ੁੋ', 'ੋੁ']];
 
+/** The font types bindi/tippi before a matra (kcˆI); Unicode stores the matra first (ਕਚੀਂ). */
+const NASAL_BEFORE_MATRA = /([\u0A02\u0A70]+)([\u0A3E-\u0A4C]+)/g;
+
 function compose(text: string): string {
-  return [...MARK_ORDER, ...COMPOSITIONS].reduce((acc, [from, to]) => acc.split(from).join(to), text);
+  const ordered = text.replace(NASAL_BEFORE_MATRA, '$2$1');
+  return [...MARK_ORDER, ...COMPOSITIONS].reduce((acc, [from, to]) => acc.split(from).join(to), ordered);
 }
 
 export function asciiToUnicode(ascii: string): string {

@@ -51,7 +51,7 @@ const ALLOWED = /\u0A4B\u0A41|\u0A13\u0A41|\u094B\u0941|\u0913\u0941|(?:\u0A75|\
 /** One-off typos in the Bhai Nand Lal, Vaar and Kabit texts, shown as the source has them (checked on screen). */
 const KNOWN_SOURCE_TYPOS = new Set([
   'ਜਪੀੲੈ', 'ਚੁਆੲੈ', 'ਜਵਾਂਅੁਕ:', 'ਦਰਅਿਾਓ', 'ਮਾਅਨੀਇੇ', 'ੲੋਕੋ', 'ਜਪਾਉੂ',
-  'ਆਸ਼ਿਕ-ਕਿੁਸ਼', 'ਚੁਣੇੈ', 'ਦਲੇੋਰੋ', 'ਦਸਵੀਾ', 'ਨਹਿਾਲ', 'ਬਦਿਾਰਨੰ', 'ਸ਼ੌੋਕਿ',
+  'ਆੁਂਕ:', 'ਆਸ਼ਿਕ-ਕਿੁਸ਼', 'ਚੁਣੇੈ', 'ਦਲੇੋਰੋ', 'ਦਸਵੀਾ', 'ਨਹਿਾਲ', 'ਬਦਿਾਰਨੰ', 'ਸ਼ੌੋਕਿ',
 ]);
 const withoutAllowed = (s: string) => s.normalize('NFC').replace(ALLOWED, (m) => m.slice(0, -1) || m);
 
@@ -59,6 +59,8 @@ const BROKEN_GURMUKHI = [
   { name: 'two vowel signs', pattern: /[\u0A3E-\u0A4C][\u0A3E-\u0A4C]/ },
   { name: 'sign with no letter before it', pattern: /(^|[^\u0A00-\u0A7F])[\u0A3E-\u0A4D\u0A70\u0A71\u0A01-\u0A03\u0A3C\u0A75\u0A51]/ },
   { name: 'virama at the end of a word', pattern: /\u0A4D$/ },
+  { name: 'bindi or tippi before a matra', pattern: /[\u0A02\u0A70][\u0A3E-\u0A4C]/ },
+  { name: 'character that is not Gurmukhi inside a word', pattern: /[\u0A00-\u0A7F][^\u0A00-\u0A7F\s.,;:!?'"‘’“”()\-\u0964\u0965*{}\/0-9\u00B9\u00B2\u00B3\u2070-\u2079]/ },
 ];
 const BROKEN_DEVANAGARI = [
   { name: 'virama before a vowel sign', pattern: /\u094D[\u093E-\u094C\u0901-\u0903]/ },
