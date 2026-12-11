@@ -95,6 +95,30 @@ describe('user database', () => {
     expect(favs[0].tags).toEqual(['Added later']);
   });
 
+  test('a backup carries the settings, but not the install-only ones', async () => {
+    await saveSetting(db, 'fontSize', 30);
+    await saveSetting(db, 'theme', 'dark');
+    await saveSetting(db, 'contentDbVersion', 2);
+    const backup = await exportFavorites(db);
+    expect(backup.version).toBe(3);
+    expect(backup.settings).toEqual({ fontSize: 30, theme: 'dark' });
+
+    const other = memoryDb();
+    await migrateUserDb(other);
+    await saveSetting(other, 'contentDbVersion', 1);
+    await importFavorites(other, JSON.stringify({ ...backup, settings: { ...backup.settings, contentDbVersion: 9, 'bad key': 1 } }));
+    const restored = await loadSettingsJson(other);
+    expect(restored).toEqual({ fontSize: 30, theme: 'dark', contentDbVersion: 1 });
+  });
+
+  test('a version 2 backup without settings leaves the settings alone', async () => {
+    await saveSetting(db, 'theme', 'dark');
+    const backup = { ...(await exportFavorites(db)), version: 2, settings: undefined };
+    await saveSetting(db, 'theme', 'light');
+    await importFavorites(db, JSON.stringify(backup));
+    expect((await loadSettingsJson(db)).theme).toBe('light');
+  });
+
   test('rejects a file that is not a backup', async () => {
     await expect(importFavorites(db, 'not json')).rejects.toThrow('not a Gurbani Khoj');
     await expect(importFavorites(db, '{"app":"x"}')).rejects.toThrow('not a Gurbani Khoj');

@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { openDatabases } from '@/lib/db/open';
 import type { Db } from '@/lib/db/types';
-import { saveSetting } from '@/lib/db/user';
+import { loadSettingsJson, saveSetting } from '@/lib/db/user';
 import { DEFAULT_SETTINGS, DESIGN_VERSION, linkLanguage, parseSettings, type Settings } from '@/lib/settings';
 
 interface AppData {
@@ -14,6 +14,8 @@ interface AppData {
   user: Db;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
+  /** Reads the settings again from the user's database (after a backup is restored). */
+  reloadSettings: () => Promise<void>;
 }
 
 const AppDataContext = createContext<AppData | null>(null);
@@ -78,9 +80,18 @@ export function AppDataProvider({ children, fallback }: { children: ReactNode; f
     });
   }, []);
 
+  const reloadSettings = useCallback(async () => {
+    if (state.status !== 'ready') return;
+    const settings = parseSettings(await loadSettingsJson(state.user));
+    setState((prev) => (prev.status === 'ready' ? { ...prev, settings } : prev));
+  }, [state]);
+
   const value = useMemo<AppData | null>(
-    () => (state.status === 'ready' ? { content: state.content, user: state.user, settings: state.settings, updateSettings } : null),
-    [state, updateSettings],
+    () =>
+      state.status === 'ready'
+        ? { content: state.content, user: state.user, settings: state.settings, updateSettings, reloadSettings }
+        : null,
+    [state, updateSettings, reloadSettings],
   );
 
   if (state.status === 'error') return <>{fallback(state.message)}</>;

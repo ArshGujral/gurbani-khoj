@@ -171,17 +171,29 @@ export function listTags(db: Db): Promise<{ name: string; count: number }[]> {
   );
 }
 
-/** Portable backup of the user's data, to export and import later. Version 1 held favorites only. */
+/**
+ * Portable backup of the user's data, to export and import later. Version 1 held favorites only;
+ * version 2 added compiled banis and Sehaj Paaths; version 3 adds the settings.
+ */
 export interface FavoritesBackup {
   app: 'gurbani-khoj';
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   favorites: Omit<Favorite, 'id'>[];
   pothi?: { name: string; entries: Omit<PothiEntry, 'id' | 'bani_id'>[] }[];
   sehajPaaths?: Omit<SehajPaath, 'id'>[];
+  settings?: Record<string, unknown>;
 }
 
+/** Settings that belong to this install, never carried in a backup. */
+const DEVICE_ONLY_SETTINGS = new Set(['contentDbVersion']);
+
 export async function exportFavorites(db: Db): Promise<FavoritesBackup> {
-  const [favorites, banis, sehajPaaths] = await Promise.all([listFavorites(db), listPothiBanis(db), listSehajPaaths(db)]);
+  const [favorites, banis, sehajPaaths, settings] = await Promise.all([
+    listFavorites(db),
+    listPothiBanis(db),
+    listSehajPaaths(db),
+    loadSettingsJson(db),
+  ]);
   const pothi = await Promise.all(
     banis.map(async (bani) => ({
       name: bani.name,
@@ -190,17 +202,18 @@ export async function exportFavorites(db: Db): Promise<FavoritesBackup> {
   );
   return {
     app: 'gurbani-khoj',
-    version: 2,
+    version: 3,
     favorites: favorites.map(({ id: _id, ...rest }) => rest),
     pothi,
     sehajPaaths: sehajPaaths.map(({ id: _id, ...rest }) => rest),
+    settings: Object.fromEntries(Object.entries(settings).filter(([key]) => !DEVICE_ONLY_SETTINGS.has(key))),
   };
 }
 
 function isBackup(value: unknown): value is FavoritesBackup {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Partial<FavoritesBackup>;
-  return v.app === 'gurbani-khoj' && (v.version === 1 || v.version === 2) && Array.isArray(v.favorites);
+  return v.app === 'gurbani-khoj' && (v.version === 1 || v.version === 2 || v.version === 3) && Array.isArray(v.favorites);
 }
 
 async function importFavoriteList(db: Db, favorites: readonly Omit<Favorite, 'id'>[]): Promise<number> {
@@ -254,6 +267,18 @@ async function importSehajPaaths(db: Db, paaths: NonNullable<FavoritesBackup['se
   }
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The backup's settings replace the current ones (parseSettings later drops any unknown or bad value). */
+async function importSettings(db: Db, settings: Record<string, unknown>): Promise<void> {
+  for (const [key, value] of Object.entries(settings)) {
+    if (DEVICE_ONLY_SETTINGS.has(key) || !/^[A-Za-z][A-Za-z0-9]{0,63}$/.test(key) || value === undefined) continue;
+    await saveSetting(db, key, value);
+  }
+}
+
 /** Imports a backup made by exportFavorites. Returns how many favorites were imported. */
 export async function importFavorites(db: Db, json: string): Promise<number> {
   let parsed: unknown;
@@ -266,6 +291,7 @@ export async function importFavorites(db: Db, json: string): Promise<number> {
   const imported = await importFavoriteList(db, parsed.favorites);
   if (Array.isArray(parsed.pothi)) await importPothi(db, parsed.pothi);
   if (Array.isArray(parsed.sehajPaaths)) await importSehajPaaths(db, parsed.sehajPaaths);
+  if (isPlainObject(parsed.settings)) await importSettings(db, parsed.settings);
   return imported;
 }
 

@@ -3,7 +3,8 @@
  *
  * Content: the read-only gurbani.db is served as fixed-size chunks (public/db/) and read on demand
  * with HTTP range requests through sql.js-httpvfs, so a search downloads only the pages it needs.
- * User data: a small sql.js database kept in memory and saved to localStorage after each change.
+ * User data: a small sql.js database kept in memory and saved on the device after each change
+ * (see web-user-store.ts).
  */
 import { createDbWorker } from 'sql.js-httpvfs';
 
@@ -11,9 +12,10 @@ import { parseSettings } from '../settings';
 import { webAsset } from '../web-base';
 import type { OpenedDatabases } from './open';
 import type { BindValue, Db } from './types';
+import { loadUserBytes, protectStorage, saveUserBytes, saveUserBytesNow } from './web-user-store';
+import { reportProtection, reportSaveFailure } from './save-status';
 import { loadSettingsJson, migrateUserDb } from './user';
 
-const USER_DB_KEY = 'gurbani-khoj:user-db';
 const SAVE_DELAY_MS = 300;
 /** Stop a runaway query from downloading the whole database. */
 const MAX_BYTES_PER_QUERY = 40 * 1024 * 1024;
@@ -79,49 +81,36 @@ function loadSqlJs(): Promise<SqlJsStatic> {
   });
 }
 
-function toBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const step = 0x8000;
-  for (let i = 0; i < bytes.length; i += step) binary += String.fromCharCode(...bytes.subarray(i, i + step));
-  return btoa(binary);
-}
-
-function fromBase64(text: string): Uint8Array {
-  const binary = atob(text);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-
-function readSavedUserDb(): Uint8Array | undefined {
-  try {
-    const saved = localStorage.getItem(USER_DB_KEY);
-    return saved ? fromBase64(saved) : undefined;
-  } catch {
-    return undefined; // storage blocked or corrupt: start fresh
-  }
-}
-
 async function openUser(): Promise<Db> {
   const SQL = await loadSqlJs();
   let database: SqlJsDatabase;
   try {
-    database = new SQL.Database(readSavedUserDb());
+    database = new SQL.Database(await loadUserBytes());
   } catch {
     database = new SQL.Database();
   }
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  const scheduleSave = () => {
+  let unsaved = false;
+  const save = () => {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try {
-        localStorage.setItem(USER_DB_KEY, toBase64(database.export()));
-      } catch {
-        // storage full or blocked: changes stay for this visit only
-      }
-    }, SAVE_DELAY_MS);
+    unsaved = false;
+    saveUserBytes(database.export()).then((saved) => reportSaveFailure(!saved), () => reportSaveFailure(true));
   };
+  const scheduleSave = () => {
+    unsaved = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, SAVE_DELAY_MS);
+  };
+  // a change made just before the app is closed or switched away from is saved at once
+  const saveNow = () => {
+    if (!unsaved) return;
+    clearTimeout(saveTimer);
+    unsaved = false;
+    saveUserBytesNow(database.export());
+  };
+  addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveNow());
 
   const all = <T,>(sql: string, params: readonly BindValue[]): T[] => {
     const statement = database.prepare(sql);
@@ -149,6 +138,7 @@ async function openUser(): Promise<Db> {
 }
 
 export async function openDatabases(): Promise<OpenedDatabases> {
+  protectStorage().then(reportProtection, () => reportProtection('unknown'));
   const [content, user] = await Promise.all([openContent(), openUser()]);
   await migrateUserDb(user);
   const stored = await loadSettingsJson(user);
