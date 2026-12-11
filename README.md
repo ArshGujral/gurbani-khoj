@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# Gurbani Khoj
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A Gurbani search and reading app for iOS and Android, built with Expo. It works fully offline.
 
-## Get started
+**Private repository.** The content comes from the Gurbani Searcher app by Surinder Pal Singh,
+used with his permission. See [CREDITS.md](CREDITS.md) before sharing this app or its data.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Search** Sri Guru Granth Sahib Ji, Sri Dasam Granth, Vaaran and Kabit Bhai Gurdas Ji,
+  Bhai Nand Lal Ji and Amrit Kirtan:
+  - by the first letter of each word (starts with / anywhere / exact)
+  - by words, with fuzzy matching that ignores matras
+  - by ang number
+  - type in Gurmukhi, or in the ASCII font scheme (`rjq` = ਰਜਤ)
+- **Shabad view** with English transliteration and every translation: English, Punjabi,
+  Prof. Sahib Singh's teeka, Faridkot Teeka, Hindi translation and teeka
+- **Gurbani in Hindi (Devanagari) script**, larivaar, coloured vishraam, adjustable text sizes
+- **Read ang by ang**, or browse by raag, writer and bani
+- **Nitnem and Gutka**: 30 banis
+- **Gurbani Kosh**: 21,000 words with meanings and examples
+- **Saved shabads** with notes and tags, plus export and import of a backup file
+- **History** of searches and shabads
+- **Jantri** of gurpurabs and SGPC / Nanakshahi dates
+- **Live kirtan radio**, which keeps playing in the background
+- Light, dark and system themes
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Development
 
 ```bash
-npm run reset-project
+npm install
+npm run build:db   # builds assets/db/gurbani.db (about 157 MB) from data/
+npm start          # Expo dev server; needs a development build, not Expo Go
+npm test           # unit tests, plus database tests once build:db has run
+npm run typecheck
+npx expo lint
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The database is not committed. EAS builds generate it in the `eas-build-post-install` step.
+After changing `scripts/` or `data/`, bump `CONTENT_DB_VERSION` in
+`src/providers/app-data.tsx` so installed apps replace their copy.
 
-### Other setup steps
+## Layout
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Path | Contents |
+| --- | --- |
+| `data/indexes/*.jsonl.gz` | Gurbani Searcher records, exported from its search indexes |
+| `data/assets/` | Gutka text, jantri `.ics` files, radio channel list |
+| `scripts/build-db.ts`, `scripts/db/` | build of the SQLite content database |
+| `src/lib/gurmukhi/` | ASCII-font to Unicode, Devanagari and display helpers |
+| `src/lib/search/`, `src/lib/db/` | search queries, content and user-data access |
+| `src/app/` | screens (expo-router) |
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+User data (saved shabads, history and settings) lives in a separate `user.db` on the device,
+so updating the content never touches it.

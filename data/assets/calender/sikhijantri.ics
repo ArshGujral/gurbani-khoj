@@ -1,0 +1,1626 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Sikh Calendar (Jantri)
+X-WR-TIMEZONE:America/New_York
+BEGIN:VTIMEZONE
+TZID:America/New_York
+X-LIC-LOCATION:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VTIMEZONE
+TZID:Asia/Calcutta
+X-LIC-LOCATION:Asia/Calcutta
+BEGIN:STANDARD
+TZOFFSETFROM:+0530
+TZOFFSETTO:+0530
+TZNAME:IST
+DTSTART:19700101T000000
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VTIMEZONE
+TZID:Europe/London
+X-LIC-LOCATION:Europe/London
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0000
+TZOFFSETTO:+0100
+TZNAME:BST
+DTSTART:19700329T010000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0000
+TZNAME:GMT
+DTSTART:19701025T020000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20100131
+DTEND;VALUE=DATE:20100201
+RRULE:FREQ=YEARLY;WKST=SU
+DTSTAMP:20120915T185407Z
+ORGANIZER;CN=2_fswtsykjcvbath25dzfar5slnxo5b3gcdppdq6vmg62k5xhczgvz4rtjy3fh
+ oqcjrdipptqwahjbq@imip.me.com:mailto:2_fswtsykjcvbath25dzfar5slnxo5b3gcdppd
+ q6vmg62k5xhczgvz4rtjy3fhoqcjrdipptqwahjbq@imip.me.com
+UID:2BAA89AB-4D48-460C-A25C-20B95E065CEF
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN=Sikh C
+ alendar (Jantri);X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+CREATED:20120902T193144Z
+DESCRIPTION:Guru Har Rai Ji was the seventh of the Ten Gurus of Sikhism and
+  became Guru on Tuesday\, 19 March 1644 following in the footsteps of his g
+ randfather\, Guru Har Gobind Ji. read more... http://www.sikhiwiki.org/inde
+ x.php/Guru_Har_Rai
+LAST-MODIFIED:20120902T193147Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Har Rai jee's Prakash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091020
+DTEND;VALUE=DATE:20091021
+RRULE:FREQ=YEARLY;WKST=SU
+DTSTAMP:20120915T185407Z
+ORGANIZER;CN=2_ce2w5p6om5yuajgglqcgecuf2ak6m7bpvwjaj376htgm773iw57v7fdovbmf
+ vjsvyjslfbzlkzg5q@imip.me.com:mailto:2_ce2w5p6om5yuajgglqcgecuf2ak6m7bpvwja
+ j376htgm773iw57v7fdovbmfvjsvyjslfbzlkzg5q@imip.me.com
+UID:19BDEFF8-037B-4DE8-ADFE-067A890AA113
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN=Sikh C
+ alendar (Jantri);X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+CREATED:20120902T014951Z
+DESCRIPTION:On this day guru Har Rai ji's human soul joined with spiritual 
+ light. read more... http://www.sikhiwiki.org/index.php/Guru_Har_Rai
+LAST-MODIFIED:20120902T014953Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Har Rai jee's Jyoti Jot Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091021
+DTEND;VALUE=DATE:20091022
+RRULE:FREQ=YEARLY;WKST=SU
+EXDATE;VALUE=DATE:20111021
+DTSTAMP:20120915T185407Z
+ORGANIZER;CN=mk4irbu8kshexrjjwi7emvrhfl-9xjyvx2su9sih8cx7gf1x8gclp065nho3l2
+ cz@imip.me.com:mailto:mk4irbu8kshexrjjwi7emvrhfl-9xjyvx2su9sih8cx7gf1x8gclp
+ 065nho3l2cz@imip.me.com
+UID:458C5A56-4001-402E-976C-FE0601672815
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN=Sikh C
+ alendar (Jantri);X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+CREATED:20120710T144101Z
+DESCRIPTION:On this Guru Gobind Singh ji's human soul joined with spiritual
+  light. read more... http://www.sikhiwiki.org/index.php/Guru_Gobind_Singh
+LAST-MODIFIED:20120710T144105Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Gobind Singh jee's Jyoti Jot Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091124
+DTEND;VALUE=DATE:20091125
+RRULE:FREQ=YEARLY;WKST=SU
+DTSTAMP:20120915T185407Z
+ORGANIZER;CN=asckht0ovbwv_ciroipij4nwyosxhw1qspgazrud3hkiz9qvhplwss_ux7lmps
+ yo@imip.me.com:mailto:asckht0ovbwv_ciroipij4nwyosxhw1qspgazrud3hkiz9qvhplws
+ s_ux7lmpsyo@imip.me.com
+UID:3108A76F-6615-425D-B0C2-E4A331BF8F12
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN=Sikh C
+ alendar (Jantri);X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+CREATED:20120528T165636Z
+DESCRIPTION:Guru Gobind singh ji was given on this day. read more... http:/
+ /www.sikhiwiki.org/index.php/Guru_Gobind_Singh
+LAST-MODIFIED:20120528T165639Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Gobind Singh jee's Gur-Gadhi Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20091021T002300
+DTEND;TZID=Asia/Calcutta:20091022T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=150;BYMONTH=10;BYMONTHDAY=21
+DTSTAMP:20120915T185407Z
+UID:6bf21ca336d076ce548b08ba2ab2c19be0b38039@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20091124T002300
+DTEND;TZID=Asia/Calcutta:20091125T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=150;BYMONTH=11;BYMONTHDAY=24
+DTSTAMP:20120915T185407Z
+UID:9c24554399371c504ded79047e61b6bf66160756@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20100131T002300
+DTEND;TZID=Asia/Calcutta:20100201T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=150;BYMONTH=1;BYMONTHDAY=31
+DTSTAMP:20120915T185407Z
+UID:71c054089dab4c362b0febd5ca4c99d3bd028fa1@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20110319T002300
+DTEND;TZID=Asia/Calcutta:20110320T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=150;BYMONTH=3;BYMONTHDAY=19
+DTSTAMP:20120915T185407Z
+UID:1ce9f6c3216cde1c12eb0aa738c53b615a4cffd2@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20091124T002300
+DTEND;TZID=Asia/Calcutta:20091125T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=150;BYMONTH=11;BYMONTHDAY=24
+DTSTAMP:20120915T185407Z
+UID:12e7549b0fea655260083e9e4cc69abf65d351f4@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20091020T002300
+DTEND;TZID=Asia/Calcutta:20091021T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=150;BYMONTH=10;BYMONTHDAY=20
+DTSTAMP:20120915T185407Z
+UID:ce72016d7836dd3f14b057016c4c7a7dcb190155@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091124
+DTEND;VALUE=DATE:20091125
+RRULE:FREQ=YEARLY;WKST=SU
+DTSTAMP:20120915T185407Z
+ORGANIZER;CN=unknownorganizer@calendar.google.com:mailto:unknownorganizer@c
+ alendar.google.com
+UID:46B15302-92CD-4D90-9ECF-3A503601F0F8
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN=Sikh C
+ alendar (Jantri);X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+CREATED:20111227T225127Z
+DESCRIPTION:Guru Tegh Bahadur Ji was the ninth of the Ten Gurus of Sikhism 
+ and became Guru on Saturday\, 16 April 1664 following in the footsteps of h
+ is grand-nephew\, Guru Har Krishan. read more... http://www.sikhiwiki.org/i
+ ndex.php/Guru_Tegh_Bahadur
+LAST-MODIFIED:20111227T225141Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Tegh Bahadur jee's Shaheedi Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110319
+DTEND;VALUE=DATE:20110320
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+ORGANIZER;CN=unknownorganizer@calendar.google.com:mailto:unknownorganizer@c
+ alendar.google.com
+UID:1583C045-05CA-4FBE-8912-62C11B711ABE
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;CN=Si
+ kh Calendar (Jantri);X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+CREATED:20111227T225127Z
+DESCRIPTION:On this day guru hargobind jee's human soul was joined with the
+  supreme light. read more... http://www.sikhiwiki.org/index.php/Guru_Hargob
+ ind
+LAST-MODIFIED:20111227T225136Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Hargobind jee's Jyoti Jot Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110816
+DTEND;VALUE=DATE:20110817
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:ggqmdt47dkbjdcvrnldk5eij94@google.com
+CREATED:20101102T220058Z
+DESCRIPTION:Bhadon (sometimes written as "Paadao") is a sixth month in the 
+ Nanakshahi calendar. read more... http://www.sikhiwiki.org/index.php/Bhadon
+LAST-MODIFIED:20101205T055250Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Bhadon Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110414
+DTEND;VALUE=DATE:20110415
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:fhgpg0bg4gk30c56oisri8o5s0@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Birth of khalsa. read more... http://www.sikhiwiki.org/index.ph
+ p/Vaisakhi 
+LAST-MODIFIED:20101205T055249Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Vaisakhi - Birth of Khalsa
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110414
+DTEND;VALUE=DATE:20110415
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:nmup3v8k3qj1l49felltjsll00@google.com
+CREATED:20101102T204913Z
+DESCRIPTION:Vaisakh is a second month in the Nanakshahi calendar. read more
+ ... http://www.sikhiwiki.org/index.php/Vaisakh 
+LAST-MODIFIED:20101205T055249Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Vaisakh Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101214
+DTEND;VALUE=DATE:20101215
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:g7qpqlaq7bmc7or3hbru8ph26c@google.com
+CREATED:20101102T194713Z
+DESCRIPTION:Poh ( ਪੋਹ ) is the tenth month in the Nanakshahi calendar. read
+  more... http://www.sikhiwiki.org/index.php/Poh
+LAST-MODIFIED:20101205T055249Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Poh Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110723
+DTEND;VALUE=DATE:20110724
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:g4o3h1117rk444rki5ket16ua0@google.com
+CREATED:20101102T220008Z
+DESCRIPTION:Guru Har Krishan Ji (Gurmukhi: ਗੁਰੂ ਹਰਿ ਕ੍ਰਿਸ਼ਨ) was the eighth
+  of the Ten Gurus of Sikhism. read more... http://www.sikhiwiki.org/index.p
+ hp/Guru_Har_Krishan
+LAST-MODIFIED:20101205T055249Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Harkrishan jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110616
+DTEND;VALUE=DATE:20110617
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:c88c55vlmhhvjoon221fiks640@google.com
+CREATED:20101102T215618Z
+DESCRIPTION:On this day Guru Arjan Dev ji was martyred on this day. read mo
+ re... http://www.sikhiwiki.org/index.php/Guru_Arjan_Dev
+LAST-MODIFIED:20101205T055249Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Arjan Dev jee's Shaheedi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110314
+DTEND;VALUE=DATE:20110315
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:8fdcp3d7pe19bnt5mmd66ieqc4@google.com
+CREATED:20101102T204607Z
+DESCRIPTION:Sikhs across the world now have their own universal calendar. T
+ he name of this new calendar is: Nanakshahi Calendar\, and it takes its nam
+ e from Guru Nanak\, founder of Sikhism. read more... http://www.sikhiwiki.o
+ rg/index.php/Nanakshahi 
+LAST-MODIFIED:20101205T055248Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Nanakshahi New Year Day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101114
+DTEND;VALUE=DATE:20101115
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:5kfdl2m00hc9tncf2r8qij514g@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Maghar is the ninth month in the Nanakshahi calendar.read more.
+ .. http://www.sikhiwiki.org/index.php/Maghar
+LAST-MODIFIED:20101205T055248Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Maghar begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20111015
+DTEND;VALUE=DATE:20111016
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:1ltj55hcakp828858to13su0u0@google.com
+CREATED:20101102T221751Z
+DESCRIPTION:Katak is the eighth month in the Nanakshahi calendar\; a calend
+ ar system which governs the Sikh tradition and is based from the birth of t
+ he founder of Sikhism\, Guru Nanak in 1469. read more... http://www.sikhiwi
+ ki.org/index.php/Katik
+LAST-MODIFIED:20101205T055248Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Katik Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110916
+DTEND;VALUE=DATE:20110917
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:qc9irah24qdnrbbt9ue7791bbk@google.com
+CREATED:20101102T221552Z
+DESCRIPTION:Guru Ram Das ji was given Guruship on this day. read more... ht
+ tp://www.sikhiwiki.org/index.php/Guru_Ram_Das
+LAST-MODIFIED:20101205T055248Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Ramdas jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20111020
+DTEND;VALUE=DATE:20111021
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:e6jion0csjvj3m9a1jfu4nsef0@google.com
+CREATED:20101102T222949Z
+DESCRIPTION:Guru Harkrishan Ji was given Guruship on this day. read more...
+  http://www.sikhiwiki.org/index.php/Guru_Har_Krishan
+LAST-MODIFIED:20101205T055248Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Harkrishan jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101221
+DTEND;VALUE=DATE:20101222
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:75pq2q1419dr61hs58hu8u71vo@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Story of bravery & sacrifice. read more... http://www.sikhiwiki
+ .org/index.php/Vada_Sahibzada
+LAST-MODIFIED:20101205T055247Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Vaade Sahibzaade Ajit Singh and Jujhar Singh's Shaheedi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110416
+DTEND;VALUE=DATE:20110417
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:6v33o19qau99utrjp81t7qkhds@google.com
+CREATED:20101102T212748Z
+DESCRIPTION:On this day Guru Harkrishan ji's human soul joined with one spi
+ ritual light. read more... http://www.sikhiwiki.org/index.php/Guru_Har_Kris
+ han 
+LAST-MODIFIED:20101205T055247Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Harkrishan jee's Jyoti Jot Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110611
+DTEND;VALUE=DATE:20110612
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:b3r384k6ftp1cndnnfrth7psk0@google.com
+CREATED:20101102T215702Z
+DESCRIPTION:Guru Hargobind ji was given guruship on this day. read more... 
+ http://www.sikhiwiki.org/index.php/Guru_Hargobind
+LAST-MODIFIED:20101205T055247Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Hargobind jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110105
+DTEND;VALUE=DATE:20110106
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:inclnmjq619k2taeuikcf68tsg@google.com
+CREATED:20101102T224405Z
+DESCRIPTION:Guru Gobind Singh ji (Gurmukhi: ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ) was born "Gob
+ ind Rai" and was the tenth and last of the ten human form Gurus of Sikhism.
+  read more.. http://www.sikhiwiki.org/index.php/Guru_Gobind_Singh .
+LAST-MODIFIED:20101205T055247Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Gobind Singh Jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101226
+DTEND;VALUE=DATE:20101227
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:36p8qa58ir7r5t01lq40b8cm6g@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Shaheedi of Sahibzada Zorawar Singh\, Sahibzada Fateh Singh\, a
+ nd Mata Gujri jyoti jot diwas.read more... http://www.sikhiwiki.org/index.p
+ hp/Chota_Sahibzada 
+LAST-MODIFIED:20101205T055247Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Chote Sahibzaade Zorawar Singh & Fateh Singh's Shaheedi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20120309
+DTEND;VALUE=DATE:20120310
+DTSTAMP:20120915T185407Z
+UID:d30rlswej366rnhgeojb9lkjyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20130328
+DTEND;VALUE=DATE:20130329
+DTSTAMP:20120915T185407Z
+UID:v84eroefj366hgrebvld9lkjyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20140317
+DTEND;VALUE=DATE:20140318
+DTSTAMP:20120915T185407Z
+UID:d30lkjyrs666ghtreslb9ljyte@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20150306
+DTEND;VALUE=DATE:20150306
+DTSTAMP:20120915T185407Z
+UID:d30iurdlk366golkthdb9lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20160324
+DTEND;VALUE=DATE:20160325
+DTSTAMP:20120915T185407Z
+UID:d34polkuy366hgedbvlb9dkjrh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20170313
+DTEND;VALUE=DATE:20170314
+DTSTAMP:20120915T185407Z
+UID:d45ploikj364olkupyhd0lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20180302
+DTEND;VALUE=DATE:20180303
+DTSTAMP:20120915T185407Z
+UID:c45ploikj366ldslpoye5lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20190321
+DTEND;VALUE=DATE:20190322
+DTSTAMP:20120915T185407Z
+UID:q45ploikj366ldslpoye5lsdwq@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20200310
+DTEND;VALUE=DATE:20200310
+DTSTAMP:20120915T185407Z
+UID:t58kjfgvc366kjrewaqp7lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Hola Mohalla or Hola Mahalla or simply Hola is a Sikh festival that takes place on the first of the lunar month of Chet which usually falls in March. This, by a tradition estabished by Guru Gobind Singh, follows the Hindu festival of Holi by one day; Hola is the masculine form of the feminine sounding Holi. read more... http://www.sikhiwiki.org/index.php/Hola_Mohalla
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Hola Mohalla
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110314
+DTEND;VALUE=DATE:20110315
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:lo3j1te2er93oovavenvt4421k@google.com
+CREATED:20101102T204646Z
+DESCRIPTION:Chet is a first month in the Nanakshahi calendar\, which govern
+ s the activities within Sikhism. read more... http://www.sikhiwiki.org/inde
+ x.php/Chet
+LAST-MODIFIED:20101205T055247Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Chet Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110212
+DTEND;VALUE=DATE:20110213
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:rgc7d1t885sch0k3fiimcmcs0k@google.com
+CREATED:20101102T202345Z
+DESCRIPTION:Phagun is the twelfth and final month in the Nanakshahi calenda
+ r\, which govern the activities within Sikhism. read more... http://www.sik
+ hiwiki.org/index.php/Phagun
+LAST-MODIFIED:20101205T055246Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Phagan Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110314
+DTEND;VALUE=DATE:20110315
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:7n6qfomg7v8tt0mqqsdge3srbc@google.com
+CREATED:20101102T204536Z
+DESCRIPTION:Guru Har Rai ji was given on this day. read more... http://www.
+ sikhiwiki.org/index.php/Guru_Har_Rai
+LAST-MODIFIED:20101205T055246Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Har Rai jee's Gur-Gadhi diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110918
+DTEND;VALUE=DATE:20110919
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:c60q50aqe0v30l8fp61tlbm1jk@google.com
+CREATED:20101102T221455Z
+DESCRIPTION:Guru Angad Dev ji was given Guruship on this day. read more... 
+ http://www.sikhiwiki.org/index.php/Guru_Angad_Dev
+LAST-MODIFIED:20101205T055246Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Angad Dev jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110416
+DTEND;VALUE=DATE:20110417
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:n9ffvg0hdqjh9o2mfpknm8e6ao@google.com
+CREATED:20101102T212659Z
+DESCRIPTION:Guru Amardas ji was given Guruship on this day. read more... ht
+ tp://www.sikhiwiki.org/index.php/Guru_Amar_Das 
+LAST-MODIFIED:20101205T055246Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Amar Das jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110113
+DTEND;VALUE=DATE:20110114
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:512igrfur4b507kq5er7qfp26k@google.com
+CREATED:20101102T195953Z
+DESCRIPTION:Magh is the eleventh month in the Nanakshahi calendar and gover
+ ns the activities of the Sikhs during the Winter period and dictates events
+  within Sikhism. read more... http://www.sikhiwiki.org/index.php/Magh
+LAST-MODIFIED:20101205T055245Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Magh begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101212
+DTEND;VALUE=DATE:20101213
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:omggu226ptfg6c1vn8rlev97m0@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:On this day\, Sahibzada Fateh Singh\, the youngest of Guru Gobi
+ nd Singh's four sons\, was born to Mata Jito ji (also known as Mata Sundari
+  ji) at Anandpur on 12 December 1699. read more... http://www.sikhiwiki.org
+ /index.php/Sahibzada_Fateh_Singh
+LAST-MODIFIED:20101205T055245Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Janam Diwas Sahibzaada Fateh Singh ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110126
+DTEND;VALUE=DATE:20110127
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:1gr5inb4bikk2kiqp905bluec0@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Baba Deep Singh Shahid\, is one of most honoured martyrs in Sik
+ h history.read more... http://www.sikhiwiki.org/index.php/Baba_Deep_Singh
+LAST-MODIFIED:20101205T055245Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Janam Din Baba deep singh ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110615
+DTEND;VALUE=DATE:20110616
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:outkv82g2dp2bb3q34oaio7apk@google.com
+CREATED:20101102T215750Z
+DESCRIPTION:Harh is the fourth month in the Nanakshahi calendar. read more.
+ .. http://www.sikhiwiki.org/index.php/Harh
+LAST-MODIFIED:20101205T055245Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Harh Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110916
+DTEND;VALUE=DATE:20110917
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:tn3kbv2sfp7f0l8h5npk5qe8j0@google.com
+CREATED:20101102T221619Z
+DESCRIPTION:Guru Ramdas jee's human soul joined with spiritual light on thi
+ s day. read more... http://www.sikhiwiki.org/index.php/Guru_Ram_Das
+LAST-MODIFIED:20101205T055244Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Ramdas jee's Jyoti Jot Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110922
+DTEND;VALUE=DATE:20110923
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:u2uv6k4fv77o31rv4ihmtqf1h0@google.com
+CREATED:20101102T221420Z
+DESCRIPTION:On this day Guru Nanak Dev ji's human soul joined with the spir
+ itual light. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055244Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev jee's Jyoti Jot Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110901
+DTEND;VALUE=DATE:20110902
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:nelqo4642tkdlo865vnncnbmpo@google.com
+CREATED:20101102T221333Z
+DESCRIPTION:Adi Granth: literally means "the first book." This is the early
+  compilation of the Sikh Scriptures by Guru Arjan\, the fifth Sikh Guru\, i
+ n 1604. read more... http://www.sikhiwiki.org/index.php/Adi_Granth
+LAST-MODIFIED:20101205T055244Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Granth Sahib jee's First Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110502
+DTEND;VALUE=DATE:20110503
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:tbtjjptb67j8vnl25gnqf47ep0@google.com
+CREATED:20101102T215517Z
+DESCRIPTION:Guru Arjan Dev Ji (Gurmukhi: ਗੁਰੂ ਅਰਜੁਨ ਦੇਵ) was the fifth of t
+ he Ten Gurus of Sikhism. read more... http://www.sikhiwiki.org/index.php/Gu
+ ru_Arjan_Dev 
+LAST-MODIFIED:20101205T055244Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Arjan Dev jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110418
+DTEND;VALUE=DATE:20110419
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:kfveq99etunks8hb91h593tvhk@google.com
+CREATED:20101102T212435Z
+DESCRIPTION:Guru Angad Dev ji (Gurmukhi: ਗੁਰੂ ਅੰਗਦ ਦੇਵ) was the second of T
+ he Ten Gurus of Sikhism. read more... http://www.sikhiwiki.org/index.php/Gu
+ ru_Angad
+LAST-MODIFIED:20101205T055244Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Angad Dev jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110416
+DTEND;VALUE=DATE:20110417
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:fpv14ka7g7qht0dd04phk4vnho@google.com
+CREATED:20101102T212547Z
+DESCRIPTION:On this day Guru Angad Dev ji's human soul joined with spiritua
+ l light. read more... http://www.sikhiwiki.org/index.php/Guru_Angad_Dev
+LAST-MODIFIED:20101205T055244Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Angad Dev jee's Jyoti Jot Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110515
+DTEND;VALUE=DATE:20110516
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:5d712e281guc4q2efg7djl12qg@google.com
+CREATED:20101102T215002Z
+DESCRIPTION:Jeth/Jayth is a third month in the Sikh Calendar\, the Nanaksha
+ hi calendar. read more... http://www.sikhiwiki.org/index.php/Jeth        
+LAST-MODIFIED:20101205T055243Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Jeth Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110418
+DTEND;VALUE=DATE:20110419
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:289shlehea1ljrujobo29llsko@google.com
+CREATED:20101102T212838Z
+DESCRIPTION:Guru Tegh Bahadur Ji (Gurmukhi: ਗੁਰੂ ਤੇਗ ਬਹਾਦੁਰ) was the ninth 
+ of the Ten Gurus of Sikhism. read more... http://www.sikhiwiki.org/index.ph
+ p/Guru_Tegh_Bahadur 
+LAST-MODIFIED:20101205T055243Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Tegh Bahadar jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110705
+DTEND;VALUE=DATE:20110706
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:mm6dla1f8aev74m2n3bu9hvc8g@google.com
+CREATED:20101102T215919Z
+DESCRIPTION:Guru Har Gobind ji (Gurmukhi: ਗੁਰੂ ਹਰਿ ਗੋਬਿੰਦ)  was the sixth o
+ f the Ten Gurus of Sikhism. read more... http://www.sikhiwiki.org/index.php
+ /Guru_Hargobind
+LAST-MODIFIED:20101205T055243Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Hargobind jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110523
+DTEND;VALUE=DATE:20110524
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:6s95e9nuqc433hp4r04sd4imf0@google.com
+CREATED:20101102T215107Z
+DESCRIPTION:Guru Amar Das (Gurmukhi: ਗੁਰੂ ਅਮਰ ਦਾਸ) was the third of the Ten
+  Gurus of Sikhism. read more... http://www.sikhiwiki.org/index.php/Guru_Ama
+ r_Das 
+LAST-MODIFIED:20101205T055243Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Amardas jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110916
+DTEND;VALUE=DATE:20110917
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:o0hpmtfqat2eaf5kbsqjtjaea8@google.com
+CREATED:20101102T221522Z
+DESCRIPTION:Guru Amar Das ji's human soul joined with spiritual light on th
+ is day. read more... http://www.sikhiwiki.org/index.php/Guru_Amar_Das
+LAST-MODIFIED:20101205T055243Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Amardas jee's Jyoti Jot Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110716
+DTEND;VALUE=DATE:20110717
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:6o2oht6vssg30614l2gj4uaam8@google.com
+CREATED:20101102T215830Z
+DESCRIPTION:Sawan (pronounced "Saa-vn") is a fifth month in the Nanakshahi 
+ calendar\, which governs the activities within Sikhism. read more... http:/
+ /www.sikhiwiki.org/index.php/Saawan
+LAST-MODIFIED:20101205T055242Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Sawan Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20111009
+DTEND;VALUE=DATE:20111010
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:sghhurrcirm946m364ceb09t2o@google.com
+CREATED:20101102T221818Z
+DESCRIPTION:“One who calls himself a Sikh of the True Guru shall get up ear
+ ly morning and meditate on the Lord’s Name. Make effort regularly to cleans
+ e\, bathe & dip in the ambrosial pool. Upon Guru’s instructions\, chant Har
+ \, Har singing which\, all misdeeds\, sins and pains shall go away.” read m
+ ore... http://www.sikhiwiki.org/index.php/Guru_Ram_Das
+LAST-MODIFIED:20101205T055242Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Ramdas jee's Prakash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110416
+DTEND;VALUE=DATE:20110417
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:cv1olftgh44iaorqkoi5v2qle8@google.com
+CREATED:20101102T212922Z
+DESCRIPTION:Guru Teg Bahadar ji was given guruship on this day. read more..
+ . http://www.sikhiwiki.org/index.php/Guru_Tegh_Bahadur
+LAST-MODIFIED:20101205T055241Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Tegh Bahadar jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091020
+DTEND;VALUE=DATE:20091021
+RRULE:FREQ=YEARLY;WKST=SU
+DTSTAMP:20120915T185407Z
+UID:apfiro49un4i9r9jmoipj6smus@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Guru Granth Sahib or Adi Sri Granth Sahib Ji (also called the A
+ di Granth or Adi Guru Darbar) is more than just a scripture of the Sikhs\, 
+ for the Sikhs treat this Granth (holy book) as their living Guru. read more
+ ... http://www.sikhiwiki.org/index.php/Sri_Guru_Granth_Sahib
+LAST-MODIFIED:20101205T055241Z
+LOCATION:
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Guru Granth Sahib Gurta-Gadhi Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110916
+DTEND;VALUE=DATE:20110917
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:nsjd1l1o6rgustql8pgrfafl24@google.com
+CREATED:20101102T221649Z
+DESCRIPTION:Guru Arjan Dev ji was given Guruship on this day. read more... 
+ http://www.sikhiwiki.org/index.php/Guru_Arjan_Dev
+LAST-MODIFIED:20101205T055241Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Arjan Dev jee's Gur-Gadhi Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20110915
+DTEND;VALUE=DATE:20110916
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:pkmddq9ncu66oeiktdnrrufup0@google.com
+CREATED:20101102T221214Z
+DESCRIPTION:Assu is the seventh month in the Nanakshahi calendar\, which go
+ verns the Sikh tradition. read more... http://www.sikhiwiki.org/index.php/A
+ ssu
+LAST-MODIFIED:20101205T055241Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Asu Begins
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101121
+DTEND;VALUE=DATE:20101122
+DTSTAMP:20120915T185407Z
+UID:bfmfgfgnhr3n8o5rsvhs990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121128
+DTEND;VALUE=DATE:20121129
+DTSTAMP:20120915T185407Z
+UID:bfmfkmpclr3n8o5rsvhs990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20131117
+DTEND;VALUE=DATE:20131118
+DTSTAMP:20120915T185407Z
+UID:blkgkmpclr3n8o5ruygs990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20141106
+DTEND;VALUE=DATE:20141107
+DTSTAMP:20120915T185407Z
+UID:bmnpklkjlr3n8o5ruygs990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20151125
+DTEND;VALUE=DATE:20151126
+DTSTAMP:20120915T185407Z
+UID:bmkloyhalr3n8o5ruygs990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20161114
+DTEND;VALUE=DATE:20161115
+DTSTAMP:20120915T185407Z
+UID:bmkloyhalr3n8o5fgytr990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20171104
+DTEND;VALUE=DATE:20171105
+DTSTAMP:20120915T185407Z
+UID:bkljhtresr3n8o5fgytr990ab0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20181123
+DTEND;VALUE=DATE:20181124
+DTSTAMP:20120915T185407Z
+UID:bkljoplgwr3n8o5fgdse990ad0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20191112
+DTEND;VALUE=DATE:20191113
+DTSTAMP:20120915T185407Z
+UID:bpolsaemdr3n8o5fgdse990ad0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20201130
+DTEND;VALUE=DATE:20201131
+DTSTAMP:20120915T185407Z
+UID:bklogbemdr3n8o5fgdse990sd0@google.com
+CREATED:20101107T205201Z
+DESCRIPTION:Guru Nanak (Gurmukhi: ਗੁਰੂ ਨਾਨਕ)\, the founder of Sikhism and t
+ he first of the ten Gurus of the Sikhs\, was born in the village of Talwand
+ i. read more... http://www.sikhiwiki.org/index.php/Guru_Nanak_Dev
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Guru Nanak Dev Ji's Parkash Diwas
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20101105
+DTEND;VALUE=DATE:20101106
+DTSTAMP:20120915T185407Z
+UID:d30rahvfj366jsvhmihb9mrjkk@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20111026
+DTEND;VALUE=DATE:20111027
+DTSTAMP:20120915T185407Z
+UID:d30dfrofj366jslkjwhb9mrjkk@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121113
+DTEND;VALUE=DATE:20121114
+DTSTAMP:20120915T185407Z
+UID:d30rahvfj366jghtrslb9lkjyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20131103
+DTEND;VALUE=DATE:20131104
+DTSTAMP:20120915T185407Z
+UID:d30ploefj366ghtreslb9lkjyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20141023
+DTEND;VALUE=DATE:20141024
+DTSTAMP:20120915T185407Z
+UID:d30kljgtj366ghtreslb9lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20151111
+DTEND;VALUE=DATE:20151112
+DTSTAMP:20120915T185407Z
+UID:d30dfgtlk366ghpoeflb9lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20161030
+DTEND;VALUE=DATE:20161031
+DTSTAMP:20120915T185407Z
+UID:d34polkuy366ghpoeflb9lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20171119
+DTEND;VALUE=DATE:20171120
+DTSTAMP:20120915T185407Z
+UID:d45ploikj366ghpoeflb9lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20181107
+DTEND;VALUE=DATE:20181108
+DTSTAMP:20120915T185407Z
+UID:d45ploikj366lkjhtrsd8lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20191027
+DTEND;VALUE=DATE:20191028
+DTSTAMP:20120915T185407Z
+UID:d45ploikj366lfglkmng7lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20201114
+DTEND;VALUE=DATE:20201115
+DTSTAMP:20120915T185407Z
+UID:d55pklfkj366lfglkmng7lkyyh@google.com
+CREATED:20140320T104250Z
+DESCRIPTION:Bandi Chorh Diwas is a day on which Guru Hargobind Sahib was re
+ leased with 52 Kings from Gwalior Prison. read more... http://www.sikhiwiki
+ .org/index.php/Bandi_Chorr_Divas
+LAST-MODIFIED:20101205T055240Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Bandi Chhor Diwas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091113
+DTEND;VALUE=DATE:20091114
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:3uucp65hm1saoaote726osmhcs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Baba Deep Singh Shahid\, is one of most honoured martyrs in Sikh history.read more... http://www.sikhiwiki.org/index.php/Baba_Deep_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Shaheedi Diwas, Baba Deep Singh Ji Shaheed
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20120118
+DTEND;VALUE=DATE:20120119
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:7opie65hm1gtrwjko726osmhcs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Bhai Himmat Singh (18 January 1661- 7 December 1705), was one of the original Panj Piare (the Five Beloved) the first five Singhs to be initiated into the Khalsa way of life. He was born on 18 January 1661 at Jagannath in a "low-caste" family of water suppliers. He came to Anandpur at the young age of 17, and attached himself to the service of Guru Gobind Singh. Before initiation, he was called 'Bhai Himmat'. The word 'himmat' or ????? s  is a Punjabi word which means 'courage' or 'brave'. He was one of the initial five Sikhs who one by one offered to lay down their heads in response to the Guru's successive calls made at an assembly of the Sikhs especially summoned on the occasion of Baisakhi of 1756 Bk corresponding to 14 April, 1699. He along with the other four received the vows of the Khalsa at Guru Gobind Singh's hands and was given the name Himmat Singh. read more... http://www.sikhiwiki.org/index.php/Bhai_Himmat_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Janamdin, Bhai Sahib Himmat Singh Ji (1661), one of the Panj Pyare
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121207
+DTEND;VALUE=DATE:20121208
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:9opie65hm1hteopko726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Bhai Himmat Singh (18 January 1661- 7 December 1705), was one of the original Panj Piare (the Five Beloved) the first five Singhs to be initiated into the Khalsa way of life. He was born on 18 January 1661 at Jagannath in a "low-caste" family of water suppliers. He came to Anandpur at the young age of 17, and attached himself to the service of Guru Gobind Singh. Before initiation, he was called 'Bhai Himmat'. The word 'himmat' or ????? s  is a Punjabi word which means 'courage' or 'brave'. He was one of the initial five Sikhs who one by one offered to lay down their heads in response to the Guru's successive calls made at an assembly of the Sikhs especially summoned on the occasion of Baisakhi of 1756 Bk corresponding to 14 April, 1699. He along with the other four received the vows of the Khalsa at Guru Gobind Singh's hands and was given the name Himmat Singh. read more... http://www.sikhiwiki.org/index.php/Bhai_Himmat_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Shayeedie diwas, Bhai Sahib Himmat Singh Ji (1661), one of the Panj Pyare
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121128
+DTEND;VALUE=DATE:20121129
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:9fetw90hm1opiytko726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Zorawar Singh (28 November 1696 - 26 December 1705), the third son of Guru Gobind Singh, was born to Mata Jito ji (also known as Mata Sundari ji) at Anandpur on 28 November 1696 and was barely nine years old at the time of the evacuation of Anandpur on the night of 21-22 December 1705. read more... http://www.sikhiwiki.org/index.php/Sahibzada_Zorawar_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Janam, Sahibzada Zorawar Singh Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20120927
+DTEND;VALUE=DATE:20120928
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:8fetw90hm2ilksdfr726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Sahibzada Jujhar Singh (27 September1 1691 - 7 December 1705), the second son of Guru Gobind Singh, was born to Mata Jito ji (also known as Mata Sundari ji) at Anandpur on 27 September 1691 (as per Nanakshahi calendar). Like his elder brother Ajit Singh, he started training in the fighting skills (Gatka) as soon as he started learning the religious texts aged about 4 to 5 years. In 1699, when he was eight years old, he received holy Amrit at the rites of Khalsa initiation, called Amrit Sanskar. By the time it became necessary to leave Anandpur under the pressure of a besieging host in December 1705, Jujhar Singh, nearing the completion of his fifteenth year, was an experienced young warrior, strong and fearless. read more... http://www.sikhiwiki.org/index.php/Sahibzada_Jujhar_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Janam, Sahibzada Jujhar Singh Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20120211
+DTEND;VALUE=DATE:20120212
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:5gfre90hm2kloyaqw726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Sahibzada Ajit Singh (11 February 1687 - 7 December 1705), the eldest of four sons of Guru Gobind Singh, was born to Mata Jito ji (also known as Mata Sundari ji) at Paonta sahib on 11 February 1687. The following year, Guru Gobind Singh returned with the family to Anandpur where Ajit Singh was brought up in the approved Sikh style. He was taught the religious texts, philosophy and history, and had training in the martial arts such as riding, swordsmanship, gatka and archery. He grew up to be a handsome young man, strong, intelligent and a natural leader of people. Soon after the creation of the Khalsa on 30 March 1699, he had his first test of skill. A group of Sikhs (sangat) coming from Pothohar, northwest Punjab, was attacked and looted on the way by the Ranghars of Nuh, a short distance from Anandpur across the River Sutlej. read more... http://www.sikhiwiki.org/index.php/Sahibzada_Jujhar_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Janam, Sahibzada Ajit Singh Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121207
+DTEND;VALUE=DATE:20121208
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:6ghte65hm1jhrsawq726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Bhai Daya Singh (26 August 1669 - 1708), the first of the Panj Piare or the Five Beloved celebrated in the Sikh tradition, was the son of Bhai Suddha, a Sobti Khatri of Lahore, and Mai Diali. His original name was Daya Ram. His name is uttered first among the five Beloved of the Guru (Panj Pyaras) in the Sikh Ardas. read mode... http://www.sikhiwiki.org/index.php/Bhai_Daya_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Shayeedie diwas, Bhai Daya Singh Ji (1661), one of the Panj Pyare
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121129
+DTEND;VALUE=DATE:20121130
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:6ghte65hm4olkiytr726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Bhagat Namdev Ji (29 October, 1270 - 1350) (Gurmukhi: ??? ??????) was born on October 29, 1270 in the state of Maharashtra village of Naras-Vamani, in Satara district (presently called Narsi Namdev). His father, a calico printer/tailor, was named Damshet and his mother's name was Gonabai. Most of the spiritual message of Bhagat Namdev, just like our gurus', emphasized the importance of living the life of a householder (grist jeevan) and that through marriage and having a family one could attain enlightenment. He emphasized that the truest form of bandage or devotional meditation, is to enter matrimony and jointly seek the holy experience Waheguru. read mode... http://www.sikhiwiki.org/index.php/Bhagat_Namdev_ji
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Janamdin, Bhagat Namdev Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121102
+DTEND;VALUE=DATE:20121103
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:6ghte65hm4hgtresw726asercs@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:The 1984 Sikh Genocide or the 1984 Sikh Massacre was a pogrom directed against Sikhs in northern India in response to the assassination of Indira Gandhi by her Sikh bodyguards. CBI is of the opinion that the acts of violence were well organized with support from the then Delhi police officials and the central government headed by Indira Gandhi's son, Rajiv Gandhi. Rajiv, who was sworn in as the Prime Minister after his mother's death, when asked about the riots said "when a big tree falls, the earth shakes". read mode... http://en.wikipedia.org/wiki/1984_anti-Sikh_riots
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Sikh Genocide 1984
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20121031
+DTEND;VALUE=DATE:20121101
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:4ghte65hm5hpouere646htewsd@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:Bhai Beant Singh, son of Mr. Sucha Singh, a resident of village of Maloa in the district of Ropar, Punjab, India was one of the two assasins of Prime Minister Indira Gandhi. Him and Bhai Satwant Singh had assassinated Gandhi to take revenge of Indian Army attack on Sikhism's most significant place of worship Golden Temple, highest Sikh temporal seat Akal Takhat, killings of hundereds of civilians in this army attack and killings of Sikhs in the countryside afterwards. read mode... http://www.sikhiwiki.org/index.php/Beant_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Shaheedi Bhai Beant Singh Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20120106
+DTEND;VALUE=DATE:20120107
+RRULE:FREQ=YEARLY
+DTSTAMP:20120915T185407Z
+UID:4kjye65hm5aqprtvd646htewsd@google.com
+CREATED:20091023T143812Z
+DESCRIPTION:In the Supreme Court, Bhai Satwant Singh made a statement. He said, "Let any part of my body, after my Shaheedi, be removed and used by anyone (Donated for transplants) who may need. However if you need my eyes, let the authorities first tell my parents. I have no hatred for any Hindu, Muslim, Christian, neither hatred for any religion. After my Shaheedi, let no Sikh throw any rock at any Hindu. I am not in favour of any retaliation or bloodshed over my Shaheedi. If we do create bloodshed, then there is no difference between us and Rajiv Gandhi. I am Proud of the task that I did! I do ardas in front of Waheguru! If I am blessed with another human life, then give me a death of the Brave when I am hanged. Forget one life, if I could I would give up a thousand lives to kill dushts (enemies) like Indira Gandhi, and laugh as I become Shaheed by hanging�." read mode... http://www.sikhiwiki.org/index.php/Satwant_Singh
+
+Kehar Singh known as (Phuffer ji) was tried and executed for conspiracy in the plot to assassinate Indira Gandhi, carried out by his nephew Beant Singh and Satwant Singh both part of the elite bodygaurds of Indira Gandhi. Known for his knowledge of Sikh philosophy and history his nephew had asked Phuffer ji, will Waheguru send a Sukha Singh and Mehtab Singh (famed Sikhs who had killed Massa Rangarh for his attacks on Amritsar and the Harmandir Saheb) to avenge this sin of desecration of Siri Darbar Sahib?" While he handed his uncle a book on the now Sant Jarnail Singh Bhindranwale. read more... http://www.sikhiwiki.org/index.php/Kehar_Singh
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Shaheedi Diwas, Bhai Kehar Singh and Bhai Satwant Singh Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20091102
+DTEND;VALUE=DATE:20091103
+DTSTAMP:20120915T185407Z
+UID:f031hd854ahr6h3a1nq4410f7o@google.com
+CREATED:20091031T123302Z
+DESCRIPTION:GuruNanak was born in 1469 at Rai Bhoeki Talwandi now known as N
+ ankanaSahib situated in Punjab province of West Pakistan. This placeis abou
+ t 55 miles north-west of Lahore. His father\, Mehta Kaluwas a Patwari- an a
+ ccountant of land revenue in the government.Guru's mother was Mata Tripta a
+ nd he had one older sister\, BibiNanki. From the very childhood\, Bibi Nank
+ i saw in him the Lightof God but she did not reveal this secret to anyone. 
+ She isknown as the first disciple of Guru Nanak.
+LAST-MODIFIED:20091107T063625Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Prakash Guru Nanak Dev Ji
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20131227
+DTEND;VALUE=DATE:20131230
+DTSTAMP:20131127T132904Z
+UID:cgtg7qorh6vfh39pg3ctth5as0@google.com
+CREATED:20131127T132527Z
+DESCRIPTION:Religious kirtans for three days and nights On 27th\, 28th\,29t
+ h\, Dec 2013\, morning 6-2pm and evening 6 to 11 pm at Cycle Society\, Pune
+LAST-MODIFIED:20131127T132554Z
+LOCATION:Cycle Socity\, Pune\, Maharashtra\, India.
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Mahan Kirtan Darbar at Cycle Society\, Pune
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:EMAIL
+DESCRIPTION:This is an event reminder
+SUMMARY:Alarm notification
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:EMAIL
+DESCRIPTION:This is an event reminder
+SUMMARY:Alarm notification
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H30M0S
+END:VALARM
+END:VEVENT
+BEGIN:VFREEBUSY
+DTSTART;TZID=Asia/Calcutta:20091021T002300
+DTEND;TZID=Asia/Calcutta:20091022T002300
+RRULE:FREQ=YEARLY;WKST=SU;INTERVAL=1;COUNT=25;BYMONTH=10;BYMONTHDAY=21
+DTSTAMP:20120915T185407Z
+UID:f52aa25d9848bedadf7f84a2487fedd990487f8f@google.com
+ATTENDEE;X-NUM-GUESTS=0:mailto:sikhjantri@gmail.com
+SUMMARY:Busy
+END:VFREEBUSY
+END:VCALENDAR

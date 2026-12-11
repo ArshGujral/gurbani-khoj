@@ -1,0 +1,289 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<radio-channels version="1.0" format_version="1.3">
+ <channel name="Sri harmandir Sahib - Golden Temple" uid="1">
+    <description>Starting early morning and continuing till late night. IST</description>
+    <url stream="audio" bitrate="160kbps" order="1">https://live.sgpc.net:8443/;%20nocache=889869</url>
+    <url stream="audio" bitrate="40kbps" order="2">http://radio.sikhnet.com/proxy/channel9/live</url>
+    <url stream="audio" bitrate="40kbps" order="3">http://sgpc.net:8000/;?1539522001461</url>
+    <url stream="audio" bitrate="96kbps" order="4">http://radio2.sikhnet.com:8049/stream</url>
+    <url stream="audio" bitrate="160kbps" order="5">https://live.sgpc.net:8443/stream/1/</url>
+    <url stream="audio" bitrate="32kbps" order="6"><![CDATA[http://192.69.212.61:8020/stream?codec=mp3]]></url>
+ </channel>
+ 
+ <channel name="Gurdwara Dukh Niwaran Sahib Ludhiana" uid="2">
+    <description>Starting early morning and continuing till late night. IST</description>
+    <url stream="audio" bitrate="24kbps">http://radio2.sikhnet.com:8022/stream</url>
+ </channel>
+ 
+ <channel name="Shri Hazoor Sahib" uid="3">
+    <description>Starting early morning and continuing till late night. IST</description>
+    <url stream="audio" bitrate="32kbps">http://radio2.sikhnet.com:8038/stream</url>
+ </channel>
+
+ <channel name="Gurudwara Bangla Sahib - New Delhi" uid="4">
+   <description>Starting early morning and continuing till late night. IST</description>
+   <url stream= "audio" bitrate="40kbps">https://radio.sikhnet.com/proxy/gbanglasahib/live</url>
+ </channel>
+
+ <channel name="Gurudwara Sis Ganj Sahib" uid="5">
+  <description>Starting early morning and continuing till late night. IST</description>
+  <url stream= "audio" bitrate="40kbps">https://radio.sikhnet.com/proxy/gsisganjsahib/live</url>
+ </channel>
+
+ <channel name="Dukh Nivaran Sahib Surrey,British Columbia ,Canada" uid="6">
+  <description>24/7 days week</description>
+  <url stream= "audio" bitrate="64kbps" order="1">https://radio.sikhnet.com/proxy/channel23/live</url>
+  <url stream="audio" bitrate="32kbps" order="2"><![CDATA[http://radio2.sikhnet.com:8037/live]]></url>
+ </channel>
+
+
+ <channel name="AKJ Radio Station" uid="7">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps" order="1"><![CDATA[http://www.kpanth.net:8000/akjdotorglive]]></url>
+  <url stream="audio" bitrate="32kbps" order="2"><![CDATA[http://listen.akjradio.org:3232/listen.mp3=32/;&lang=auto&codec=mp3&volume=80&introurl=&tracking=true&jsevents=false&buffering=5]]></url>
+ </channel>
+ 
+ <channel name="Classical Raags" uid="8">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps">http://radio2.sikhnet.com:8014/stream</url>
+ </channel>
+ 
+ <channel name="The Classics" uid="9">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps">http://radio2.sikhnet.com:8501/stream</url>
+ </channel>
+ 
+ <channel name="Radio paigam-e-shabad guru" uid="10">
+  <description>24/7 Gurbani Veechaar</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://akalmultimedia.net:8000/Gurbani-Veechaar]]></url>
+ </channel>
+ 
+ <!--<channel name="Sikh Radio 24/7 |Gurbani| katha|kirtan" uid="8">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://5.9.86.167:8005/;stream.nsv&type=mp3&volume=80&autostart=true]]></url>
+ </channel>-->
+
+ <channel name="Listen Gurbani 24/7" uid="11">
+  <description>24/7</description>
+  <url stream="audio" bitrate="128kbps"><![CDATA[http://149.56.195.94:8460/;stream/1]]></url>
+ </channel>
+
+ <channel name="XL Radio Gurbani Kirtan 24/7- Canada" uid="12">
+  <description>24/7</description>
+  <!-- <url stream="audio" bitrate="64kbps" order="1"><![CDATA[http://neon.wavestreamer.com:8459/listen.mp3?sid=1]]></url> -->
+  <url stream="audio" bitrate="128kbps" ><![CDATA[http://rosetta.shoutca.st:8554/;&amp;type=mp3]]></url>
+ </channel>
+ 
+<!-- <channel name="Gurdwara Isher Parkash Ratwara Sahib" uid="10">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps">http://radio.ratwarasahib.com:8600/;autostart=true</url>
+ </channel>-->
+
+ <channel name="Khalsa FM 24/7" uid="13">
+  <description>Live Gurbani and more 24 /7</description>
+  <url stream="audio" bitrate="64kbps"><![CDATA[http://s3.voscast.com:7798/;stream1539522998775/1]]></url>
+  <!--<url stream="audio" bitrate="64kbps" order = "2">![CDATA[http://198.178.123.8:7798/stream/1/]]</url>-->
+ </channel>
+
+ <channel name="24/7 Radio Sarab Rog Kaa Auokhad Naam" uid="14">
+  <description>24/7</description>
+  <url stream="audio" bitrate="128kbps"><![CDATA[http://akalmultimedia.net:8000/srkan]]></url>
+ </channel>
+ 
+<!--
+ <channel name="Bani.Net Sikh Kirtan Radio" uid="12">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://144.76.38.100:8019/stream]]></url>
+ </channel>
+-->
+
+ <channel name="Sikh Katha Radio" uid="15">
+  <description>24/7</description>
+  <url stream="audio" bitrate="64kbps">http://radio.punjabrocks.com:9978/katha></url>
+ </channel>
+
+ <channel name="Anand Ishwer Darbar Nanaksar Thath Bandhni Kalan" uid="16">
+  <description>24/7</description>
+  <url stream="audio" bitrate="128kbps"><![CDATA[http://144.91.75.79:8020/;stream.mp3]]></url>
+ </channel>
+ 
+ <channel name="Freemont Gurudwara sahib, USA" uid="17">
+  <description>Daily morning and evening. PST</description>
+  <url stream="audio" bitrate="48kbps" order="1">http://radio2.sikhnet.com:8026/stream</url>
+  <url stream="audio" bitrate="48kbps" order="2">https://radio.sikhnet.com/proxy/channel13/live</url>
+ </channel>
+ 
+ <channel name="Siri Guru Singh Sabha Derby ,UK" uid="18">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://radio2.sikhnet.com:8040/live]]></url>
+ </channel>
+ 
+ <channel name="Gurbani Radio 24x7" uid="19">
+  <description>Free 24 HOURS Internet Gurbani Radio with Nitnem, Kirtan,
+               Katha, Dhadi Varaan. Spreading The Message Of Gurbani by
+               broadcasting melodious Sikh Gurbani Kirtan 24/7 on the net.
+               The attempt here is to descend deeper into the sublime realm
+               of the Gurbani.</description>
+			   <url stream="audio" bitrate="48kbps"><![CDATA[http://74.50.122.103:7024/stream/1/]]></url>
+               <!-- <url stream="audio" bitrate="48kbps"><![CDATA[http://s8.voscast.com:7024/]]></url> -->
+ </channel>
+ 
+<!-- <channel name="Radio KBJB Dhadi And Kavishar" uid="17">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://198.178.123.8:8796/;?topspeed=on&0.08856601128354669]]></url>
+ </channel>-->
+
+ <channel name="Gurdwara Prabh Milne Ka Chao Gurbani Punjab" uid="20">
+  <description>24/7</description>
+  <url stream="audio" bitrate="128kbps" order="1">https://cast1.asurahosting.com/proxy/gpmkc/stream></url>
+  <url stream="audio" bitrate="24kbps" order="2"><![CDATA[http://s4.voscast.com:7084/;]]></url>
+ </channel>
+
+<!-- <channel name="Radio KBJB Gurbani Sanhita" uid="18">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://198.178.123.8:8820/;?topspeed=on&0.5149839771911502]]></url>
+ </channel>-->
+
+ <channel name="Amrit Bani" uid="21">
+  <description>24/7</description>
+  <url stream="audio" bitrate="96kbps"><![CDATA[http://us3.internet-radio.com:8137/stream]]></url>
+ </channel>
+ 
+<!-- <channel name="Radio KBJB Akhand Path" uid="19">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://198.178.123.8:8824/;&topspeed=on]]></url>
+ </channel>-->
+
+ <channel name="Radio Chardi Kala" uid="22">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[https://stream.zeno.fm/2bc48vrgnv5tv]]></url>
+ </channel>
+
+ <!-- <channel name="Dodra Sahib Radio">
+  <description>24/7</description>
+  <url stream="audio"><![CDATA[http://144.76.38.100:8013/stream/;&topspeed=on]]></url>
+ </channel> -->
+ 
+<!-- <channel name="Gurdwara.net Online Gurbani Kirtan" uid="20">
+  <description>24/7</description>
+  <url stream="audio" bitrate="64kbps"><![CDATA[http://198.154.106.104:8520/;&topspeed=on]]></url>
+ </channel>-->
+
+ <channel name="Gurbani Kirtan FM 24/7" uid="23">
+  <description>24/7</description>
+  <url stream="audio" bitrate="128kbps"><![CDATA[http://janus.shoutca.st:8195/;]]></url>
+ </channel>
+
+ <channel name="Brahm Bunga Dodra Kirtan" uid="24">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://s8.voscast.com:8474/stream]]></url>
+ </channel>
+ 
+ <channel name="Singh Station Radio 24 x7" uid="25">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://198.178.123.5:8240/;&topspeed=on]]></url>
+ </channel>
+ 
+<!-- <channel name="Sant Samagam Radio" uid="23">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://144.76.38.100:8031/stream/;&topspeed=on]]></url>
+ </channel>-->
+
+ <channel name="Gurbani World" uid="26">
+  <description>Selfless Service Gurbani Awareness to the world</description>
+  <url stream="audio" bitrate="64kbps" order="1">https://stream.zeno.fm/aagsz1mfd78uv</url>
+  <url stream="audio" bitrate="64kbps" order="2"><![CDATA[http://198.143.144.226:8049/stream]]></url>
+ </channel>
+
+ <channel name="Sikhnet Akhand Sahib Path Radio" uid="27">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://radio2.sikhnet.com:8018/stream]]></url>
+ </channel>
+ 
+ <channel name="Stockton Sikh Temple California" uid="28">
+  <description>24/7</description>
+  <url stream="audio" bitrate="48kbps"><![CDATA[http://radio2.sikhnet.com:8045/live]]></url>
+ </channel>
+ 
+ <channel name="Sri Guru Singh Sabha Malton ,Mississauga ON, Canada" uid="29">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://radio2.sikhnet.com:8039/live]]></url>
+ </channel>
+ 
+ <channel name="El Sobrante California USA" uid="30">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://radio2.sikhnet.com:8043/live]]></url>
+ </channel>
+ 
+ <channel name="Nanak Naam Jahaj ,NJ" uid="31">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://radio2.sikhnet.com:8042/live]]></url>
+ </channel>
+ 
+ <channel name="Sacramento Sikh Society,CA USA" uid="32">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps" order="1"><![CDATA[http://radio2.sikhnet.com:8019/live]]></url>
+  <url stream="audio" bitrate="32kbps" order="2"><![CDATA[https://radio.sikhnet.com/proxy/wsacramento/live]]></url>
+ </channel>
+ 
+ <channel name="Dashmesh Darbar Surrey,Canada" uid="33">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://radio2.sikhnet.com:8036/live]]></url>
+ </channel>
+ 
+ <channel name="Sikhnet Simran channel" uid="34">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://radio2.sikhnet.com:8016/autodj]]></url>
+ </channel>
+
+<!-- <channel name="Brahm Bunga Spiritual Fellowship Calgary Nanak Kirtan" uid="35">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://174.35.210.46:8000/;&topspeed=on]]></url>
+ </channel>-->
+ 
+ <channel name="Gurbani Kirtan FM 24/7" uid="35">
+  <description>24/7</description>
+  <url stream="audio" bitrate="128kbps"><![CDATA[https://gurbanikirtan.radioca.st/start.mp3]]></url>
+ </channel>
+
+ <channel name="Sahib Radio" uid="36">
+        <description>24/7</description>
+        <url stream="audio" bitrate="24kbps"><![CDATA[http://s9.voscast.com:8102/]]></url>
+ </channel>
+
+ <channel name="Radio Sarab Rog Kaa Auokhad Naam" uid="37">
+  <description>24/7</description>
+  <url stream="audio" bitrate="24kbps"><![CDATA[http://akalmultimedia.net:8000/srkan]]></url>
+ </channel>
+
+ <channel name="Baru Sahib radio" uid="38">
+  <description>24/7</description>
+  <url stream="audio" bitrate="32kbps"><![CDATA[http://s6.voscast.com:9832/stream/1/]]></url>
+ </channel>
+
+ <channel name="Katha Radio" uid="39">
+  <description>24/7</description>
+  <url stream="audio" bitrate="48kbps" order="1">http://149.56.195.94:8370/stream></url>
+  <url stream="audio" bitrate="128kbps" order="2">https://stream.zeno.fm/yxk3rgea8ehvv</url>
+ </channel>
+
+ <channel name="Sukh Sagar" uid="40">
+  <description>New Westminster, BC, Canada</description>
+  <url stream="audio" bitrate="64kbps">http://radio2.sikhnet.com:8023/stream</url>
+ </channel>
+
+ <channel name="Gurdwara San Jose" uid="41">
+  <description>Gurbani kirtan, live from Gurdwara San Jose.</description>
+  <url stream="audio" bitrate="32kbps">http://radio2.sikhnet.com:8031/stream</url>
+ </channel>
+
+ <channel name="Singh Sabha Washington" uid="42">
+  <description>Renton, Washington, USA</description>
+  <url stream="audio" bitrate="128kbps">http://radio2.sikhnet.com:8032/stream</url>
+ </channel>
+
+<channel name="Gurbani Radio" uid="43">
+ <description>24/7</description>
+ <url stream="audio" bitrate="48kbps"><![CDATA[http://74.50.122.103:7024/stream/1/]]></url>
+</channel>
+</radio-channels>
