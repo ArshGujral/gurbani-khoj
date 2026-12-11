@@ -1,9 +1,9 @@
-import { useKeepAwake } from 'expo-keep-awake';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { ShabadLineView } from '@/components/gurbani-text';
+import { KeepAwake } from '@/components/keep-awake';
 import { Button, Loading, Message, Screen, Txt } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
@@ -13,11 +13,6 @@ import { addFavorite, isFavorite, recordShabadView, removeFavorite } from '@/lib
 import { plainLine } from '@/lib/gurmukhi/display';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
-
-function KeepAwake() {
-  useKeepAwake();
-  return null;
-}
 
 function headerLine(first: ShabadLine): string {
   return [first.raag, first.author, `${SOURCE_NAMES[first.source].pageWord} ${first.ang}`].filter(Boolean).join(' · ');

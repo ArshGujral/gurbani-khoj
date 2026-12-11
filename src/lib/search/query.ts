@@ -19,6 +19,11 @@ export interface SearchRequest {
   /** Word mode only: ignore matras/nasals/addak so misspelt vowels still match. */
   fuzzy: boolean;
   limit: number;
+  /**
+   * Whether a search may read every line's text (substring match inside words). The website
+   * reads the database over the network, so it sets this to false and uses the word index instead.
+   */
+  canScanText?: boolean;
 }
 
 export interface SqlQuery {
@@ -66,7 +71,11 @@ export function buildFirstLettersQuery(req: SearchRequest): SqlQuery {
       : req.position === 'start'
         ? // range scan on the (source, first_letters) index
           { clause: "l.first_letters >= ? AND l.first_letters < ?", params: [letters, `${letters}￿`] }
-        : { clause: "l.first_letters LIKE ? ESCAPE '\\'", params: [`%${likeLiteral(letters)}%`] };
+        : // the subquery reads only the (source, first_letters) index, never the full rows
+          {
+            clause: `l.id IN (SELECT x.id FROM lines x WHERE x.source = l.source AND x.first_letters LIKE ? ESCAPE '\\')`,
+            params: [`%${likeLiteral(letters)}%`],
+          };
   return {
     sql: `SELECT ${RESULT_COLUMNS} FROM lines l WHERE ${src.clause} AND ${match.clause} ORDER BY ${SOURCE_ORDER}, l.id LIMIT ?`,
     params: [...src.params, ...match.params, clampLimit(req.limit)],
@@ -85,7 +94,7 @@ export function buildWordsQuery(req: SearchRequest): SqlQuery {
   const src = sourceFilter(req.sources);
   const limit = clampLimit(req.limit);
 
-  if (req.position === 'anywhere' && !req.fuzzy) {
+  if (req.position === 'anywhere' && !req.fuzzy && req.canScanText !== false) {
     // substring match inside words: FTS cannot do this, so scan the text
     const likes = tokens.map(() => "l.gurmukhi LIKE ? ESCAPE '\\'").join(' AND ');
     return {

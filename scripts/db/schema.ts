@@ -48,10 +48,23 @@ CREATE TABLE lines (
 CREATE INDEX lines_first_letters ON lines (source, first_letters);
 CREATE INDEX lines_shabad ON lines (source, shabad_id, line_id);
 CREATE INDEX lines_ang ON lines (source, ang, line_id);
+CREATE INDEX lines_raag ON lines (source, raag_id);
+CREATE INDEX lines_author ON lines (source, author_id);
+CREATE INDEX lines_bani ON lines (source, bani_id);
+
+-- Per-granth summary of raags / writers / banis, so browsing never scans every line.
+CREATE TABLE label_counts (
+  source TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  label_id INTEGER NOT NULL REFERENCES labels(id),
+  lines INTEGER NOT NULL,
+  first_id INTEGER NOT NULL,
+  PRIMARY KEY (source, kind, label_id)
+) WITHOUT ROWID;
 
 CREATE VIRTUAL TABLE lines_fts USING fts5(
   words, skeleton,
-  content = '', contentless_delete = 0,
+  content = '',
   tokenize = "unicode61 categories 'L* N* M*'"
 );
 

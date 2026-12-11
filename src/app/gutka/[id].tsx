@@ -1,18 +1,13 @@
-import { useKeepAwake } from 'expo-keep-awake';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { GurbaniText } from '@/components/gurbani-text';
+import { KeepAwake } from '@/components/keep-awake';
 import { Loading, Message, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { getGutkaBani, getGutkaLines } from '@/lib/db/content';
 import { useAppData } from '@/providers/app-data';
-
-function KeepAwake() {
-  useKeepAwake();
-  return null;
-}
 
 export default function BaniScreen() {
   const { content, settings } = useAppData();

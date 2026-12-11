@@ -45,3 +45,9 @@ example
 # generated content database (built from data/ by `npm run build:db`)
 /assets/db/*.db
 /coverage
+
+# website build output
+/public/db/
+/public/sqlite.worker.js
+/public/sql-wasm-httpvfs.wasm
+/public/sqljs/

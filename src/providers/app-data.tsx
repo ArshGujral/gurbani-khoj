@@ -2,19 +2,12 @@
  * Opens the bundled content database and the user's database, loads settings, and makes them
  * available to every screen.
  */
-import { importDatabaseFromAssetAsync, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { fromExpo } from '@/lib/db/expo-adapter';
+import { openDatabases } from '@/lib/db/open';
 import type { Db } from '@/lib/db/types';
-import { loadSettingsJson, migrateUserDb, saveSetting } from '@/lib/db/user';
+import { saveSetting } from '@/lib/db/user';
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from '@/lib/settings';
-
-/** Bump whenever assets/db/gurbani.db is rebuilt so installed apps refresh their copy. */
-const CONTENT_DB_VERSION = 1;
-const CONTENT_DB_NAME = 'gurbani.db';
-const USER_DB_NAME = 'user.db';
-const CONTENT_VERSION_KEY = 'contentDbVersion';
 
 interface AppData {
   content: Db;
@@ -30,30 +23,11 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; content: Db; user: Db; settings: Settings };
 
-async function openContent(userDb: Db, stored: Record<string, unknown>): Promise<SQLiteDatabase> {
-  const needsRefresh = stored[CONTENT_VERSION_KEY] !== CONTENT_DB_VERSION;
-  await importDatabaseFromAssetAsync(CONTENT_DB_NAME, {
-    assetId: require('../../assets/db/gurbani.db'),
-    forceOverwrite: needsRefresh,
-  });
-  const database = await openDatabaseAsync(CONTENT_DB_NAME, { useNewConnection: true });
-  if (needsRefresh) await saveSetting(userDb, CONTENT_VERSION_KEY, CONTENT_DB_VERSION);
-  return database;
-}
-
-async function openAll(): Promise<{ content: Db; user: Db; settings: Settings }> {
-  const user = fromExpo(await openDatabaseAsync(USER_DB_NAME));
-  await migrateUserDb(user);
-  const stored = await loadSettingsJson(user);
-  const content = fromExpo(await openContent(user, stored));
-  return { content, user, settings: parseSettings(stored) };
-}
-
 /** One shared open, so a second mount (React StrictMode in development) never copies the database twice. */
 let openPromise: Promise<{ content: Db; user: Db; settings: Settings }> | null = null;
 
 function openOnce(): Promise<{ content: Db; user: Db; settings: Settings }> {
-  openPromise ??= openAll().catch((error: unknown) => {
+  openPromise ??= openDatabases().catch((error: unknown) => {
     openPromise = null;
     throw error;
   });

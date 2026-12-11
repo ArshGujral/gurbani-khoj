@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GurbaniText } from '@/components/gurbani-text';
@@ -62,6 +62,7 @@ export default function SearchScreen() {
       position: settings.matchPosition,
       fuzzy: settings.fuzzy,
       limit: RESULT_LIMIT,
+      canScanText: Platform.OS !== 'web',
     });
     return settings.onePerShabad ? onePerShabad(rows) : rows;
     },

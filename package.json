@@ -36,13 +36,17 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-web": "~0.21.4",
-    "react-native-worklets": "0.13.0"
+    "react-native-worklets": "0.13.0",
+    "sql.js": "^1.17.0",
+    "sql.js-httpvfs": "^0.8.12"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "^29.5.14",
     "@types/react": "~19.3.0",
+    "@types/sql.js": "^1.16.1",
     "better-sqlite3": "^13.2.0",
+    "cross-env": "^10.1.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "jest": "^29.7.0",
@@ -59,7 +63,8 @@
     "build:db": "tsx scripts/build-db.ts",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "eas-build-post-install": "npm run build:db"
+    "eas-build-post-install": "npm run build:db",
+    "build:web": "tsx scripts/build-web-assets.ts && cross-env EXPO_PUBLIC_BASE_PATH=/gurbani-khoj expo export --platform web --clear && cross-env EXPO_PUBLIC_BASE_PATH=/gurbani-khoj tsx scripts/finalize-web.ts"
   },
   "private": true
 }

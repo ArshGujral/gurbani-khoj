@@ -59,6 +59,16 @@ describeIfDb('content database', () => {
     expect(results.length).toBeGreaterThan(0);
   });
 
+  test('first-letter search can match anywhere in the line', async () => {
+    const results = await search(db, { ...base, text: 'ਜਤਤਵ', position: 'anywhere' });
+    expect(results.some((r) => r.gurmukhi.startsWith('ਕਹਣੁ ਨ ਜਾਈ, ਤੇਰੀ ਤਿਲੁ ਵਡਿਆਈ'))).toBe(true);
+  });
+
+  test('without text scans, "anywhere" word search uses the word index', async () => {
+    const results = await search(db, { ...base, mode: 'words', text: 'ਰਸਨਾ', position: 'anywhere', canScanText: false });
+    expect(results.length).toBeGreaterThan(10);
+  });
+
   test('word search matches whole words and prefixes', async () => {
     const results = await search(db, { ...base, mode: 'words', text: 'ਰਸਨਾ' });
     expect(results.length).toBeGreaterThan(10);

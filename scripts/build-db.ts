@@ -138,6 +138,11 @@ function main(): void {
   buildGutka(db);
   buildCalendar(db);
   buildRadio(db);
+  for (const kind of LABEL_COLUMNS.filter((c) => c !== 'section' && c !== 'sub_topic')) {
+    db.exec(`INSERT INTO label_counts (source, kind, label_id, lines, first_id)
+             SELECT source, '${kind}', ${kind}_id, COUNT(*), MIN(id) FROM lines
+             WHERE ${kind}_id IS NOT NULL GROUP BY source, ${kind}_id`);
+  }
   db.exec(`INSERT INTO lines_fts(lines_fts) VALUES ('optimize')`);
   db.pragma('journal_mode = DELETE');
   db.exec('ANALYZE; VACUUM;');

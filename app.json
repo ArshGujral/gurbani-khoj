@@ -28,7 +28,9 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Gurbani Khoj",
+      "shortName": "Gurbani Khoj"
     },
     "plugins": [
       "expo-router",
@@ -59,7 +61,8 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "baseUrl": "/gurbani-khoj"
     }
   }
 }

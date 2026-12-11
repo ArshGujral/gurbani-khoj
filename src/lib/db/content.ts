@@ -114,9 +114,9 @@ export interface Label {
 /** Distinct raags / authors / banis of a granth, for browsing. */
 export function listLabels(db: Db, source: SourceId, kind: 'raag' | 'author' | 'bani'): Promise<Label[]> {
   return db.getAllAsync<Label>(
-    `SELECT lb.id, lb.text, COUNT(*) AS lines FROM lines l JOIN labels lb ON lb.id = l.${kind}_id
-     WHERE l.source = ? GROUP BY lb.id ORDER BY MIN(l.id)`,
-    [source],
+    `SELECT lb.id, lb.text, c.lines FROM label_counts c JOIN labels lb ON lb.id = c.label_id
+     WHERE c.source = ? AND c.kind = ? ORDER BY c.first_id`,
+    [source, kind],
   );
 }
 
