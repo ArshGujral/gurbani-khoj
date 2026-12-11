@@ -44,7 +44,7 @@ const EARLY_FONTS = /\/(NotoSansGurmukhi_400Regular|NotoSansGurmukhi_700Bold|Not
 function preloadTags(): string {
   const scripts = filesUnder('_expo').filter((f) => EARLY_SCRIPTS.test(f));
   const fonts = filesUnder('assets').filter((f) => EARLY_FONTS.test(f));
-  const searchFiles = JSON.parse(readFileSync(join(DIST, 'search', 'index.json'), 'utf8')) as { files: Record<string, string> };
+  const searchFiles = JSON.parse(readFileSync(join(DIST, 'search-index', 'index.json'), 'utf8')) as { files: Record<string, string> };
   return [
     ...scripts.map((f) => `<link rel="preload" as="script" href="${BASE}/${f}" />`),
     ...fonts.map((f) => `<link rel="preload" as="font" type="font/ttf" crossorigin href="${BASE}/${f}" />`),
@@ -54,7 +54,7 @@ function preloadTags(): string {
     `<link rel="prefetch" href="${BASE}/sqlite.worker.js" />`,
     `<link rel="prefetch" href="${BASE}/sql-wasm-httpvfs.wasm" />`,
     `<link rel="prefetch" href="${BASE}/db/config.json" />`,
-    `<link rel="prefetch" href="${BASE}/search/${searchFiles.files.sggs}" />`,
+    `<link rel="prefetch" href="${BASE}/search-index/${searchFiles.files.sggs}" />`,
   ].join('\n    ');
 }
 

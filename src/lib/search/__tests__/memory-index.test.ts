@@ -13,7 +13,7 @@ import { search } from '../search';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
 const DB_PATH = join(ROOT, 'assets', 'db', 'gurbani.db');
-const INDEX_DIR = join(ROOT, 'public', 'search');
+const INDEX_DIR = join(ROOT, 'public', 'search-index');
 const hasData = existsSync(DB_PATH) && existsSync(join(INDEX_DIR, 'index.json'));
 const describeIfData = hasData ? describe : describe.skip;
 

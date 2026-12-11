@@ -1,6 +1,6 @@
 /**
  * Website search: first-letter and word searches run in memory over a compact index downloaded once
- * per granth (public/search/), so typing gives results at once instead of reading the database over
+ * per granth (public/search-index/ — not public/search, which is the Search screen's address), so typing gives results at once instead of reading the database over
  * the network. Ang search uses the database (an indexed lookup). Translations are filled in afterwards
  * by the search screen (see RESULTS_NEED_DETAILS).
  */
@@ -29,7 +29,7 @@ async function fetchText(path: string): Promise<string> {
 }
 
 function loadManifest(): Promise<IndexManifest> {
-  manifestPromise ??= fetchText('search/index.json').then(
+  manifestPromise ??= fetchText('search-index/index.json').then(
     (text) => JSON.parse(text) as IndexManifest,
     (error: unknown) => {
       manifestPromise = null;
@@ -45,7 +45,7 @@ function loadIndex(source: SourceId): Promise<SourceIndex> {
     promise = loadManifest().then(async (manifest) => {
       const file = manifest.files[source];
       if (!file) throw new Error(`No search index for ${source}`);
-      return parseSourceIndex(source, await fetchText(`search/${file}`));
+      return parseSourceIndex(source, await fetchText(`search-index/${file}`));
     });
     promise.catch(() => indexPromises.delete(source));
     indexPromises.set(source, promise);
