@@ -8,6 +8,9 @@
  * - keys type when the finger lifts, like the iPhone keyboard, so a key can be corrected by sliding off;
  * - the pressed key turns to bright glass, delete repeats while held, and the page cannot zoom or select text;
  * - Ang search gets a plain number pad instead of the symbol board.
+ *
+ * The number/symbol board and its ALT board follow Gurbani Searcher's own layouts, and holding a letter
+ * shows that letter's extra characters (its long-press alternates) in a strip above the keys.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
@@ -22,7 +25,7 @@ import { asciiToUnicode } from '@/lib/gurmukhi/ascii-to-unicode';
 import { toDevanagari } from '@/lib/gurmukhi/to-devanagari';
 import type { KeyboardLanguage } from '@/lib/settings';
 
-type Layer = 'letters' | 'shift' | 'symbols';
+type Layer = 'letters' | 'shift' | 'symbols' | 'alt';
 
 const LAYERS: Readonly<Record<Layer, readonly (readonly string[])[]>> = {
   letters: [
@@ -37,13 +40,32 @@ const LAYERS: Readonly<Record<Layer, readonly (readonly string[])[]>> = {
   ],
   symbols: [
     ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
-    ['`', '~', '|', '\\', '^', '&', '@', '[', ']'],
-    ['<', 'Ú', 'Í', 'Î', 'ç', 'œ', '´'],
+    ['@', '#', '$', '%', '&', '*', '-', '+', '(', ')'],
+    ['!', '"', "'", ':', ';', '/', '?'],
+  ],
+  alt: [
+    ['~', '`', '|', '•', '√', 'π', '÷', '×', '{', '}'],
+    ['£', '¢', '₹', '°', '^', '_', '=', '[', ']'],
+    ['™', '®', '©', '¶', '\\', '<', '>'],
   ],
 };
 
-/** Keys whose ASCII glyph only makes sense with a neighbour ('<' draws ੴ together with '>'). */
-const KEY_TEXT: Readonly<Record<string, string>> = { '<': '<>' };
+/** What holding a letter offers, as in Gurbani Searcher (digits, the shifted letter and font extras). */
+const ALTERNATES: Readonly<Record<string, string>> = {
+  q: '1Q~', w: '2W`', e: '3EÔ|', r: '4R§ÉÊ', t: '5TÄœ»ÈËÕŒ', y: '6Y', u: '7Uü¨', i: '8Iìíé', o: '9Oœø', p: '0P&,',
+  a: 'Aåæ℀Å', s: 'S§ßÆ', d: 'DÎù…', f: 'F‡ë℉', g: 'GöÖℽ', h: 'H∼″⋀＆∣', j: 'J', k: 'K^', l: 'L',
+  z: 'Z÷', x: 'X', c: 'Cç℅–—ÀÃàêÌ℃', v: 'VÚ', b: 'B™‹', n: 'N', m: 'Mµ?*',
+};
+
+function alternatesOf(key: string): string[] {
+  return [...(ALTERNATES[key.toLowerCase()] ?? '')].filter((c) => c !== key);
+}
+
+/** Spoken names for keys whose glyph has no Unicode letter. */
+const KEY_NAMES: Readonly<Record<string, string>> = { '>': 'Khanda' };
+
+/** Keys that type more than their own character (none at present: '<' is ੴ and '>' the Khanda). */
+const KEY_TEXT: Readonly<Record<string, string>> = {};
 
 const KEY_HEIGHT = 44;
 /** Space between neighbouring keys' visible edges; it is still part of a key's touch area. */
@@ -156,6 +178,7 @@ interface Props {
 /** The Unicode letter a key types, in the keyboard's script (also its spoken name). */
 function keyLetter(key: string, language: KeyboardLanguage): string {
   const unicode = asciiToUnicode(KEY_TEXT[key] ?? key);
+  if (!unicode.trim()) return KEY_NAMES[key] ?? key;
   return language === 'hindi' ? toDevanagari(unicode) : unicode;
 }
 
@@ -208,27 +231,38 @@ function NumberPad({ onKey, deleting, onSubmit, onHide }: { onKey: (text: string
 export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspace, onSubmit, onToggleLanguage, onHide }: Props) {
   const theme = useTheme();
   const [layer, setLayer] = useState<Layer>('letters');
+  // the letter being held, whose extra characters show in a strip above the keys
+  const [heldKey, setHeldKey] = useState<string | null>(null);
   const label = useKeyLabel(language);
   const deleting = useRepeatingDelete(onBackspace);
   const layerLabels = LAYER_LABELS[language];
 
   const press = (key: string) => {
     onKey(KEY_TEXT[key] ?? key);
+    setHeldKey(null);
     if (layer === 'shift') setLayer('letters');
   };
+  const switchLayer = (next: Layer) => {
+    setHeldKey(null);
+    setLayer(next);
+  };
+  const isLetters = layer === 'letters' || layer === 'shift';
+  const isSymbols = layer === 'symbols' || layer === 'alt';
+  const alternates = heldKey ? alternatesOf(heldKey) : [];
 
   if (isNumeric) return <NumberPad onKey={onKey} deleting={deleting} onSubmit={onSubmit} onHide={onHide} />;
 
   const [row1, row2, row3] = LAYERS[layer];
 
   const letterKey = (key: string, index: number, row: readonly string[], isInset = false) => {
+    const canHold = isLetters && alternatesOf(key).length > 0;
     const { text, fontFamily } = label(key);
     const isFirst = index === 0;
     const isLast = index === row.length - 1;
     // the middle row is shorter: its edge keys take the leftover width as touch area
     const edge = isInset && (isFirst || isLast) ? { flex: INSET_EDGE_FLEX, align: isFirst ? ('end' as const) : ('start' as const) } : {};
     return (
-      <Key key={key} label={keyLetter(key, language)} onPress={() => press(key)} {...edge}>
+      <Key key={key} label={keyLetter(key, language)} onPress={() => press(key)} onLongPress={canHold ? () => setHeldKey(key) : undefined} isSelected={heldKey === key} {...edge}>
         <Text style={[styles.keyText, { fontFamily }]}>{text}</Text>
       </Key>
     );
@@ -236,13 +270,21 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
 
   return (
     <View style={[styles.board, glass(theme, false, true), { borderTopColor: theme.glassBorder }, NO_ZOOM_OR_SELECT]}>
+      {alternates.length > 0 ? (
+        <View style={styles.row} accessibilityLabel={`More characters for ${keyLetter(heldKey ?? '', language)}`}>
+          {alternates.map((k, i) => letterKey(k, i, alternates))}
+          {alternates.length < 10 ? <View style={{ flex: 10 - alternates.length }} /> : null}
+        </View>
+      ) : null}
       <View style={styles.row}>{row1.map((k, i) => letterKey(k, i, row1))}</View>
       <View style={styles.row}>{row2.map((k, i) => letterKey(k, i, row2, row2.length < row1.length))}</View>
       <View style={styles.row}>
-        {layer === 'symbols' ? (
-          <View style={[styles.cell, { flex: WIDE_FLEX }]} />
+        {isSymbols ? (
+          <Key label="More symbols (ALT)" flex={WIDE_FLEX} isSelected={layer === 'alt'} onPress={() => switchLayer(layer === 'alt' ? 'symbols' : 'alt')}>
+            <Text style={[styles.altText, { color: layer === 'alt' ? theme.onInk : theme.text }]}>ALT</Text>
+          </Key>
         ) : (
-          <Key label="Shift" flex={WIDE_FLEX} isSelected={layer === 'shift'} onPress={() => setLayer(layer === 'shift' ? 'letters' : 'shift')}>
+          <Key label="Shift" flex={WIDE_FLEX} isSelected={layer === 'shift'} onPress={() => switchLayer(layer === 'shift' ? 'letters' : 'shift')}>
             <ActionIcon name="shift" size={ICON_SIZE} color={layer === 'shift' ? theme.onInk : theme.text} />
           </Key>
         )}
@@ -252,9 +294,9 @@ export function GurbaniKeyboard({ language, isNumeric = false, onKey, onBackspac
         </Key>
       </View>
       <View style={styles.row}>
-        <Key label="Numbers and symbols" flex={WIDE_FLEX} onPress={() => setLayer(layer === 'symbols' ? 'letters' : 'symbols')}>
+        <Key label={isSymbols ? 'Letters' : 'Numbers and symbols'} flex={WIDE_FLEX} onPress={() => switchLayer(isSymbols ? 'letters' : 'symbols')}>
           <Text style={[styles.actionText, { fontFamily: language === 'hindi' ? GurbaniFonts.devanagari : GurbaniFonts.gurmukhi }]}>
-            {layer === 'symbols' ? layerLabels.letters : layerLabels.numbers}
+            {isSymbols ? layerLabels.letters : layerLabels.numbers}
           </Text>
         </Key>
         <Key label={language === 'hindi' ? 'Switch to Gurmukhi keyboard' : 'Switch to Hindi keyboard'} flex={WIDE_FLEX} onPress={onToggleLanguage}>
@@ -287,6 +329,7 @@ const styles = StyleSheet.create({
   keyContent: { textAlign: 'center' },
   keyText: { fontSize: 24 },
   actionText: { fontSize: 18, fontWeight: '600' },
+  altText: { fontSize: 14, fontWeight: '700' },
   spaceText: { fontSize: 14 },
   digitText: { fontSize: 24, fontWeight: '500' },
 });
