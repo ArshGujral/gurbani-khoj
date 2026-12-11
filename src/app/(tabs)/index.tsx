@@ -1,9 +1,9 @@
 /** Home: Gurbani Searcher's dashboard of tiles, with today's date and upcoming Gurpurabs. */
-import { Image } from 'expo-image';
 import { useRouter, type Href } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TileIcon, type TileIconName } from '@/components/tile-icon';
 import { Backdrop, SectionTitle, Txt } from '@/components/ui';
 import { glass, softShadow } from '@/constants/glass';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -15,40 +15,8 @@ import { eventsBetween } from '@/lib/db/content';
 import type { SourceId } from '@/lib/db/types';
 import { useAppData } from '@/providers/app-data';
 
-const TILES = {
-  sggs: require('../../../assets/images/tiles/sggs.png'),
-  sunder_gutka: require('../../../assets/images/tiles/sunder_gutka.png'),
-  sehaj_paath: require('../../../assets/images/tiles/sehaj_paath.png'),
-  gazals: require('../../../assets/images/tiles/gazals.png'),
-  vaaran: require('../../../assets/images/tiles/vaaran.png'),
-  kabit: require('../../../assets/images/tiles/kabit.png'),
-  rahitnama: require('../../../assets/images/tiles/rahitnama.png'),
-  dasam: require('../../../assets/images/tiles/dasam.png'),
-  zafarnama: require('../../../assets/images/tiles/zafarnama.png'),
-  akal_ustat: require('../../../assets/images/tiles/akal_ustat.png'),
-  ganjnama: require('../../../assets/images/tiles/ganjnama.png'),
-  zindageenama: require('../../../assets/images/tiles/zindageenama.png'),
-  tankhanama: require('../../../assets/images/tiles/tankhanama.png'),
-  search: require('../../../assets/images/tiles/search.png'),
-  favorites: require('../../../assets/images/tiles/favorites.png'),
-  restore: require('../../../assets/images/tiles/restore.png'),
-  backup: require('../../../assets/images/tiles/backup.png'),
-  hukumnama: require('../../../assets/images/tiles/hukumnama.png'),
-  kosh: require('../../../assets/images/tiles/kosh.png'),
-  calendar: require('../../../assets/images/tiles/calendar.png'),
-  live_kirtan: require('../../../assets/images/tiles/live_kirtan.png'),
-  radio: require('../../../assets/images/tiles/radio.png'),
-  local_audio: require('../../../assets/images/tiles/local_audio.png'),
-  settings: require('../../../assets/images/tiles/settings.png'),
-  compiled: require('../../../assets/images/tiles/compiled.png'),
-  videos: require('../../../assets/images/tiles/videos.png'),
-  help: require('../../../assets/images/tiles/help.png'),
-} as const;
-
-type TileIcon = keyof typeof TILES;
-
 interface Tile {
-  icon: TileIcon;
+  icon: TileIconName;
   label: string;
   onPress: () => void;
 }
@@ -70,7 +38,7 @@ function TileButton({ tile }: { tile: Tile }) {
       onPress={tile.onPress}
       style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.7 : 1 }]}>
       <View style={[styles.tileGlass, glass(theme), softShadow]}>
-        <Image source={TILES[tile.icon]} style={styles.tileImage} contentFit="contain" />
+        <TileIcon name={tile.icon} />
       </View>
       <Txt style={styles.tileLabel} numberOfLines={2} color={theme.text}>
         {tile.label}
@@ -175,9 +143,10 @@ export default function HomeScreen() {
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Txt kind="caption">Gurbani Khoj</Txt>
-          <Txt style={styles.day}>{new Date().toLocaleDateString(undefined, { weekday: 'short' })}</Txt>
-          <Txt style={[styles.day, { color: theme.textSecondary }]}>{new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</Txt>
+          <Txt style={styles.logo}>
+            Gurbani <Txt style={styles.logo} color={theme.accent}>Khoj</Txt>
+          </Txt>
+          <Txt kind="caption">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</Txt>
         </View>
         <UpcomingEvents />
         <TileGrid title="Gurbani" tiles={gurbani} />
@@ -203,7 +172,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingBottom: Spacing.five },
   header: { paddingHorizontal: Spacing.three + 4, paddingTop: Spacing.four },
-  day: { fontSize: 44, lineHeight: 50, fontWeight: '300', letterSpacing: -1.2 },
+  logo: { fontSize: 46, lineHeight: 54, fontWeight: '300', letterSpacing: -1.4 },
   events: { marginHorizontal: Spacing.three, marginTop: Spacing.four, padding: Spacing.three + 4, borderRadius: Radius.large, gap: Spacing.two },
   eventsHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   dot: { width: 8, height: 8, borderRadius: 4 },
@@ -213,7 +182,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.two },
   tile: { width: '25%', alignItems: 'center', paddingVertical: Spacing.two, paddingHorizontal: Spacing.one, gap: 6 },
   tileGlass: { width: TILE_GLASS, height: TILE_GLASS, borderRadius: Radius.large - 4, alignItems: 'center', justifyContent: 'center' },
-  tileImage: { width: 42, height: 42 },
   tileLabel: { fontSize: 12, lineHeight: 15, textAlign: 'center' },
   credits: { padding: Spacing.three, alignItems: 'center' },
 });
