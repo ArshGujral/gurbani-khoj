@@ -10,7 +10,8 @@ import { GUTKA_BANIS } from './db/gutka-catalog';
 import { parseIcs, parseRadioChannels } from './db/parse-assets';
 import { SCHEMA } from './db/schema';
 import { SOURCES, type SourceId } from './db/sources';
-import { isLineDoc, parseGutka, toKoshRow, toLineRow, toSearchText, type LineRow, type RawDoc } from './db/transform';
+import type { TeekaVocabulary } from '../src/lib/text/teeka-punjabi';
+import { isLineDoc, parseGutka, toKoshRow, toLineRow, toSearchText, vocabularyOf, type LineRow, type RawDoc } from './db/transform';
 
 const ROOT = resolve(__dirname, '..');
 const DATA = join(ROOT, 'data');
@@ -54,14 +55,14 @@ function toStoredRow(row: LineRow, resolve: ReturnType<typeof labelResolver>): R
   return stored;
 }
 
-function insertLines(db: Database.Database, source: SourceId, docs: readonly RawDoc[]): number {
+function insertLines(db: Database.Database, source: SourceId, docs: readonly RawDoc[], vocabulary: TeekaVocabulary): number {
   const resolve = labelResolver(db);
-  const columns = Object.keys(toStoredRow(toLineRow(source, docs.find(isLineDoc) ?? {}), () => null));
+  const columns = Object.keys(toStoredRow(toLineRow(source, docs.find(isLineDoc) ?? {}, vocabulary), () => null));
   const insert = db.prepare(
     `INSERT INTO lines (${columns.join(', ')}) VALUES (${columns.map((c) => `@${c}`).join(', ')})`,
   );
   const insertFts = db.prepare('INSERT INTO lines_fts (rowid, words, skeleton) VALUES (?, ?, ?)');
-  const rows = docs.filter(isLineDoc).map((doc) => toLineRow(source, doc));
+  const rows = docs.filter(isLineDoc).map((doc) => toLineRow(source, doc, vocabulary));
   db.transaction(() => {
     for (const row of rows) {
       const { lastInsertRowid } = insert.run(toStoredRow(row, resolve));
@@ -72,18 +73,25 @@ function insertLines(db: Database.Database, source: SourceId, docs: readonly Raw
   return rows.length;
 }
 
-function buildScripture(db: Database.Database): void {
+type Dataset = ReadonlyMap<SourceId | 'kosh', readonly RawDoc[]>;
+
+function readDataset(): Dataset {
+  const ids = [...SOURCES.map((s) => s.id), 'kosh' as const];
+  return new Map(ids.map((id) => [id, readJsonl(join(DATA, 'indexes', `${id}.jsonl.gz`))]));
+}
+
+function buildScripture(db: Database.Database, dataset: Dataset, vocabulary: TeekaVocabulary): void {
   const insertSource = db.prepare('INSERT INTO sources (id, name_en, name_pa, sort) VALUES (?, ?, ?, ?)');
   SOURCES.forEach((s, i) => insertSource.run(s.id, s.nameEn, s.namePa, i));
   for (const source of SOURCES) {
-    const count = insertLines(db, source.id, readJsonl(join(DATA, 'indexes', `${source.id}.jsonl.gz`)));
+    const count = insertLines(db, source.id, dataset.get(source.id) ?? [], vocabulary);
     process.stdout.write(`  ${source.id}: ${count} lines\n`);
   }
 }
 
-function buildKosh(db: Database.Database): void {
+function buildKosh(db: Database.Database, dataset: Dataset, vocabulary: TeekaVocabulary): void {
   const insert = db.prepare('INSERT INTO kosh (word_id, word, skeleton, roman, data) VALUES (@word_id, @word, @skeleton, @roman, @data)');
-  const rows = readJsonl(join(DATA, 'indexes', 'kosh.jsonl.gz')).map(toKoshRow).filter((r) => r !== null);
+  const rows = (dataset.get('kosh') ?? []).map((doc) => toKoshRow(doc, vocabulary)).filter((r) => r !== null);
   db.transaction(() => rows.forEach((row) => insert.run(row)))();
   process.stdout.write(`  kosh: ${rows.length} words\n`);
 }
@@ -133,8 +141,10 @@ function main(): void {
   db.pragma('synchronous = OFF');
   db.exec(SCHEMA);
   process.stdout.write('Building gurbani.db\n');
-  buildScripture(db);
-  buildKosh(db);
+  const dataset = readDataset();
+  const vocabulary = vocabularyOf([...dataset.values()].flat());
+  buildScripture(db, dataset, vocabulary);
+  buildKosh(db, dataset, vocabulary);
   buildGutka(db);
   buildCalendar(db);
   buildRadio(db);

@@ -1,5 +1,5 @@
 /** Read-only queries against the bundled content database (gurbani.db). */
-import { asciiToUnicode } from '../gurmukhi/ascii-to-unicode';
+import { teekaToUnicode } from '../text/teeka-punjabi';
 import { skeleton } from '../gurmukhi/normalize';
 import { toGurmukhi } from '../search/query';
 import type { Db, SourceId } from './types';
@@ -58,7 +58,7 @@ function toDisplayLine(row: ShabadLine): ShabadLine {
   const converted = { ...row };
   for (const column of ASCII_COLUMNS) {
     const value = row[column];
-    converted[column] = value === null ? null : asciiToUnicode(value);
+    converted[column] = value === null ? null : teekaToUnicode(value);
   }
   return converted;
 }
@@ -229,7 +229,7 @@ export function searchKosh(db: Db, text: string, limit = 100): Promise<KoshMatch
   );
 }
 
-type KoshData = Readonly<Record<string, string>>;
+export type KoshData = Readonly<Record<string, string>>;
 
 function count(data: KoshData, key: string): number {
   const n = Number.parseInt(data[key] ?? '0', 10);
@@ -238,7 +238,7 @@ function count(data: KoshData, key: string): number {
 
 function gurmukhiOf(data: KoshData, key: string): string {
   const value = data[key];
-  return value ? asciiToUnicode(value).trim() : '';
+  return value ? teekaToUnicode(value).trim() : '';
 }
 
 /** Expands the numbered kosh fields (meaning#i, illustration#i#j …) into a structure. */
@@ -247,10 +247,9 @@ export function parseKoshData(data: KoshData): Pick<KoshEntry, 'meanings' | 'alt
   for (let i = 0; i < count(data, 'fieldWordMeaningCount'); i += 1) {
     const examples = [];
     for (let j = 0; j < count(data, `fieldWordMeaningIllCount#${i}`); j += 1) {
-      examples.push({
-        line: gurmukhiOf(data, `fieldWordMeaningIll#${i}#${j}`),
-        reference: gurmukhiOf(data, `fieldWordMeaningIllMeta#${i}#${j}`),
-      });
+      const line = gurmukhiOf(data, `fieldWordMeaningIll#${i}#${j}`);
+      // an example with no line ('@@' in the source) is left out
+      if (line) examples.push({ line, reference: gurmukhiOf(data, `fieldWordMeaningIllMeta#${i}#${j}`) });
     }
     meanings.push({ meaning: gurmukhiOf(data, `fieldWordMeaning#${i}`), examples });
   }

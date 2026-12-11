@@ -5,6 +5,7 @@
  * - Gurmukhi in Unicode: no sign without a letter, no doubled signs, no loose virama.
  * - Gurmukhi fonts (Amar Lipi …): every letter has a font code, and the code reads back unchanged.
  * - Hindi in Unicode (Noto Devanagari): no Gurmukhi left over, no broken sign sequences.
+ * - Teekas, translations, transliteration and kosh as shown: see audit/translation-checks.ts.
  *
  * Usage: npx tsx scripts/audit-text.ts <gurbani.db>   (the db is public/db/gurbani.db.* joined)
  * Exits 1 when anything is found.
@@ -15,6 +16,7 @@ import { asciiToUnicode } from '../src/lib/gurmukhi/ascii-to-unicode';
 import { toDisplayWords } from '../src/lib/gurmukhi/display';
 import { toDevanagari } from '../src/lib/gurmukhi/to-devanagari';
 import { unicodeToAscii } from '../src/lib/gurmukhi/unicode-to-ascii';
+import { checkTranslations } from './audit/translation-checks';
 
 const dbPath = process.argv[2];
 if (!dbPath) {
@@ -94,7 +96,14 @@ for (const word of words.keys()) {
   for (const { name, pattern } of BROKEN_DEVANAGARI) if (pattern.test(withoutAllowed(deva))) fault(`Hindi (Unicode): ${name}`, word, deva);
 }
 
-console.log(`checked ${words.size} distinct words from ${texts.length} texts`);
+for (const { kind, example } of checkTranslations(db)) {
+  const entry = faults.get(kind) ?? { count: 0, examples: [] };
+  entry.count += 1;
+  if (entry.examples.length < 8) entry.examples.push(example);
+  faults.set(kind, entry);
+}
+
+console.log(`checked ${words.size} distinct Gurbani words from ${texts.length} texts, and every translation`);
 if (faults.size === 0) console.log('no faults');
 for (const [kind, { count, examples }] of faults) {
   console.log(`\n${kind}: ${count} occurrences`);

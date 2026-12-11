@@ -1,6 +1,9 @@
 /** Pure transforms from exported index documents to database rows. */
 import { asciiToUnicode } from '../../src/lib/gurmukhi/ascii-to-unicode';
 import { firstLetters, skeleton, stripVishraam } from '../../src/lib/gurmukhi/normalize';
+import { cleanEnglish, cleanTranslit } from '../../src/lib/text/clean-english';
+import { cleanHindiTeeka } from '../../src/lib/text/teeka-hindi';
+import { buildTeekaVocabulary, cleanPunjabiTeeka, type TeekaVocabulary } from '../../src/lib/text/teeka-punjabi';
 import { ASCII_GURMUKHI_FIELDS, HINDI_FIELDS, type SourceId } from './sources';
 
 export type RawDoc = Readonly<Record<string, string>>;
@@ -38,7 +41,7 @@ export interface LineRow {
 
 /**
  * Long Punjabi teeka fields stay in the 1-byte ASCII font form (a third of the size of
- * Unicode Gurmukhi) and are converted with asciiToUnicode when displayed.
+ * Unicode Gurmukhi), cleaned by cleanPunjabiTeeka, and are converted with teekaToUnicode when displayed.
  */
 export const STORED_AS_ASCII = new Set([
   'fieldDesPunjabiTrans',
@@ -47,13 +50,32 @@ export const STORED_AS_ASCII = new Set([
   'fieldFaridkotTeeka',
 ]);
 
-/** Converts one field for storage, or null when it is missing/blank. */
-export function fieldText(doc: RawDoc, field: string): string | null {
+/** Kosh fields shown as Gurmukhi text: meanings, their examples and references, other spellings. */
+const KOSH_TEEKA_FIELD = /^field(?:WordMeaning|WordMeaningIll|WordMeaningIllMeta|AltFWord)#/;
+const ENGLISH_FIELDS = new Set(['fieldDesEngTrans', 'fieldWordEnglishMeaning']);
+
+/** The vocabulary that tells English typed in the font code from Gurmukhi, built from every document. */
+export function vocabularyOf(docs: Iterable<RawDoc>): TeekaVocabulary {
+  const english: string[] = [];
+  const teeka: string[] = [];
+  for (const doc of docs) {
+    for (const [field, value] of Object.entries(doc)) {
+      if (ENGLISH_FIELDS.has(field)) english.push(value);
+      else if (STORED_AS_ASCII.has(field) || KOSH_TEEKA_FIELD.test(field)) teeka.push(value);
+    }
+  }
+  return buildTeekaVocabulary(english, teeka);
+}
+
+/** Converts and cleans one field for storage, or null when it is missing/blank. */
+export function fieldText(doc: RawDoc, field: string, vocabulary: TeekaVocabulary): string | null {
   const raw = doc[field];
   if (raw === undefined || raw.trim() === '') return null;
-  if (STORED_AS_ASCII.has(field)) return raw.trim();
+  if (STORED_AS_ASCII.has(field)) return cleanPunjabiTeeka(raw.trim(), vocabulary) || null;
   if (ASCII_GURMUKHI_FIELDS.has(field)) return asciiToUnicode(raw).trim();
-  if (HINDI_FIELDS.has(field)) return raw.replace(/~/g, ',').trim();
+  if (HINDI_FIELDS.has(field)) return cleanHindiTeeka(raw.replace(/~/g, ',')) || null;
+  if (field === 'fieldDesEngTrans') return cleanEnglish(raw);
+  if (field === 'fieldDesEngTranslitration') return cleanTranslit(raw);
   return raw.trim();
 }
 
@@ -68,8 +90,9 @@ export function isLineDoc(doc: RawDoc): boolean {
   return doc.fieldLineId !== undefined && doc.fieldDesGurmukhi !== undefined;
 }
 
-export function toLineRow(source: SourceId, doc: RawDoc): LineRow {
-  const gurmukhi = fieldText(doc, 'fieldDesGurmukhi') ?? '';
+export function toLineRow(source: SourceId, doc: RawDoc, vocabulary: TeekaVocabulary): LineRow {
+  const field = (name: string) => fieldText(doc, name, vocabulary);
+  const gurmukhi = field('fieldDesGurmukhi') ?? '';
   return {
     source,
     line_id: toInt(doc.fieldLineId) ?? 0,
@@ -81,24 +104,24 @@ export function toLineRow(source: SourceId, doc: RawDoc): LineRow {
     line_no: toInt(doc.fieldLineNumber) ?? 0,
     gurmukhi,
     first_letters: firstLetters(gurmukhi),
-    translit: fieldText(doc, 'fieldDesEngTranslitration'),
-    author: fieldText(doc, 'fieldAuthor'),
-    raag: fieldText(doc, 'fieldRaag'),
-    section: fieldText(doc, 'fieldSection'),
-    bani: fieldText(doc, 'fieldBani'),
-    sub_topic: fieldText(doc, 'fieldSubTopic'),
+    translit: field('fieldDesEngTranslitration'),
+    author: field('fieldAuthor'),
+    raag: field('fieldRaag'),
+    section: field('fieldSection'),
+    bani: field('fieldBani'),
+    sub_topic: field('fieldSubTopic'),
     vaar_no: toInt(doc.fieldVaarIndex),
     pauri_no: toInt(doc.fieldPauriIndex),
     kabit_no: toInt(doc.fieldKabitIndex),
-    prose_type: fieldText(doc, 'fieldProseType'),
-    en: fieldText(doc, 'fieldDesEngTrans'),
-    pa: fieldText(doc, 'fieldDesPunjabiTrans'),
-    pa_arth: fieldText(doc, 'fieldDesPunjabiTeekaShabadArth'),
-    pa_bhav: fieldText(doc, 'fieldDesPunjabiTeekaBhavArth'),
-    faridkot: fieldText(doc, 'fieldFaridkotTeeka'),
-    hi: fieldText(doc, 'fieldHindiTranslation'),
-    hi_arth: fieldText(doc, 'fieldHindiTeekaShabadArth'),
-    hi_bhav: fieldText(doc, 'fieldHindiTeekaBhavArth'),
+    prose_type: field('fieldProseType'),
+    en: field('fieldDesEngTrans'),
+    pa: field('fieldDesPunjabiTrans'),
+    pa_arth: field('fieldDesPunjabiTeekaShabadArth'),
+    pa_bhav: field('fieldDesPunjabiTeekaBhavArth'),
+    faridkot: field('fieldFaridkotTeeka'),
+    hi: field('fieldHindiTranslation'),
+    hi_arth: field('fieldHindiTeekaShabadArth'),
+    hi_bhav: field('fieldHindiTeekaBhavArth'),
   };
 }
 
@@ -112,8 +135,6 @@ export function toSearchText(gurmukhi: string): SearchText {
   return { words: stripVishraam(gurmukhi), skeleton: skeleton(gurmukhi) };
 }
 
-/** Kosh fields that are not Gurmukhi (romanisation and English text). */
-const KOSH_LATIN_FIELD = /Roman|English|WordId|Count/;
 
 export interface KoshRow {
   word_id: number;
@@ -124,14 +145,17 @@ export interface KoshRow {
 }
 
 /**
- * A kosh entry keeps its numbered meaning/illustration fields as JSON. Gurmukhi values stay in
- * ASCII font form (converted on display); `KOSH_LATIN_FIELD` names the fields that are not Gurmukhi.
+ * A kosh entry keeps its numbered meaning/illustration fields as JSON. Gurmukhi values are cleaned
+ * and stay in ASCII font form (converted on display with teekaToUnicode).
  */
-export function toKoshRow(doc: RawDoc): KoshRow | null {
+export function toKoshRow(doc: RawDoc, vocabulary: TeekaVocabulary): KoshRow | null {
   if (doc.fieldWordId === undefined || doc.fieldWord === undefined) return null;
   const data: Record<string, string> = {};
   for (const [key, value] of Object.entries(doc)) {
-    if (key !== 'fieldMetaDataSource') data[key] = value;
+    if (key === 'fieldMetaDataSource') continue;
+    if (KOSH_TEEKA_FIELD.test(key)) data[key] = cleanPunjabiTeeka(value.trim(), vocabulary);
+    else if (key === 'fieldWordEnglishMeaning') data[key] = cleanEnglish(value) ?? '';
+    else data[key] = value;
   }
   const word = asciiToUnicode(doc.fieldWord).trim();
   return {

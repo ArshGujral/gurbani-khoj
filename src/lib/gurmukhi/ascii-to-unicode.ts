@@ -27,13 +27,15 @@ const BASE_MAP: Readonly<Record<string, string>> = {
   'Ú': 'ਃ', 'æ': '਼', '@': 'ੑ', '´': 'ੵ', 'Ï': 'ੵ',
   // subjoined (pairin) letters
   H: '੍ਹ', R: '੍ਰ', '®': '੍ਰ', 'Í': '੍ਵ', 'Î': '੍ਯ', 'ç': '੍ਚ', '†': '੍ਟ', 'œ': '੍ਤ', '˜': '੍ਨ',
+  // the same two keys saved as their Latin-1 control codes in the Punjabi translation
+  '\u0086': '੍ਟ', '\u009C': '੍ਤ',
   // ligatures and symbols
   E: 'ਓ', 'ƒ': 'ਨੂੰ', '<': 'ੴ', '>': '', '¡': 'ੴ',
   ']': '॥', '[': '।',
   // digits
   '0': '੦', '1': '੧', '2': '੨', '3': '੩', '4': '੪',
   '5': '੫', '6': '੬', '7': '੭', '8': '੮', '9': '੯',
-  // layout-only glyphs and separators
+  // layout-only glyphs and separators ('Ç' breaks a line; inside a word it is a slip, see teeka.ts)
   'Ø': '', '⁠': '', '﻿': '', 'Ç': '\n',
 };
 
@@ -103,9 +105,11 @@ const MARK_ORDER: readonly (readonly [string, string])[] = [['ੁੋ', 'ੋੁ']
 
 /** The font types bindi/tippi before a matra (kcˆI); Unicode stores the matra first (ਕਚੀਂ). */
 const NASAL_BEFORE_MATRA = /([\u0A02\u0A70]+)([\u0A3E-\u0A4C]+)/g;
+/** Likewise a tippi or bindi typed before yakash or udaat (mDMÏq → ਮਧੵੰਤ). */
+const NASAL_BEFORE_MARK = /([\u0A02\u0A70]+)([\u0A75\u0A51]+)/g;
 
 function compose(text: string): string {
-  const ordered = text.replace(NASAL_BEFORE_MATRA, '$2$1');
+  const ordered = text.replace(NASAL_BEFORE_MARK, '$2$1').replace(NASAL_BEFORE_MATRA, '$2$1');
   return [...MARK_ORDER, ...COMPOSITIONS].reduce((acc, [from, to]) => acc.split(from).join(to), ordered);
 }
 

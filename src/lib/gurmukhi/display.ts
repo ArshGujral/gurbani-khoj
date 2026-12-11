@@ -23,7 +23,11 @@ const BINDI = 'ਂ';
 /** A nukta stored after a vowel sign goes back on its letter: ਕਿ਼ → ਕ਼ਿ. */
 const NUKTA_AFTER_SIGN = /([\u0A3E-\u0A4C]+)\u0A3C/g;
 /** Signs stored before a pairin letter go after it (a virama never follows a sign): ਗੰ੍ਰਥ → ਗ੍ਰੰਥ. */
-const SIGNS_BEFORE_PAIRIN = /([\u0A3E-\u0A4C\u0A70\u0A02\u0A51]+)((?:\u0A4D[\u0A15-\u0A39])+)/g;
+const SIGNS_BEFORE_PAIRIN = /([\u0A3E-\u0A4C\u0A70\u0A02\u0A51\u0A71]+)((?:\u0A4D[\u0A15-\u0A39])+)/g;
+/** Yakash typed after the vowel sign belongs on the letter, once: ਕੀਨੇੵ → ਕੀਨੵੇ. */
+const YAKASH_AFTER_SIGN = /([\u0A3E-\u0A4C]+)\u0A75+/g;
+/** A tippi, bindi or addak stored before yakash or udaat goes after it: ਮਧੰੵਤ → ਮਧੵੰਤ. */
+const NASAL_BEFORE_MARK = /([\u0A70\u0A02\u0A71]+)([\u0A75\u0A51]+)/g;
 /** An addak goes after the matra of its own letter (ਖ਼ੱੁਮ → ਖ਼ੁੱਮ), else it draws on a dotted circle. */
 const ADDAK_BEFORE_SIGNS = /\u0A71([\u0A3E-\u0A4C\u0A70\u0A02]+)/g;
 /** A bindi or tippi stored before the matra of its letter goes after it: ਕਚਂੀ → ਕਚੀਂ. */
@@ -38,10 +42,13 @@ const VOWEL_WITH_OWN_SIGN = /(\u0A06(?=\u0A3E)|\u0A07(?=\u0A3F)|\u0A08(?=\u0A40)
 const SIGN_AFTER_NON_LETTER = /(^|[^\u0A00-\u0A7F])[\u0A3E-\u0A4D\u0A70\u0A71\u0A01\u0A02\u0A3C\u0A51\u0A75]+/g;
 
 /** Puts the signs of one word in the order that draws correctly. */
-function repairWord(word: string): string {
+export function repairWord(word: string): string {
   return word
     .replace(NUKTA_AFTER_SIGN, '\u0A3C$1')
     .replace(SIGNS_BEFORE_PAIRIN, '$2$1')
+    .replace(/\u0A75{2,}/g, '\u0A75')
+    .replace(YAKASH_AFTER_SIGN, '\u0A75$1')
+    .replace(NASAL_BEFORE_MARK, '$2$1')
     .replace(ADDAK_BEFORE_SIGNS, '$1\u0A71')
     .replace(NASAL_BEFORE_MATRA, '$2$1')
     .replace(REPEATED_PAIRIN, '$1')
