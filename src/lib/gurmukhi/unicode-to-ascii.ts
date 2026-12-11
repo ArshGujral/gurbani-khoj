@@ -74,8 +74,14 @@ function readCluster(chars: readonly string[], start: number): { ascii: string; 
   return { ascii, end: i };
 }
 
-export function unicodeToAscii(unicode: string): string {
+export interface AsciiOptions {
+  /** The characters that draw ੴ in the target font (see onkarCode); '<>' by default. */
+  onkar?: string;
+}
+
+export function unicodeToAscii(unicode: string, options: AsciiOptions = {}): string {
   if (!unicode) return '';
+  const onkar = options.onkar ?? SINGLE['ੴ'];
   const chars = [...unicode.normalize('NFC')];
   let out = '';
   let i = 0;
@@ -93,7 +99,8 @@ export function unicodeToAscii(unicode: string): string {
       }
       continue;
     }
-    if (ch === SIHARI) out += 'i';
+    if (ch === 'ੴ') out += onkar;
+    else if (ch === SIHARI) out += 'i';
     else if (ch === NUKTA) out += 'æ';
     else out += SINGLE[ch] ?? ch;
     i += 1;

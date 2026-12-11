@@ -14,7 +14,7 @@ const SPECIAL: Readonly<Record<string, string>> = {
   'ੱ': '', // addak handled by doubling the next consonant
   'ੳ': 'उ', // ura carrier (only reached when not precomposed)
   'ੲ': 'इ', // iri carrier
-  'ੴ': 'ॐ', // ik oankar
+  'ੴ': 'ੴ', // ik oankar stays as it is (Hindi teekas write it so too); it is not ॐ
   'ੵ': '्य', // yakash
   'ੑ': '', // udaat has no Devanagari equivalent
   'ੜ': 'ड़', // ੜ → ड़
@@ -29,7 +29,11 @@ const NUKTA_PAIRS: readonly (readonly [RegExp, string])[] = [
 ];
 
 const ADDAK = 'ੱ';
+const NUKTA = '਼';
 const VIRAMA_DEVANAGARI = '्';
+const CONSONANT = /[\u0A15-\u0A39\u0A5C]/;
+/** Signs stored between an addak and the letter it doubles belong before the addak: ਖ਼ੱੁਮ → ਖ਼ੁੱਮ. */
+const ADDAK_BEFORE_SIGNS = /\u0A71([\u0A3E-\u0A4C\u0A70\u0A02]+)/g;
 
 function shiftChar(ch: string): string {
   const special = SPECIAL[ch];
@@ -41,20 +45,19 @@ function shiftChar(ch: string): string {
   return ch;
 }
 
+/** The letter an addak doubles (with its nukta), or '' when no letter follows. */
+function doubledLetter(chars: readonly string[], next: number): string {
+  const letter = chars[next];
+  if (letter === undefined || !CONSONANT.test(letter)) return '';
+  const nukta = chars[next + 1] === NUKTA ? shiftChar(NUKTA) : '';
+  return shiftChar(letter) + nukta + VIRAMA_DEVANAGARI;
+}
+
 export function toDevanagari(gurmukhi: string): string {
   if (!gurmukhi) return '';
-  const joined = NUKTA_PAIRS.reduce((acc, [pattern, letter]) => acc.replace(pattern, letter), gurmukhi.normalize('NFC'));
+  const nfc = gurmukhi.normalize('NFC').replace(ADDAK_BEFORE_SIGNS, '$1\u0A71');
+  const joined = NUKTA_PAIRS.reduce((acc, [pattern, letter]) => acc.replace(pattern, letter), nfc);
   const chars = [...joined];
-  let out = '';
-  for (let i = 0; i < chars.length; i += 1) {
-    const ch = chars[i];
-    if (ch === ADDAK) {
-      const next = chars[i + 1];
-      // addak doubles the following consonant: ਪੱਤ → पत्त
-      if (next !== undefined) out += shiftChar(next) + VIRAMA_DEVANAGARI;
-      continue;
-    }
-    out += shiftChar(ch);
-  }
-  return out;
+  // addak doubles the following letter: ਪੱਤ → पत्त; with nothing to double it is dropped
+  return chars.map((ch, i) => (ch === ADDAK ? doubledLetter(chars, i + 1) : shiftChar(ch))).join('');
 }

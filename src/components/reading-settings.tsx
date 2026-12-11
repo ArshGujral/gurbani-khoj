@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ActionIcon } from '@/components/tile-icon';
 import { Button, Chip, SectionTitle, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { glass, selectedGlass } from '@/constants/glass';
-import { GURMUKHI_FONTS, HINDI_FONTS } from '@/constants/fonts';
+import { GURMUKHI_FONTS } from '@/constants/fonts';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
@@ -198,9 +198,6 @@ export function ReadingSettings() {
       {showsHindi ? (
         <>
           <SectionTitle>Hindi</SectionTitle>
-          <Labelled label="Hindi font">
-            <ChipRow options={HINDI_FONTS.map((f) => ({ value: f.id, label: f.label }))} value={settings.hindiFont} onChange={(hindiFont) => update({ hindiFont })} />
-          </Labelled>
           <Stepper label="Hindi size" value={settings.hindiSize} onChange={(hindiSize) => update({ hindiSize })} />
         </>
       ) : null}

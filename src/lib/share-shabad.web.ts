@@ -28,7 +28,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
 async function drawImage(shabad: ShareableShabad): Promise<Blob> {
   const useFont = shabad.fontFamily !== null;
   const lines = useFont ? shabad.fontLines : shabad.lines;
-  const family = useFont ? `"${shabad.fontFamily}"` : '"Noto Sans Gurmukhi", sans-serif';
+  // the app's own web fonts first; the system ones only if those failed to load
+  const family = useFont ? `"${shabad.fontFamily}", sans-serif` : `"${shabad.unicodeFamily}", "Noto Sans Gurmukhi", "Noto Sans Devanagari", sans-serif`;
   await document.fonts.ready;
 
   const measure = document.createElement('canvas').getContext('2d');

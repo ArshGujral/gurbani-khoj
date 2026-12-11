@@ -7,6 +7,8 @@ export interface ShareableShabad {
   /** Lines in the ASCII font scheme, for drawing with the Gurbani font (used by the website's image share). */
   fontLines: readonly string[];
   fontFamily: string | null;
+  /** Unicode font for `lines` when there is no classic font (Gurmukhi or Devanagari). */
+  unicodeFamily: string;
   caption: string;
   colors: { background: string; text: string; caption: string };
 }

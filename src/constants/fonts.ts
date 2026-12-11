@@ -1,10 +1,12 @@
 /**
- * The classic Gurbani fonts (as bundled with Gurbani Searcher). They all draw the same ASCII
- * encoding: the Gurmukhi ones as Gurmukhi, the Hindi ones as Devanagari.
- * 'noto' means Unicode text in Noto Sans instead.
+ * The classic Gurbani fonts (as bundled with Gurbani Searcher). They draw the shared ASCII encoding
+ * as Gurmukhi; 'noto' means Unicode text in Noto Sans instead.
+ *
+ * Hindi is always Unicode Devanagari (Noto Sans Devanagari). The classic Hindi fonts reuse the
+ * Gurmukhi codes but draw addak, pairin letters, tippi and bindi differently (ਚੱਕ੍ਰ came out as
+ * "च्क"), so they cannot show Gurbani faithfully. Gurbani Hindi is kept only for keyboard keys.
  */
 export type GurmukhiFontId = 'amarlipi' | 'anmol' | 'gurbanilipi' | 'prabhki' | 'raaj' | 'raajaa' | 'ghw' | 'noto';
-export type HindiFontId = 'gurbanihindi' | 'amarhindi' | 'apanihindi' | 'noto';
 
 export interface FontChoice<Id extends string> {
   id: Id;
@@ -24,13 +26,6 @@ export const GURMUKHI_FONTS: readonly FontChoice<GurmukhiFontId>[] = [
   { id: 'noto', label: 'Noto Sans (Unicode)', family: null },
 ];
 
-export const HINDI_FONTS: readonly FontChoice<HindiFontId>[] = [
-  { id: 'gurbanihindi', label: 'Gurbani Hindi', family: 'GurbaniHindi' },
-  { id: 'amarhindi', label: 'Amar Hindi', family: 'AmarHindi' },
-  { id: 'apanihindi', label: 'Apani Hindi', family: 'ApaniHindi' },
-  { id: 'noto', label: 'Noto Sans (Unicode)', family: null },
-];
-
 /** Font files, loaded on demand by family name. */
 export const FONT_FILES: Readonly<Record<string, number>> = {
   AmarLipi: require('../../assets/fonts/AmarLipi.ttf'),
@@ -41,8 +36,6 @@ export const FONT_FILES: Readonly<Record<string, number>> = {
   Raajaa: require('../../assets/fonts/Raajaa.ttf'),
   GHWAdhiapak: require('../../assets/fonts/GHWAdhiapak.ttf'),
   GurbaniHindi: require('../../assets/fonts/GurbaniHindi.ttf'),
-  AmarHindi: require('../../assets/fonts/AmarHindi.ttf'),
-  ApaniHindi: require('../../assets/fonts/ApaniHindi.ttf'),
 };
 
 /** Font used for the on-screen keyboard keys and the search box. */
@@ -50,8 +43,4 @@ export const KEYBOARD_FONTS = { gurmukhi: 'GurbaniLipi', hindi: 'GurbaniHindi' }
 
 export function gurmukhiFamily(id: GurmukhiFontId): string | null {
   return GURMUKHI_FONTS.find((f) => f.id === id)?.family ?? null;
-}
-
-export function hindiFamily(id: HindiFontId): string | null {
-  return HINDI_FONTS.find((f) => f.id === id)?.family ?? null;
 }

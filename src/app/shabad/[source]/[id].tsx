@@ -8,7 +8,7 @@ import { Reader } from '@/components/reader';
 import { ActionIcon } from '@/components/tile-icon';
 import { Button, Loading, Message, Screen, Txt } from '@/components/ui';
 import { glass } from '@/constants/glass';
-import { Radius, Spacing } from '@/constants/theme';
+import { GurbaniFonts, Radius, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,6 +16,7 @@ import { getShabad, type ShabadLine } from '@/lib/db/content';
 import { addFavorite, isFavorite, recordShabadView, removeFavorite } from '@/lib/db/user';
 import { notify } from '@/lib/dialogs';
 import { plainLine } from '@/lib/gurmukhi/display';
+import { onkarCode } from '@/lib/gurmukhi/font-codes';
 import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
 import { shareShabad } from '@/lib/share-shabad';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
@@ -64,12 +65,13 @@ export default function ShabadScreen() {
     const isHindi = settings.shabadLanguage === 'hindi';
     const options = { hindiScript: isHindi, larivaar: settings.larivaar };
     const shown = lines.map((l) => plainLine(l.gurmukhi, options));
-    const fontLines = lines.map((l) => unicodeToAscii(plainLine(l.gurmukhi, { hindiScript: false, larivaar: settings.larivaar })));
+    const fontLines = lines.map((l) => unicodeToAscii(plainLine(l.gurmukhi, { hindiScript: false, larivaar: settings.larivaar }), { onkar: onkarCode(fonts.gurmukhi) }));
     shareShabad(
       {
         lines: shown,
         fontLines,
-        fontFamily: isHindi ? fonts.hindi : fonts.gurmukhi,
+        fontFamily: isHindi ? null : fonts.gurmukhi,
+        unicodeFamily: isHindi ? GurbaniFonts.devanagari : GurbaniFonts.gurmukhi,
         caption: headerLine(first, inScript),
         colors: { background: theme.background, text: textColour(isHindi), caption: theme.textSecondary },
       },

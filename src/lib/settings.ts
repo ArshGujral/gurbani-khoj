@@ -1,5 +1,5 @@
 /** App settings: defaults, validation and merging of stored values. */
-import type { GurmukhiFontId, HindiFontId } from '../constants/fonts';
+import type { GurmukhiFontId } from '../constants/fonts';
 import type { MatchPosition, SearchMode } from './search/query';
 import { ALL_SOURCES, type SourceId } from './db/types';
 
@@ -38,7 +38,6 @@ export interface Settings {
   showTransliteration: boolean;
   shabadLanguage: ShabadLanguage;
   gurmukhiFont: GurmukhiFontId;
-  hindiFont: HindiFontId;
   showVishraam: boolean;
   larivaar: boolean;
   gurmukhiSize: number;
@@ -73,7 +72,6 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   showTransliteration: true,
   shabadLanguage: 'gurmukhi',
   gurmukhiFont: 'amarlipi',
-  hindiFont: 'gurbanihindi',
   showVishraam: true,
   larivaar: false,
   gurmukhiSize: 24,
@@ -115,7 +113,6 @@ const THEMES: readonly ThemePreference[] = ['frosted', 'frosted-dark', 'system',
 const LANGUAGES: readonly ShabadLanguage[] = ['gurmukhi', 'hindi', 'both'];
 const KEYBOARD_LANGUAGES: readonly KeyboardLanguage[] = ['gurmukhi', 'hindi'];
 const GURMUKHI_FONT_IDS: readonly GurmukhiFontId[] = ['amarlipi', 'anmol', 'gurbanilipi', 'prabhki', 'raaj', 'raajaa', 'ghw', 'noto'];
-const HINDI_FONT_IDS: readonly HindiFontId[] = ['gurbanihindi', 'amarhindi', 'apanihindi', 'noto'];
 const GROUPS: readonly FavoritesGroupBy[] = ['shabad', 'raag', 'author', 'tag'];
 const VIEWS: readonly ReadingView[] = ['autoscroll', 'granth'];
 const SHARE_FORMATS: readonly ShareFormat[] = ['image', 'text'];
@@ -176,7 +173,6 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     showTransliteration: bool(stored.showTransliteration, d.showTransliteration),
     shabadLanguage: oneOf(LANGUAGES, legacyLanguage(stored), d.shabadLanguage),
     gurmukhiFont: oneOf(GURMUKHI_FONT_IDS, stored.gurmukhiFont, d.gurmukhiFont),
-    hindiFont: oneOf(HINDI_FONT_IDS, stored.hindiFont, d.hindiFont),
     showVishraam: bool(stored.showVishraam, d.showVishraam),
     larivaar: bool(stored.larivaar, d.larivaar),
     gurmukhiSize: intIn(stored.gurmukhiSize, FONT_MIN, FONT_MAX, d.gurmukhiSize),

@@ -1,24 +1,26 @@
 /** Renders Gurbani (a line or a gutka line) following the reading settings: script, font, larivaar, vishraam. */
 import { Platform, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
-import { gurmukhiFamily, hindiFamily } from '@/constants/fonts';
+import { gurmukhiFamily } from '@/constants/fonts';
 import { GurbaniFonts, Radius, Spacing, type Palette } from '@/constants/theme';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
 import type { ShabadLine } from '@/lib/db/content';
 import { toDisplayWords, wordSeparator } from '@/lib/gurmukhi/display';
+import { onkarCode } from '@/lib/gurmukhi/font-codes';
 import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
 import { TRANSLATION_LABELS, type Settings, type TranslationKey } from '@/lib/settings';
 import { useSettings } from '@/providers/app-data';
 
 type Script = 'gurmukhi' | 'hindi';
 
-/** The loaded classic fonts for Gurmukhi and Hindi, or null while loading / when Unicode is chosen. */
-export function useGurbaniFonts(): { gurmukhi: string | null; hindi: string | null } {
+/**
+ * The loaded classic Gurmukhi font, or null while loading / when Unicode is chosen. Hindi is always
+ * Unicode Devanagari (see constants/fonts.ts).
+ */
+export function useGurbaniFonts(): { gurmukhi: string | null } {
   const [settings] = useSettings();
-  const gurmukhi = useLoadedFont(gurmukhiFamily(settings.gurmukhiFont));
-  const hindi = useLoadedFont(hindiFamily(settings.hindiFont));
-  return { gurmukhi, hindi };
+  return { gurmukhi: useLoadedFont(gurmukhiFamily(settings.gurmukhiFont)) };
 }
 
 interface ScriptLineProps {
@@ -42,6 +44,7 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted, follo
   const theme = useTheme();
   const [settings] = useSettings();
   const isAscii = asciiFamily !== null;
+  const onkar = onkarCode(asciiFamily);
   const options = { hindiScript: script === 'hindi' && !isAscii, larivaar: settings.larivaar };
   const words = toDisplayWords(line, options);
   const separator = wordSeparator(options);
@@ -68,7 +71,7 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted, follo
       ]}>
       {words.map((word, index) => (
         <Text key={`${index}-${word.text}`} style={[{ color: colorFor(word.vishraam) }, matchedWords?.has(index) && matchStyle(theme)]}>
-          {isAscii ? unicodeToAscii(word.text) : word.text}
+          {isAscii ? unicodeToAscii(word.text, { onkar }) : word.text}
           {index < words.length - 1 ? separator : ''}
         </Text>
       ))}
@@ -103,7 +106,7 @@ export function GurbaniText({
           key={script}
           line={line}
           script={script}
-          asciiFamily={script === 'hindi' ? fonts.hindi : fonts.gurmukhi}
+          asciiFamily={script === 'hindi' ? null : fonts.gurmukhi}
           isHeading={isHeading}
           isHighlighted={isHighlighted}
           followsAlignment={followsAlignment}
