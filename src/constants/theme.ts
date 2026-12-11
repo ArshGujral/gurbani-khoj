@@ -84,8 +84,8 @@ const frosted = {
   glass: 'rgba(255, 255, 255, 0.42)',
   glassBorder: 'rgba(255, 255, 255, 0.75)',
   glassStrong: 'rgba(247, 243, 238, 0.86)',
-  ink: '#1E1B18',
-  onInk: '#F7F3EE',
+  ink: 'rgba(255, 255, 255, 0.88)',
+  onInk: '#B9541A',
   glow: '#F08A3C',
 };
 
@@ -110,8 +110,8 @@ const frostedDark = {
   glass: 'rgba(255, 255, 255, 0.06)',
   glassBorder: 'rgba(255, 255, 255, 0.12)',
   glassStrong: 'rgba(34, 28, 24, 0.88)',
-  ink: '#F3EDE6',
-  onInk: '#15110E',
+  ink: 'rgba(255, 255, 255, 0.18)',
+  onInk: '#F6A866',
   glow: '#C8581C',
 };
 

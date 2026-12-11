@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { backdrop, glass, softShadow } from '@/constants/glass';
+import { backdrop, glass, selectedGlass, softShadow } from '@/constants/glass';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -89,7 +89,7 @@ export function Chip({
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        isSelected ? { backgroundColor: theme.ink, borderColor: theme.ink, borderWidth: 1 } : glass(theme),
+        isSelected ? selectedGlass(theme) : glass(theme),
         { opacity: pressed ? 0.75 : 1 },
       ]}>
       <Text style={[styles.chipText, { color: isSelected ? theme.onInk : theme.text }]}>{label}</Text>
@@ -117,7 +117,7 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, isSelected && [{ backgroundColor: theme.ink }, softShadow]]}>
+            style={[styles.segment, isSelected && selectedGlass(theme)]}>
             <Text style={[styles.segmentText, { color: isSelected ? theme.onInk : theme.textSecondary }]}>{option.label}</Text>
           </Pressable>
         );
@@ -185,7 +185,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         isSmall && styles.buttonSmall,
-        isPrimary ? { backgroundColor: theme.ink, borderColor: theme.ink, borderWidth: 1 } : glass(theme),
+        isPrimary ? selectedGlass(theme) : glass(theme),
         { opacity: pressed ? 0.8 : 1 },
       ]}>
       <Text style={[styles.buttonText, isSmall && styles.buttonTextSmall, { color: isPrimary ? theme.onInk : theme.text }]}>{label}</Text>

@@ -8,8 +8,9 @@ import { GurbaniKeyboard } from '@/components/gurbani-keyboard';
 import { GurbaniText } from '@/components/gurbani-text';
 import { ReadingSettings, SearchSettings } from '@/components/reading-settings';
 import { SettingsSheet } from '@/components/reading-settings-sheet';
+import { TileIcon } from '@/components/tile-icon';
 import { Backdrop, Button, Chip, Loading, Message, Segmented, Txt } from '@/components/ui';
-import { glass, softShadow } from '@/constants/glass';
+import { glass, selectedGlass, softShadow } from '@/constants/glass';
 import { KEYBOARD_FONTS } from '@/constants/fonts';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useAsync, useDebounced } from '@/hooks/use-async';
@@ -270,17 +271,15 @@ export default function SearchScreen() {
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Search filters"
+              accessibilityLabel={`Search filters: ${filterSummary}`}
               accessibilityState={{ expanded: areFiltersOpen }}
               onPress={() => setFiltersOpen(!areFiltersOpen)}
               style={({ pressed }) => [
                 styles.filterButton,
-                areFiltersOpen ? { backgroundColor: theme.ink } : glass(theme),
+                areFiltersOpen ? selectedGlass(theme) : glass(theme),
                 pressed && { opacity: 0.7 },
               ]}>
-              <Txt kind="caption" numberOfLines={1} color={areFiltersOpen ? theme.onInk : theme.text} style={styles.filterText}>
-                {filterSummary} {areFiltersOpen ? '⌃' : '⌄'}
-              </Txt>
+              <TileIcon name="settings" size={24} />
             </Pressable>
           </View>
           {areFiltersOpen ? (
@@ -362,8 +361,7 @@ const styles = StyleSheet.create({
   chips: { gap: Spacing.two, paddingVertical: 2 },
   modeRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   modeSegments: { flex: 1, minWidth: 0 },
-  filterButton: { height: 44, maxWidth: 140, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  filterText: { fontWeight: '600' },
+  filterButton: { width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   filterPanel: { gap: Spacing.two, padding: Spacing.two, borderRadius: Radius.large - 4 },
   body: { flex: 1 },
   count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { KEYBOARD_FONTS } from '@/constants/fonts';
-import { glass } from '@/constants/glass';
+import { glass, selectedGlass } from '@/constants/glass';
 import { GurbaniFonts } from '@/constants/theme';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
@@ -83,7 +83,7 @@ function Key({ label, onPress, onLongPress, onRelease, flex = 1, align, isDark =
       {({ pressed }) => {
         const isInk = isDark || isSelected || pressed;
         return (
-          <View style={[styles.key, visibleWidth, isInk ? { backgroundColor: theme.ink, borderColor: theme.ink, borderWidth: 1 } : glass(theme, true)]}>
+          <View style={[styles.key, visibleWidth, isInk ? selectedGlass(theme) : glass(theme, true)]}>
             <Text style={[styles.keyContent, { color: isInk ? theme.onInk : theme.text }]}>{children}</Text>
           </View>
         );

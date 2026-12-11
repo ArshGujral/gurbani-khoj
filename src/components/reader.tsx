@@ -10,7 +10,7 @@ import { FlatList, Pressable, StyleSheet, View, type NativeScrollEvent, type Nat
 import { GranthPage } from '@/components/gurbani-text';
 import { ReadingSettingsSheet } from '@/components/reading-settings-sheet';
 import { Txt } from '@/components/ui';
-import { glass, softShadow } from '@/constants/glass';
+import { glass, selectedGlass, softShadow } from '@/constants/glass';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettings } from '@/providers/app-data';
@@ -90,7 +90,7 @@ export function Reader<T extends ReaderLine>({ lines, highlightId = null, header
         accessibilityRole="button"
         accessibilityLabel={autoScroll.isScrolling ? 'Stop auto scroll' : 'Start auto scroll'}
         onPress={() => autoScroll.setScrolling(!autoScroll.isScrolling)}
-        style={[styles.fab, softShadow, { backgroundColor: theme.ink }]}>
+        style={[styles.fab, selectedGlass(theme), softShadow]}>
         <Txt color={theme.onInk} style={styles.fabText}>
           {autoScroll.isScrolling ? '❚❚' : '▼'}
         </Txt>

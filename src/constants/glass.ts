@@ -24,6 +24,19 @@ export function glass(theme: Palette, isStrong = false, hasBlur = false): ViewSt
   };
 }
 
+/**
+ * A selected item (chip, segment, primary button, pressed key): bright, clear glass with a lit top edge,
+ * the same look as the tab bar's bubble. Text on it uses `theme.onInk` (kesri in the frosted themes).
+ */
+export function selectedGlass(theme: Palette): ViewStyle {
+  return {
+    backgroundColor: theme.ink,
+    borderColor: theme.glassBorder,
+    borderWidth: 1,
+    boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 14px rgba(60, 35, 15, 0.14)',
+  } as ViewStyle;
+}
+
 export const softShadow: ViewStyle = { boxShadow: '0 12px 32px rgba(40, 24, 10, 0.08)' };
 
 /** Background of a page: the theme colour with a soft kesri glow, like light through frosted glass. */
