@@ -51,6 +51,13 @@ export const CREDITS: readonly CreditGroup[] = [
   {
     title: 'Fonts and tools',
     items: [
+      {
+        name: 'Classic Gurbani fonts',
+        detail:
+          'Amar Lipi, Anmol Lipi, Gurbani Lipi, Prabhki, Raaj, Raajaa, GHW Adhiapak, Gurbani Hindi, Amar Hindi and Apani Hindi, as bundled with Gurbani Searcher. Thanks to their designers; rights stay with them.',
+      },
+      { name: 'Home screen icons', detail: 'The dashboard icons of Gurbani Searcher, by Surinder Pal Singh' },
+      { name: 'BaniDB (Khalis Foundation)', detail: "Today's Hukamnama from Sri Darbar Sahib, fetched from api.banidb.com" },
       { name: 'Noto Sans Gurmukhi and Noto Sans Devanagari', detail: 'Google, SIL Open Font License 1.1' },
       { name: 'ShabadOS database', detail: 'MIT licence; used only to verify text conversion and translator attribution' },
       { name: 'Expo and React Native', detail: 'MIT licence' },

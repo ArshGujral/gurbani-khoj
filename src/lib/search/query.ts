@@ -34,10 +34,26 @@ export interface SqlQuery {
 const RESULT_COLUMNS = `l.id, l.source, l.shabad_id, l.ang, l.line_no, l.gurmukhi, l.translit, l.en`;
 const MAX_LIMIT = 500;
 
-/** Unicode Gurmukhi for either kind of input. */
+const DEVANAGARI = /[\u0900-\u097F]/;
+const DEVANAGARI_TO_GURMUKHI_OFFSET = 0x100;
+
+/** Devanagari typed on a Hindi keyboard, read as Gurmukhi (the two Unicode blocks run in parallel). */
+export function devanagariToGurmukhi(text: string): string {
+  let out = '';
+  for (const ch of text) {
+    if (ch === 'ॐ') out += 'ੴ';
+    else if (DEVANAGARI.test(ch)) out += String.fromCodePoint((ch.codePointAt(0) ?? 0) + DEVANAGARI_TO_GURMUKHI_OFFSET);
+    else out += ch;
+  }
+  return out.normalize('NFC');
+}
+
+/** Unicode Gurmukhi for any kind of input: Gurmukhi, Hindi (Devanagari) or the ASCII font scheme. */
 export function toGurmukhi(text: string): string {
   const trimmed = text.trim();
-  return containsUnicodeGurmukhi(trimmed) ? trimmed : asciiToUnicode(trimmed);
+  if (containsUnicodeGurmukhi(trimmed)) return trimmed;
+  if (DEVANAGARI.test(trimmed)) return devanagariToGurmukhi(trimmed);
+  return asciiToUnicode(trimmed);
 }
 
 /** Letters to look for in the first-letters column: folded, no spaces. */

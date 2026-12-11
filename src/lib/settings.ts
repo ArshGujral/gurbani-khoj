@@ -1,8 +1,23 @@
 /** App settings: defaults, validation and merging of stored values. */
+import type { GurmukhiFontId, HindiFontId } from '../constants/fonts';
 import type { MatchPosition, SearchMode } from './search/query';
 import { ALL_SOURCES, type SourceId } from './db/types';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
+/** Colour themes of Gurbani Searcher, plus following the phone's light/dark setting. */
+export type ThemePreference = 'system' | 'classic' | 'dark' | 'dark-cursive';
+
+/** Script Gurbani is shown in. */
+export type ShabadLanguage = 'gurmukhi' | 'hindi' | 'both';
+
+export type KeyboardLanguage = 'gurmukhi' | 'hindi';
+
+/** How Saved shabads are grouped. */
+export type FavoritesGroupBy = 'shabad' | 'raag' | 'author' | 'tag';
+
+/** AutoScroll view: line by line with translations. Granth view: Gurbani only, flowing like a pothi page. */
+export type ReadingView = 'autoscroll' | 'granth';
+
+export type ShareFormat = 'image' | 'text';
 
 /** Translation / teeka layers that can be shown under each line. */
 export type TranslationKey = 'en' | 'pa' | 'pa_arth' | 'pa_bhav' | 'faridkot' | 'hi' | 'hi_arth' | 'hi_bhav';
@@ -13,14 +28,25 @@ export interface Settings {
   fuzzy: boolean;
   sources: SourceId[];
   onePerShabad: boolean;
+  maxHits: number;
+  builtinKeyboard: boolean;
+  keyboardLanguage: KeyboardLanguage;
   translations: TranslationKey[];
   showTransliteration: boolean;
-  hindiScript: boolean;
+  shabadLanguage: ShabadLanguage;
+  gurmukhiFont: GurmukhiFontId;
+  hindiFont: HindiFontId;
   showVishraam: boolean;
   larivaar: boolean;
   gurmukhiSize: number;
   translationSize: number;
   theme: ThemePreference;
+  readingView: ReadingView;
+  granthBorder: boolean;
+  autoScrollSpeed: number;
+  favoritesGroupBy: FavoritesGroupBy;
+  shareFormat: ShareFormat;
+  baniOrder: number[];
   keepScreenOn: boolean;
 }
 
@@ -30,14 +56,25 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   fuzzy: false,
   sources: ['sggs'],
   onePerShabad: true,
+  maxHits: 200,
+  builtinKeyboard: true,
+  keyboardLanguage: 'gurmukhi',
   translations: ['en', 'pa'],
   showTransliteration: true,
-  hindiScript: false,
+  shabadLanguage: 'gurmukhi',
+  gurmukhiFont: 'amarlipi',
+  hindiFont: 'gurbanihindi',
   showVishraam: true,
   larivaar: false,
-  gurmukhiSize: 22,
+  gurmukhiSize: 24,
   translationSize: 15,
-  theme: 'system',
+  theme: 'dark',
+  readingView: 'autoscroll',
+  granthBorder: true,
+  autoScrollSpeed: 3,
+  favoritesGroupBy: 'shabad',
+  shareFormat: 'image',
+  baniOrder: [],
   keepScreenOn: true,
 };
 
@@ -52,13 +89,25 @@ export const TRANSLATION_LABELS: Readonly<Record<TranslationKey, string>> = {
   hi_bhav: 'Hindi teeka: meaning',
 };
 
+/** Choices offered for the main search's maximum number of results. */
+export const MAX_HITS_CHOICES: readonly number[] = [50, 100, 200, 500];
+
 const SEARCH_MODES: readonly SearchMode[] = ['first-letters', 'words', 'ang'];
 const POSITIONS: readonly MatchPosition[] = ['start', 'anywhere', 'exact'];
-const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark'];
+const THEMES: readonly ThemePreference[] = ['system', 'classic', 'dark', 'dark-cursive'];
+const LANGUAGES: readonly ShabadLanguage[] = ['gurmukhi', 'hindi', 'both'];
+const KEYBOARD_LANGUAGES: readonly KeyboardLanguage[] = ['gurmukhi', 'hindi'];
+const GURMUKHI_FONT_IDS: readonly GurmukhiFontId[] = ['amarlipi', 'anmol', 'gurbanilipi', 'prabhki', 'raaj', 'raajaa', 'ghw', 'noto'];
+const HINDI_FONT_IDS: readonly HindiFontId[] = ['gurbanihindi', 'amarhindi', 'apanihindi', 'noto'];
+const GROUPS: readonly FavoritesGroupBy[] = ['shabad', 'raag', 'author', 'tag'];
+const VIEWS: readonly ReadingView[] = ['autoscroll', 'granth'];
+const SHARE_FORMATS: readonly ShareFormat[] = ['image', 'text'];
 const TRANSLATIONS = Object.keys(TRANSLATION_LABELS) as TranslationKey[];
 
 const FONT_MIN = 12;
 const FONT_MAX = 48;
+const SPEED_MIN = 1;
+const SPEED_MAX = 10;
 
 function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
@@ -68,13 +117,28 @@ function bool(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-function size(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? Math.min(FONT_MAX, Math.max(FONT_MIN, Math.round(value))) : fallback;
+function intIn(value: unknown, min: number, max: number, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
 }
 
 function subset<T>(allowed: readonly T[], value: unknown, fallback: T[]): T[] {
   if (!Array.isArray(value)) return fallback;
   return allowed.filter((item) => value.includes(item));
+}
+
+function idList(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((v): v is number => Number.isInteger(v) && v > 0);
+}
+
+/** Older versions stored a light/dark theme and a Hindi on/off switch. */
+function legacyTheme(value: unknown): unknown {
+  return value === 'light' ? 'classic' : value;
+}
+
+function legacyLanguage(stored: Readonly<Record<string, unknown>>): unknown {
+  if (stored.shabadLanguage !== undefined) return stored.shabadLanguage;
+  return stored.hindiScript === true ? 'hindi' : undefined;
 }
 
 /** Builds valid settings from stored (untrusted) values, falling back to defaults. */
@@ -87,14 +151,25 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     fuzzy: bool(stored.fuzzy, d.fuzzy),
     sources: sources.length > 0 ? sources : [...d.sources],
     onePerShabad: bool(stored.onePerShabad, d.onePerShabad),
+    maxHits: oneOf(MAX_HITS_CHOICES, stored.maxHits, d.maxHits),
+    builtinKeyboard: bool(stored.builtinKeyboard, d.builtinKeyboard),
+    keyboardLanguage: oneOf(KEYBOARD_LANGUAGES, stored.keyboardLanguage, d.keyboardLanguage),
     translations: subset(TRANSLATIONS, stored.translations, [...d.translations]),
     showTransliteration: bool(stored.showTransliteration, d.showTransliteration),
-    hindiScript: bool(stored.hindiScript, d.hindiScript),
+    shabadLanguage: oneOf(LANGUAGES, legacyLanguage(stored), d.shabadLanguage),
+    gurmukhiFont: oneOf(GURMUKHI_FONT_IDS, stored.gurmukhiFont, d.gurmukhiFont),
+    hindiFont: oneOf(HINDI_FONT_IDS, stored.hindiFont, d.hindiFont),
     showVishraam: bool(stored.showVishraam, d.showVishraam),
     larivaar: bool(stored.larivaar, d.larivaar),
-    gurmukhiSize: size(stored.gurmukhiSize, d.gurmukhiSize),
-    translationSize: size(stored.translationSize, d.translationSize),
-    theme: oneOf(THEMES, stored.theme, d.theme),
+    gurmukhiSize: intIn(stored.gurmukhiSize, FONT_MIN, FONT_MAX, d.gurmukhiSize),
+    translationSize: intIn(stored.translationSize, FONT_MIN, FONT_MAX, d.translationSize),
+    theme: oneOf(THEMES, legacyTheme(stored.theme), d.theme),
+    readingView: oneOf(VIEWS, stored.readingView, d.readingView),
+    granthBorder: bool(stored.granthBorder, d.granthBorder),
+    autoScrollSpeed: intIn(stored.autoScrollSpeed, SPEED_MIN, SPEED_MAX, d.autoScrollSpeed),
+    favoritesGroupBy: oneOf(GROUPS, stored.favoritesGroupBy, d.favoritesGroupBy),
+    shareFormat: oneOf(SHARE_FORMATS, stored.shareFormat, d.shareFormat),
+    baniOrder: idList(stored.baniOrder),
     keepScreenOn: bool(stored.keepScreenOn, d.keepScreenOn),
   };
 }

@@ -44,6 +44,14 @@ function ThemedStack() {
         <Stack.Screen name="calendar" options={{ title: 'Jantri' }} />
         <Stack.Screen name="radio" options={{ title: 'Live Kirtan' }} />
         <Stack.Screen name="credits" options={{ title: 'Credits' }} />
+        <Stack.Screen name="hukumnama" options={{ title: 'Hukumnama' }} />
+        <Stack.Screen name="sehaj-paath/index" options={{ title: 'Sehaj Paath' }} />
+        <Stack.Screen name="sehaj-paath/[id]" options={{ title: 'Sehaj Paath' }} />
+        <Stack.Screen name="pothi/index" options={{ title: 'Compiled Hymns' }} />
+        <Stack.Screen name="pothi/[id]" options={{ title: 'Compiled Bani' }} />
+        <Stack.Screen name="pothi/add" options={{ title: 'Add to Compiled Hymns' }} />
+        <Stack.Screen name="local-audio" options={{ title: 'Local Audio Files' }} />
+        <Stack.Screen name="help" options={{ title: 'Help' }} />
       </Stack>
     </ThemeProvider>
   );

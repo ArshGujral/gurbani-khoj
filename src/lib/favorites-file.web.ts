@@ -12,7 +12,7 @@ export async function shareFavoritesBackup(user: Db): Promise<void> {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `gurbani-khoj-favorites-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `gurbani-khoj-backup-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

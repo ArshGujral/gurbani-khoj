@@ -44,6 +44,9 @@ such as Zeno.fm, Voscast and Shoutcast.
 
 ## Fonts and software
 
+- Classic Gurbani fonts bundled with Gurbani Searcher: Amar Lipi, Anmol Lipi, Gurbani Lipi, Prabhki, Raaj, Raajaa, GHW Adhiapak, Gurbani Hindi, Amar Hindi and Apani Hindi. Thanks to their designers; rights stay with them.
+- Home screen icons from Gurbani Searcher, by Surinder Pal Singh
+- Today's Hukamnama: BaniDB by the Khalis Foundation (api.banidb.com)
 - Noto Sans Gurmukhi and Noto Sans Devanagari by Google (SIL Open Font License 1.1)
 - Expo, React Native and expo-router (MIT)
 - GSAP (GreenSock standard licence)

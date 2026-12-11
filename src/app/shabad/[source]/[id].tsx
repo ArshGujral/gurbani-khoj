@@ -1,16 +1,20 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ShabadLineView } from '@/components/gurbani-text';
+import { ShabadLineView, useGurbaniFonts } from '@/components/gurbani-text';
 import { KeepAwake } from '@/components/keep-awake';
+import { Reader } from '@/components/reader';
 import { Button, Loading, Message, Screen, Txt } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { getShabad, type ShabadLine } from '@/lib/db/content';
 import { addFavorite, isFavorite, recordShabadView, removeFavorite } from '@/lib/db/user';
+import { notify } from '@/lib/dialogs';
 import { plainLine } from '@/lib/gurmukhi/display';
+import { unicodeToAscii } from '@/lib/gurmukhi/unicode-to-ascii';
+import { shareShabad } from '@/lib/share-shabad';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
 
@@ -26,7 +30,7 @@ export default function ShabadScreen() {
   const source = isSourceId(params.source) ? params.source : null;
   const highlightId = params.line ? Number(params.line) : null;
   const [isSaved, setIsSaved] = useState(false);
-  const listRef = useRef<FlatList<ShabadLine>>(null);
+  const fonts = useGurbaniFonts();
 
   const shabad = useAsync(source ? `${source}:${params.id}` : null, () => getShabad(content, source ?? 'sggs', params.id));
   const lines = shabad.data ?? [];
@@ -51,16 +55,37 @@ export default function ShabadScreen() {
   };
 
   const share = () => {
-    const options = { hindiScript: settings.hindiScript, larivaar: false };
-    const text = lines.map((l) => plainLine(l.gurmukhi, options)).join('\n');
-    Share.share({ message: `${text}\n\n— ${headerLine(first)}` }).catch(() => undefined);
+    const isHindi = settings.shabadLanguage === 'hindi';
+    const options = { hindiScript: isHindi, larivaar: settings.larivaar };
+    const shown = lines.map((l) => plainLine(l.gurmukhi, options));
+    const fontLines = lines.map((l) => unicodeToAscii(plainLine(l.gurmukhi, { hindiScript: false, larivaar: settings.larivaar })));
+    shareShabad(
+      {
+        lines: shown,
+        fontLines,
+        fontFamily: isHindi ? fonts.hindi : fonts.gurmukhi,
+        caption: headerLine(first),
+        colors: { background: theme.background, text: isHindi ? theme.hindi : theme.gurbani, caption: theme.textSecondary },
+      },
+      settings.shareFormat === 'image',
+    ).then(
+      (outcome) => {
+        if (outcome === 'copied') notify('Copied', 'The shabad is copied; paste it where you like.');
+        if (outcome === 'saved') notify('Saved', 'The picture of the shabad is in your downloads.');
+      },
+      (e: unknown) => {
+        if (e instanceof Error && e.name === 'AbortError') return;
+        notify('Could not share', e instanceof Error ? e.message : String(e));
+      },
+    );
   };
+
+  const addToPothi = () =>
+    router.push({ pathname: '/pothi/add', params: { source, id: params.id, line: String(focusLine.id), gurmukhi: focusLine.gurmukhi } });
 
   const goToShabad = (shabadId: string | null) => {
     if (shabadId) router.replace({ pathname: '/shabad/[source]/[id]', params: { source, id: shabadId } });
   };
-
-  const highlightIndex = lines.findIndex((l) => l.id === highlightId);
 
   return (
     <Screen>
@@ -73,6 +98,9 @@ export default function ShabadScreen() {
               <Pressable accessibilityRole="button" accessibilityLabel="Share shabad" onPress={share} hitSlop={8}>
                 <Txt color={theme.accent}>Share</Txt>
               </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Add to compiled hymns" onPress={addToPothi} hitSlop={8}>
+                <Txt color={theme.accent}>＋</Txt>
+              </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? 'Remove from saved' : 'Save shabad'} onPress={toggleSaved} hitSlop={8}>
                 <Txt color={theme.accent}>{isSaved ? '♥' : '♡'}</Txt>
               </Pressable>
@@ -80,13 +108,11 @@ export default function ShabadScreen() {
           ),
         }}
       />
-      <FlatList
-        ref={listRef}
-        data={lines}
-        keyExtractor={(l) => String(l.id)}
-        initialScrollIndex={highlightIndex > 0 ? highlightIndex : undefined}
-        onScrollToIndexFailed={({ index }) => setTimeout(() => listRef.current?.scrollToIndex({ index, animated: false }), 100)}
-        ListHeaderComponent={
+      <Reader
+        lines={lines}
+        highlightId={highlightId}
+        renderLine={(line, isHighlighted) => <ShabadLineView line={line} isHighlighted={isHighlighted} />}
+        header={
           <View style={[styles.meta, { borderBottomColor: theme.border }]}>
             <Txt kind="label" color={theme.accent}>
               {headerLine(first)}
@@ -94,8 +120,7 @@ export default function ShabadScreen() {
             {first.bani ? <Txt kind="caption">{first.bani}</Txt> : null}
           </View>
         }
-        renderItem={({ item }) => <ShabadLineView line={item} isHighlighted={item.id === highlightId} />}
-        ListFooterComponent={
+        footer={
           <View style={styles.footer}>
             <Button kind="quiet" label="‹ Previous" onPress={() => goToShabad(first.prev_shabad_id)} />
             <Button
@@ -112,7 +137,7 @@ export default function ShabadScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerActions: { flexDirection: 'row', gap: Spacing.four, alignItems: 'center' },
+  headerActions: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center', paddingRight: Spacing.two },
   meta: { padding: Spacing.three, gap: 2, borderBottomWidth: StyleSheet.hairlineWidth },
   footer: { flexDirection: 'row', justifyContent: 'space-between', padding: Spacing.three, gap: Spacing.two },
 });

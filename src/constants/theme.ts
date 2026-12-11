@@ -6,40 +6,53 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#1C1A17',
-    textSecondary: '#6B6359',
-    background: '#FBF7F0',
-    backgroundElement: '#F2EBDF',
-    backgroundSelected: '#E8DDCB',
-    border: '#E2D7C5',
-    accent: '#C2620E',
-    accentSoft: '#F6E3CF',
-    onAccent: '#FFFFFF',
-    gurbani: '#17244A',
-    vishraamShort: '#2E7D5B',
-    vishraamLong: '#C2620E',
-    danger: '#B3261E',
-  },
-  dark: {
-    text: '#F1ECE3',
-    textSecondary: '#A89F92',
-    background: '#0F131C',
-    backgroundElement: '#181E2A',
-    backgroundSelected: '#232B3B',
-    border: '#2A3244',
-    accent: '#F0A04B',
-    accentSoft: '#3A2A1A',
-    onAccent: '#1A1208',
-    gurbani: '#F7E7C6',
-    vishraamShort: '#7FD1A8',
-    vishraamLong: '#F0A04B',
-    danger: '#F2B8B5',
-  },
-} as const;
+/** Gurbani Searcher's colour themes (Classic, Dark and Dark Cursive), with kesri as the accent. */
+const classic = {
+  text: '#000000',
+  textSecondary: '#5F5F5F',
+  background: '#FFFFFF',
+  backgroundElement: '#F3F1EC',
+  backgroundSelected: '#FFF5EE',
+  border: '#DDD8CF',
+  accent: '#B5520B',
+  accentSoft: '#FFF0E0',
+  onAccent: '#FFFFFF',
+  gurbani: '#4B0082',
+  hindi: '#800000',
+  translationEnglish: '#000000',
+  translationPunjabi: '#3F523A',
+  translationHindi: '#800000',
+  vishraamShort: '#1F7A4D',
+  vishraamLong: '#C2410C',
+  danger: '#B3261E',
+};
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+const dark = {
+  text: '#F2EFE8',
+  textSecondary: '#A8A39A',
+  background: '#000000',
+  backgroundElement: '#141414',
+  backgroundSelected: '#262018',
+  border: '#2E2E2E',
+  accent: '#F0A04B',
+  accentSoft: '#33240F',
+  onAccent: '#1A1208',
+  gurbani: '#FFF8DC',
+  hindi: '#D2B48C',
+  translationEnglish: '#D3D3D3',
+  translationPunjabi: '#ACB507',
+  translationHindi: '#D2B48C',
+  vishraamShort: '#7FD1A8',
+  vishraamLong: '#F0A04B',
+  danger: '#F2B8B5',
+};
+
+export const Palettes = { classic, dark, 'dark-cursive': dark } as const;
+
+/** Light and dark palettes, for the navigation chrome. */
+export const Colors = { light: classic, dark } as const;
+
+export type ThemeColor = keyof typeof classic;
 export type Palette = { readonly [K in ThemeColor]: string };
 
 /** Font families registered in the root layout. */

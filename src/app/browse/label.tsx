@@ -3,7 +3,7 @@ import { FlatList } from 'react-native';
 
 import { ListRow, Loading, Message, Screen } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
-import { shabadsWithLabel } from '@/lib/db/content';
+import { findLabel, shabadsWithLabel } from '@/lib/db/content';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
 
@@ -16,15 +16,18 @@ function isKind(value: unknown): value is Kind {
 export default function LabelShabadsScreen() {
   const router = useRouter();
   const { content } = useAppData();
-  const params = useLocalSearchParams<{ source: string; kind: string; id: string; title?: string }>();
+  // a label arrives by id (from Browse) or by its exact text (from the home screen tiles)
+  const params = useLocalSearchParams<{ source: string; kind: string; id?: string; name?: string; title?: string }>();
   const source = isSourceId(params.source) ? params.source : null;
   const kind = isKind(params.kind) ? params.kind : null;
-  const labelId = Number.parseInt(params.id, 10);
-  const isValid = source !== null && kind !== null && Number.isInteger(labelId);
+  const labelId = params.id ? Number.parseInt(params.id, 10) : null;
+  const isValid = source !== null && kind !== null && (Number.isInteger(labelId) || Boolean(params.name));
 
-  const shabads = useAsync(isValid ? `label:${source}:${kind}:${labelId}` : null, () =>
-    shabadsWithLabel(content, source ?? 'sggs', kind ?? 'raag', labelId),
-  );
+  const shabads = useAsync(isValid ? `label:${source}:${kind}:${labelId ?? params.name}` : null, async () => {
+    const id = labelId ?? (await findLabel(content, source ?? 'sggs', kind ?? 'raag', params.name ?? ''))?.id;
+    if (id === undefined || id === null || !Number.isInteger(id)) throw new Error('This bani is not in the database');
+    return shabadsWithLabel(content, source ?? 'sggs', kind ?? 'raag', id);
+  });
 
   if (!isValid || !source) return <Message isError title="Nothing to show" />;
   if (shabads.error) return <Message isError title="Could not load" detail={shabads.error} />;

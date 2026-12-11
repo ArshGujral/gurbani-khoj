@@ -1,0 +1,278 @@
+/** Search Gurbani: first letters, words or ang, typed on the built-in Gurmukhi/Hindi keyboard or the phone's. */
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { FlatList, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { GurbaniKeyboard } from '@/components/gurbani-keyboard';
+import { GurbaniText } from '@/components/gurbani-text';
+import { Button, Chip, Loading, Message, Segmented, Txt } from '@/components/ui';
+import { KEYBOARD_FONTS } from '@/constants/fonts';
+import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useAsync, useDebounced } from '@/hooks/use-async';
+import { useLoadedFont } from '@/hooks/use-font';
+import { useTheme } from '@/hooks/use-theme';
+import type { SearchResult } from '@/lib/db/content';
+import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
+import { listSearchHistory, purgeHistory, recordSearch } from '@/lib/db/user';
+import { confirmAction, notify } from '@/lib/dialogs';
+import { toGurmukhi, type MatchPosition, type SearchMode } from '@/lib/search/query';
+import { onePerShabad, search } from '@/lib/search/search';
+import { SOURCE_NAMES } from '@/lib/sources';
+import { useAppData } from '@/providers/app-data';
+
+const MODES = [
+  { value: 'first-letters', label: '1st Chars' },
+  { value: 'words', label: 'Word' },
+  { value: 'ang', label: 'Ang' },
+] as const satisfies readonly { value: SearchMode; label: string }[];
+
+const POSITIONS = [
+  { value: 'start', label: 'Starts with' },
+  { value: 'anywhere', label: 'Anywhere' },
+  { value: 'exact', label: 'Exact' },
+] as const satisfies readonly { value: MatchPosition; label: string }[];
+
+/** Placeholders in the ASCII scheme: the keyboard font draws them as Gurmukhi or Hindi. */
+const FONT_PLACEHOLDERS: Record<SearchMode, string> = { 'first-letters': 'rjqq', words: 'rsnw jpqI', ang: '24' };
+const PLAIN_PLACEHOLDERS: Record<SearchMode, string> = {
+  'first-letters': 'First letters, e.g. ਰਜਤਤ or rjqq',
+  words: 'Words, e.g. ਰਸਨਾ or रसना',
+  ang: 'Ang number, e.g. 24',
+};
+
+const DEBOUNCE_MS = 250;
+const HISTORY_SHOWN = 30;
+const UNICODE_SCRIPT = /[ऀ-ॿ਀-੿]/;
+
+function SearchHistory({ onPick }: { onPick: (text: string) => void }) {
+  const theme = useTheme();
+  const router = useRouter();
+  const { user } = useAppData();
+  const history = useAsync('search-history', () => listSearchHistory(user));
+  const { reload } = history;
+  useFocusEffect(useCallback(() => reload(), [reload]));
+
+  const purge = async () => {
+    const isSure = await confirmAction('Purge history?', 'Your recent searches and viewed shabads will be removed. Favorites stay.', 'Purge');
+    if (!isSure) return;
+    purgeHistory(user).then(reload, (e: unknown) => notify('Could not purge history', String(e)));
+  };
+
+  const items = (history.data ?? []).slice(0, HISTORY_SHOWN);
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.history}>
+      <View style={styles.historyHeader}>
+        <Txt kind="label" color={theme.accent}>
+          Search History
+        </Txt>
+        <View style={styles.row}>
+          <Button kind="quiet" label="Viewed shabads" onPress={() => router.push('/history')} />
+          {items.length > 0 ? <Button kind="quiet" label="Purge History" onPress={purge} /> : null}
+        </View>
+      </View>
+      {items.length === 0 ? <Txt kind="caption">Searches you open appear here.</Txt> : null}
+      {items.map((item) => (
+        <Pressable key={item.id} accessibilityRole="button" onPress={() => onPick(item.text)} style={[styles.historyRow, { borderBottomColor: theme.border }]}>
+          <GurbaniText line={toGurmukhi(item.text)} />
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
+export default function SearchScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { content, user, settings, updateSettings } = useAppData();
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [text, setText] = useState(params.q ?? '');
+  const [isKeyboardOpen, setKeyboardOpen] = useState(true);
+  // A search picked from History arrives as ?q=; adopt it when it changes (state adjusted during render).
+  const [seenQ, setSeenQ] = useState(params.q);
+  if (params.q !== seenQ) {
+    setSeenQ(params.q);
+    if (params.q) setText(params.q);
+  }
+  const query = useDebounced(text.trim(), DEBOUNCE_MS);
+  const keyboardFont = useLoadedFont(KEYBOARD_FONTS[settings.keyboardLanguage]);
+  const isBuiltin = settings.builtinKeyboard;
+  const usesKeyboardFont = isBuiltin && keyboardFont !== null && !UNICODE_SCRIPT.test(text);
+
+  const key = query ? JSON.stringify([query, settings.searchMode, settings.matchPosition, settings.fuzzy, settings.sources, settings.onePerShabad, settings.maxHits]) : null;
+  const results = useAsync(
+    key,
+    async () => {
+      const rows = await search(content, {
+        mode: settings.searchMode,
+        text: query,
+        sources: settings.sources,
+        position: settings.matchPosition,
+        fuzzy: settings.fuzzy,
+        limit: settings.maxHits,
+        canScanText: Platform.OS !== 'web',
+      });
+      return settings.onePerShabad ? onePerShabad(rows) : rows;
+    },
+    { keepPrevious: true },
+  );
+
+  const toggleSource = (source: SourceId) => {
+    const has = settings.sources.includes(source);
+    const next = has ? settings.sources.filter((s) => s !== source) : [...settings.sources, source];
+    if (next.length > 0) updateSettings({ sources: next });
+  };
+
+  const remember = () => recordSearch(user, settings.searchMode, query).catch(() => undefined);
+
+  const openResult = (result: SearchResult) => {
+    remember();
+    if (settings.searchMode === 'ang') {
+      router.push({ pathname: '/ang/[source]/[ang]', params: { source: result.source, ang: String(result.ang) } });
+      return;
+    }
+    router.push({ pathname: '/shabad/[source]/[id]', params: { source: result.source, id: result.shabad_id, line: String(result.id) } });
+  };
+
+  const submit = () => {
+    setKeyboardOpen(false);
+    remember();
+  };
+
+  const renderBody = () => {
+    if (!query) return <SearchHistory onPick={(t) => setText(t)} />;
+    if (results.error) return <Message title="Can't search that" detail={results.error} />;
+    if (results.isLoading && !results.data) return <Loading />;
+    if (results.data && results.data.length === 0) return <Message title="No matches" detail="Try 'Anywhere', fuzzy matching, or more granths." />;
+    return (
+      <FlatList
+        data={results.data}
+        keyExtractor={(item) => String(item.id)}
+        keyboardShouldPersistTaps="handled"
+        onScrollBeginDrag={() => setKeyboardOpen(false)}
+        ListHeaderComponent={
+          <Txt kind="caption" style={styles.count}>
+            {results.data?.length === settings.maxHits ? `First ${settings.maxHits} results` : `${results.data?.length ?? 0} results`}
+          </Txt>
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openResult(item)}
+            style={({ pressed }) => [styles.result, { borderBottomColor: theme.border, backgroundColor: pressed ? theme.backgroundSelected : 'transparent' }]}>
+            <GurbaniText line={item.gurmukhi} />
+            {item.en ? (
+              <Txt kind="caption" numberOfLines={2} color={theme.translationEnglish}>
+                {item.en}
+              </Txt>
+            ) : null}
+            <Txt kind="label" color={theme.accent}>
+              {SOURCE_NAMES[item.source].short} · {SOURCE_NAMES[item.source].pageWord} {item.ang}
+            </Txt>
+          </Pressable>
+        )}
+      />
+    );
+  };
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: theme.background }]}>
+      <View style={styles.inner}>
+        <View style={styles.header}>
+          <View style={styles.searchRow}>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              onFocus={() => setKeyboardOpen(true)}
+              onSubmitEditing={submit}
+              placeholder={usesKeyboardFont || (isBuiltin && !text) ? FONT_PLACEHOLDERS[settings.searchMode] : PLAIN_PLACEHOLDERS[settings.searchMode]}
+              placeholderTextColor={theme.textSecondary}
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+              showSoftInputOnFocus={!isBuiltin}
+              inputMode={isBuiltin ? 'none' : settings.searchMode === 'ang' ? 'numeric' : 'text'}
+              accessibilityLabel="Search Gurbani"
+              style={[
+                styles.input,
+                {
+                  color: theme.text,
+                  backgroundColor: theme.backgroundElement,
+                  borderColor: isKeyboardOpen ? theme.accent : theme.border,
+                  fontFamily: isBuiltin && keyboardFont && (usesKeyboardFont || !text) ? keyboardFont : GurbaniFonts.gurmukhi,
+                  fontSize: usesKeyboardFont || (isBuiltin && !text) ? 26 : 20,
+                },
+              ]}
+            />
+            {text ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setText('')} hitSlop={8} style={styles.clear}>
+                <Txt color={theme.textSecondary}>✕</Txt>
+              </Pressable>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isBuiltin ? 'Use the phone keyboard' : 'Use the built-in Gurmukhi keyboard'}
+              onPress={() => {
+                updateSettings({ builtinKeyboard: !isBuiltin });
+                setKeyboardOpen(true);
+              }}
+              hitSlop={8}
+              style={[styles.kbToggle, { borderColor: theme.border }]}>
+              <Txt kind="caption" color={theme.accent}>
+                {isBuiltin ? 'ABC' : 'ੳਅੲ'}
+              </Txt>
+            </Pressable>
+          </View>
+          <Segmented options={MODES} value={settings.searchMode} onChange={(searchMode) => updateSettings({ searchMode })} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+            {settings.searchMode !== 'ang'
+              ? POSITIONS.map((p) => (
+                  <Chip key={p.value} label={p.label} isSelected={settings.matchPosition === p.value} onPress={() => updateSettings({ matchPosition: p.value })} />
+                ))
+              : null}
+            {settings.searchMode === 'words' ? (
+              <Chip label="Fuzzy" isSelected={settings.fuzzy} onPress={() => updateSettings({ fuzzy: !settings.fuzzy })} />
+            ) : null}
+            <Chip label="Raag / Bani ›" isSelected={false} onPress={() => router.push({ pathname: '/browse/[source]', params: { source: settings.sources[0] ?? 'sggs' } })} />
+          </ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+            {ALL_SOURCES.map((source) => (
+              <Chip key={source} label={SOURCE_NAMES[source].short} isSelected={settings.sources.includes(source)} onPress={() => toggleSource(source)} />
+            ))}
+          </ScrollView>
+        </View>
+        <View style={styles.body}>{renderBody()}</View>
+        {isBuiltin && isKeyboardOpen ? (
+          <GurbaniKeyboard
+            key={settings.searchMode === 'ang' ? 'numeric' : 'letters'}
+            language={settings.keyboardLanguage}
+            isNumeric={settings.searchMode === 'ang'}
+            onKey={(k) => setText((t) => t + k)}
+            onBackspace={() => setText((t) => [...t].slice(0, -1).join(''))}
+            onSubmit={submit}
+            onToggleLanguage={() => updateSettings({ keyboardLanguage: settings.keyboardLanguage === 'hindi' ? 'gurmukhi' : 'hindi' })}
+            onHide={() => setKeyboardOpen(false)}
+          />
+        ) : null}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  inner: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  input: { flex: 1, minWidth: 0, width: '100%', borderWidth: 1.5, borderRadius: Radius.medium, paddingHorizontal: Spacing.three, paddingVertical: 8, paddingRight: 36, minHeight: 50 },
+  clear: { position: 'absolute', right: 64, padding: 4 },
+  kbToggle: { borderWidth: 1, borderRadius: Radius.small, paddingHorizontal: 8, paddingVertical: 10, minWidth: 48, alignItems: 'center' },
+  chips: { gap: Spacing.two, paddingVertical: 2 },
+  body: { flex: 1 },
+  count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  result: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.three, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  history: { padding: Spacing.three, gap: Spacing.one },
+  historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' },
+  row: { flexDirection: 'row', gap: Spacing.one },
+  historyRow: { paddingVertical: Spacing.two, borderBottomWidth: StyleSheet.hairlineWidth },
+});

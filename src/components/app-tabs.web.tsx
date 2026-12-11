@@ -28,16 +28,16 @@ export default function AppTabs() {
       <TabSlot style={styles.slot} />
       <TabList style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
         <TabTrigger name="index" href="/" asChild>
+          <TabButton>Home</TabButton>
+        </TabTrigger>
+        <TabTrigger name="search" href="/search" asChild>
           <TabButton>Search</TabButton>
         </TabTrigger>
         <TabTrigger name="gutka" href="/gutka" asChild>
-          <TabButton>Nitnem</TabButton>
+          <TabButton>Gutka</TabButton>
         </TabTrigger>
         <TabTrigger name="favorites" href="/favorites" asChild>
-          <TabButton>Saved</TabButton>
-        </TabTrigger>
-        <TabTrigger name="more" href="/more" asChild>
-          <TabButton>More</TabButton>
+          <TabButton>Favorites</TabButton>
         </TabTrigger>
       </TabList>
     </Tabs>

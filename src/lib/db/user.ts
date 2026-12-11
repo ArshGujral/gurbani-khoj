@@ -1,4 +1,6 @@
 /** The user's own data (favorites, tags, history, settings) in a separate writable database. */
+import { addToPothi, createPothiBani, listPothiBanis, listPothiEntries, type PothiEntry } from './pothi';
+import { LAST_SGGS_ANG, listSehajPaaths, type SehajPaath } from './sehaj-paath';
 import { ALL_SOURCES, type Db, type SourceId } from './types';
 
 const MIGRATIONS: readonly string[] = [
@@ -39,6 +41,29 @@ const MIGRATIONS: readonly string[] = [
    CREATE TABLE IF NOT EXISTS settings (
      key TEXT PRIMARY KEY,
      value TEXT NOT NULL
+   );`,
+  // 2: Sehaj Paath tracking and compiled banis (pothi)
+  `CREATE TABLE IF NOT EXISTS sehaj_paaths (
+     id INTEGER PRIMARY KEY,
+     name TEXT NOT NULL,
+     current_ang INTEGER NOT NULL DEFAULT 1,
+     started_at TEXT NOT NULL,
+     updated_at TEXT NOT NULL,
+     completed_at TEXT
+   );
+   CREATE TABLE IF NOT EXISTS pothi_banis (
+     id INTEGER PRIMARY KEY,
+     name TEXT NOT NULL,
+     created_at TEXT NOT NULL
+   );
+   CREATE TABLE IF NOT EXISTS pothi_entries (
+     id INTEGER PRIMARY KEY,
+     bani_id INTEGER NOT NULL REFERENCES pothi_banis(id) ON DELETE CASCADE,
+     position INTEGER NOT NULL,
+     source TEXT NOT NULL,
+     shabad_id TEXT NOT NULL,
+     line_id INTEGER NOT NULL,
+     gurmukhi TEXT NOT NULL
    );`,
 ];
 
@@ -146,35 +171,41 @@ export function listTags(db: Db): Promise<{ name: string; count: number }[]> {
   );
 }
 
-/** Portable backup of favorites, to export and import later. */
+/** Portable backup of the user's data, to export and import later. Version 1 held favorites only. */
 export interface FavoritesBackup {
   app: 'gurbani-khoj';
-  version: 1;
+  version: 1 | 2;
   favorites: Omit<Favorite, 'id'>[];
+  pothi?: { name: string; entries: Omit<PothiEntry, 'id' | 'bani_id'>[] }[];
+  sehajPaaths?: Omit<SehajPaath, 'id'>[];
 }
 
 export async function exportFavorites(db: Db): Promise<FavoritesBackup> {
-  const favorites = await listFavorites(db);
-  return { app: 'gurbani-khoj', version: 1, favorites: favorites.map(({ id: _id, ...rest }) => rest) };
+  const [favorites, banis, sehajPaaths] = await Promise.all([listFavorites(db), listPothiBanis(db), listSehajPaaths(db)]);
+  const pothi = await Promise.all(
+    banis.map(async (bani) => ({
+      name: bani.name,
+      entries: (await listPothiEntries(db, bani.id)).map(({ id: _id, bani_id: _bani, ...rest }) => rest),
+    })),
+  );
+  return {
+    app: 'gurbani-khoj',
+    version: 2,
+    favorites: favorites.map(({ id: _id, ...rest }) => rest),
+    pothi,
+    sehajPaaths: sehajPaaths.map(({ id: _id, ...rest }) => rest),
+  };
 }
 
 function isBackup(value: unknown): value is FavoritesBackup {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Partial<FavoritesBackup>;
-  return v.app === 'gurbani-khoj' && v.version === 1 && Array.isArray(v.favorites);
+  return v.app === 'gurbani-khoj' && (v.version === 1 || v.version === 2) && Array.isArray(v.favorites);
 }
 
-/** Imports a backup made by exportFavorites. Returns how many favorites were imported. */
-export async function importFavorites(db: Db, json: string): Promise<number> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(json);
-  } catch {
-    throw new Error('This file is not a Gurbani Khoj favorites backup');
-  }
-  if (!isBackup(parsed)) throw new Error('This file is not a Gurbani Khoj favorites backup');
+async function importFavoriteList(db: Db, favorites: readonly Omit<Favorite, 'id'>[]): Promise<number> {
   let imported = 0;
-  for (const fav of parsed.favorites) {
+  for (const fav of favorites) {
     if (!ALL_SOURCES.includes(fav.source) || typeof fav.shabad_id !== 'string' || typeof fav.gurmukhi !== 'string') continue;
     const id = await addFavorite(db, {
       source: fav.source,
@@ -189,11 +220,52 @@ export async function importFavorites(db: Db, json: string): Promise<number> {
         'SELECT t.name FROM favorite_tags ft JOIN tags t ON t.id = ft.tag_id WHERE ft.favorite_id = ?',
         [id],
       );
-      const imported = fav.tags.filter((t): t is string => typeof t === 'string');
-      await setFavoriteTags(db, id, [...existing.map((t) => t.name), ...imported]);
+      const tags = fav.tags.filter((t): t is string => typeof t === 'string');
+      await setFavoriteTags(db, id, [...existing.map((t) => t.name), ...tags]);
     }
     imported += 1;
   }
+  return imported;
+}
+
+/** Adds backed-up compiled banis; a bani whose name already exists only gains the shabads it lacks. */
+async function importPothi(db: Db, pothi: NonNullable<FavoritesBackup['pothi']>): Promise<void> {
+  const existing = await listPothiBanis(db);
+  for (const bani of pothi) {
+    if (typeof bani?.name !== 'string' || !Array.isArray(bani.entries)) continue;
+    const baniId = existing.find((b) => b.name === bani.name)?.id ?? (await createPothiBani(db, bani.name));
+    const have = new Set((await listPothiEntries(db, baniId)).map((e) => `${e.source}:${e.shabad_id}`));
+    for (const e of bani.entries) {
+      if (!ALL_SOURCES.includes(e.source) || typeof e.shabad_id !== 'string' || have.has(`${e.source}:${e.shabad_id}`)) continue;
+      await addToPothi(db, baniId, { source: e.source, shabadId: e.shabad_id, lineId: Number(e.line_id) || 0, gurmukhi: String(e.gurmukhi) });
+    }
+  }
+}
+
+async function importSehajPaaths(db: Db, paaths: NonNullable<FavoritesBackup['sehajPaaths']>): Promise<void> {
+  for (const p of paaths) {
+    if (typeof p?.name !== 'string' || typeof p.started_at !== 'string') continue;
+    const dup = await db.getFirstAsync('SELECT id FROM sehaj_paaths WHERE name = ? AND started_at = ?', [p.name, p.started_at]);
+    if (dup) continue;
+    await db.runAsync(
+      'INSERT INTO sehaj_paaths (name, current_ang, started_at, updated_at, completed_at) VALUES (?, ?, ?, ?, ?)',
+      [p.name, Math.max(1, Math.min(LAST_SGGS_ANG, Number(p.current_ang) || 1)), p.started_at, String(p.updated_at ?? p.started_at), p.completed_at ? String(p.completed_at) : null],
+    );
+  }
+}
+
+/** Imports a backup made by exportFavorites. Returns how many favorites were imported. */
+export async function importFavorites(db: Db, json: string): Promise<number> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    throw new Error('This file is not a Gurbani Khoj backup');
+  }
+  if (!isBackup(parsed)) throw new Error('This file is not a Gurbani Khoj backup');
+  const imported = await importFavoriteList(db, parsed.favorites);
+  if (Array.isArray(parsed.pothi)) await importPothi(db, parsed.pothi);
+  if (Array.isArray(parsed.sehajPaaths)) await importSehajPaaths(db, parsed.sehajPaaths);
   return imported;
 }
 

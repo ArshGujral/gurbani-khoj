@@ -1,175 +1,201 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+/** Home: Gurbani Searcher's dashboard of tiles, with today's date and upcoming Gurpurabs. */
+import { Image } from 'expo-image';
+import { useRouter, type Href } from 'expo-router';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GurbaniText } from '@/components/gurbani-text';
-import { Chip, Loading, Message, Segmented, Txt } from '@/components/ui';
-import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { useAsync, useDebounced } from '@/hooks/use-async';
+import { SectionTitle, Txt } from '@/components/ui';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useAsync } from '@/hooks/use-async';
+import { useBackup } from '@/hooks/use-backup';
 import { useTheme } from '@/hooks/use-theme';
-import type { SearchResult } from '@/lib/db/content';
-import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
-import { recordSearch } from '@/lib/db/user';
-import type { MatchPosition, SearchMode } from '@/lib/search/query';
-import { onePerShabad, search } from '@/lib/search/search';
-import { SOURCE_NAMES } from '@/lib/sources';
+import { addDays, groupByDay, isoDate } from '@/lib/calendar';
+import { eventsBetween } from '@/lib/db/content';
+import type { SourceId } from '@/lib/db/types';
 import { useAppData } from '@/providers/app-data';
 
-const MODES = [
-  { value: 'first-letters', label: 'First letters' },
-  { value: 'words', label: 'Words' },
-  { value: 'ang', label: 'Ang' },
-] as const satisfies readonly { value: SearchMode; label: string }[];
+const TILES = {
+  sggs: require('../../../assets/images/tiles/sggs.png'),
+  sunder_gutka: require('../../../assets/images/tiles/sunder_gutka.png'),
+  sehaj_paath: require('../../../assets/images/tiles/sehaj_paath.png'),
+  gazals: require('../../../assets/images/tiles/gazals.png'),
+  vaaran: require('../../../assets/images/tiles/vaaran.png'),
+  kabit: require('../../../assets/images/tiles/kabit.png'),
+  rahitnama: require('../../../assets/images/tiles/rahitnama.png'),
+  dasam: require('../../../assets/images/tiles/dasam.png'),
+  zafarnama: require('../../../assets/images/tiles/zafarnama.png'),
+  akal_ustat: require('../../../assets/images/tiles/akal_ustat.png'),
+  ganjnama: require('../../../assets/images/tiles/ganjnama.png'),
+  zindageenama: require('../../../assets/images/tiles/zindageenama.png'),
+  tankhanama: require('../../../assets/images/tiles/tankhanama.png'),
+  search: require('../../../assets/images/tiles/search.png'),
+  favorites: require('../../../assets/images/tiles/favorites.png'),
+  restore: require('../../../assets/images/tiles/restore.png'),
+  backup: require('../../../assets/images/tiles/backup.png'),
+  hukumnama: require('../../../assets/images/tiles/hukumnama.png'),
+  kosh: require('../../../assets/images/tiles/kosh.png'),
+  calendar: require('../../../assets/images/tiles/calendar.png'),
+  live_kirtan: require('../../../assets/images/tiles/live_kirtan.png'),
+  radio: require('../../../assets/images/tiles/radio.png'),
+  local_audio: require('../../../assets/images/tiles/local_audio.png'),
+  settings: require('../../../assets/images/tiles/settings.png'),
+  compiled: require('../../../assets/images/tiles/compiled.png'),
+  videos: require('../../../assets/images/tiles/videos.png'),
+  help: require('../../../assets/images/tiles/help.png'),
+} as const;
 
-const POSITIONS = [
-  { value: 'start', label: 'Starts with' },
-  { value: 'anywhere', label: 'Anywhere' },
-  { value: 'exact', label: 'Exact' },
-] as const satisfies readonly { value: MatchPosition; label: string }[];
+type TileIcon = keyof typeof TILES;
 
-const PLACEHOLDERS: Record<SearchMode, string> = {
-  'first-letters': 'e.g. ਰਜਤਤ or rjqq',
-  words: 'e.g. ਰਸਨਾ or rsnw',
-  ang: 'Ang number, e.g. 24',
-};
+interface Tile {
+  icon: TileIcon;
+  label: string;
+  onPress: () => void;
+}
 
-const RESULT_LIMIT = 300;
-const DEBOUNCE_MS = 250;
+const UPCOMING_DAYS = 45;
+const UPCOMING_COUNT = 3;
+const GURBANI_VIDEOS_URL = 'https://www.youtube.com/results?search_query=gurbani+kirtan';
 
-export default function SearchScreen() {
+function labelHref(source: SourceId, kind: 'raag' | 'bani', name: string, title: string): Href {
+  return { pathname: '/browse/label', params: { source, kind, name, title } };
+}
+
+function TileButton({ tile }: { tile: Tile }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={tile.label}
+      onPress={tile.onPress}
+      style={({ pressed }) => [styles.tile, pressed && { backgroundColor: theme.backgroundSelected }]}>
+      <Image source={TILES[tile.icon]} style={styles.tileImage} contentFit="contain" />
+      <Txt style={styles.tileLabel} numberOfLines={2}>
+        {tile.label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+function TileGrid({ title, tiles }: { title: string; tiles: readonly Tile[] }) {
+  return (
+    <View>
+      <SectionTitle>{title}</SectionTitle>
+      <View style={styles.grid}>
+        {tiles.map((tile) => (
+          <TileButton key={tile.label} tile={tile} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function formatShortDay(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+function UpcomingEvents() {
+  const theme = useTheme();
+  const { content } = useAppData();
+  const today = isoDate(new Date());
+  const events = useAsync(`home-events:${today}`, async () =>
+    groupByDay(await eventsBetween(content, today, isoDate(addDays(new Date(), UPCOMING_DAYS))), today),
+  );
+  const next = (events.data ?? []).flatMap((day) => day.events.map((e) => ({ key: `${day.date}-${e.id}`, date: day.date, summary: e.summary }))).slice(0, UPCOMING_COUNT);
+  if (next.length === 0) return null;
+  return (
+    <View style={[styles.events, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+      <Txt kind="label" color={theme.accent}>
+        Upcoming Events:
+      </Txt>
+      {next.map((e) => (
+        <Txt key={e.key} kind="caption">
+          {formatShortDay(e.date)} — {e.summary}
+        </Txt>
+      ))}
+    </View>
+  );
+}
+
+export default function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const { content, user, settings, updateSettings } = useAppData();
-  const params = useLocalSearchParams<{ q?: string }>();
-  const [text, setText] = useState(params.q ?? '');
-  // A search picked from History arrives as ?q=; adopt it when it changes (state adjusted during render).
-  const [seenQ, setSeenQ] = useState(params.q);
-  if (params.q !== seenQ) {
-    setSeenQ(params.q);
-    if (params.q) setText(params.q);
-  }
-  const query = useDebounced(text.trim(), DEBOUNCE_MS);
+  const { backup, restore } = useBackup();
+  const go = (href: Href) => () => router.push(href);
+  const browse = (source: SourceId) => go({ pathname: '/browse/[source]', params: { source } });
 
-  const key = query ? JSON.stringify([query, settings.searchMode, settings.matchPosition, settings.fuzzy, settings.sources, settings.onePerShabad]) : null;
-  const results = useAsync(
-    key,
-    async () => {
-    const rows = await search(content, {
-      mode: settings.searchMode,
-      text: query,
-      sources: settings.sources,
-      position: settings.matchPosition,
-      fuzzy: settings.fuzzy,
-      limit: RESULT_LIMIT,
-      canScanText: Platform.OS !== 'web',
-    });
-    return settings.onePerShabad ? onePerShabad(rows) : rows;
-    },
-    { keepPrevious: true },
-  );
-
-  const toggleSource = (source: SourceId) => {
-    const has = settings.sources.includes(source);
-    const next = has ? settings.sources.filter((s) => s !== source) : [...settings.sources, source];
-    if (next.length > 0) updateSettings({ sources: next });
-  };
-
-  const openResult = (result: SearchResult) => {
-    recordSearch(user, settings.searchMode, query).catch(() => undefined);
-    if (settings.searchMode === 'ang') {
-      router.push({ pathname: '/ang/[source]/[ang]', params: { source: result.source, ang: String(result.ang) } });
-      return;
-    }
-    router.push({ pathname: '/shabad/[source]/[id]', params: { source: result.source, id: result.shabad_id, line: String(result.id) } });
-  };
-
-  const renderBody = () => {
-    if (!query) {
-      return <Message title="ਖੋਜ" detail="Type the first letter of each word of a line, in Gurmukhi or in the ASCII font scheme." />;
-    }
-    if (results.error) return <Message title="Can't search that" detail={results.error} />;
-    if (results.isLoading && !results.data) return <Loading />;
-    if (results.data && results.data.length === 0) return <Message title="No matches" detail="Try 'Anywhere', fuzzy matching, or more granths." />;
-    return (
-      <FlatList
-        data={results.data}
-        keyExtractor={(item) => String(item.id)}
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          <Txt kind="caption" style={styles.count}>
-            {results.data?.length === RESULT_LIMIT ? `First ${RESULT_LIMIT} results` : `${results.data?.length ?? 0} results`}
-          </Txt>
-        }
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => openResult(item)}
-            style={({ pressed }) => [styles.result, { borderBottomColor: theme.border, backgroundColor: pressed ? theme.backgroundSelected : 'transparent' }]}>
-            <GurbaniText line={item.gurmukhi} />
-            {item.en ? (
-              <Txt kind="caption" numberOfLines={2}>
-                {item.en}
-              </Txt>
-            ) : null}
-            <Txt kind="label" color={theme.accent}>
-              {SOURCE_NAMES[item.source].short} · {SOURCE_NAMES[item.source].pageWord} {item.ang}
-            </Txt>
-          </Pressable>
-        )}
-      />
-    );
-  };
+  const gurbani: Tile[] = [
+    { icon: 'sggs', label: 'Sri Guru Granth Sahib', onPress: browse('sggs') },
+    { icon: 'sunder_gutka', label: 'Sunder Gutka', onPress: go('/gutka') },
+    { icon: 'sehaj_paath', label: 'Sehaj Paath', onPress: go('/sehaj-paath') },
+    { icon: 'dasam', label: 'Sri Dasam Granth', onPress: browse('dasamgranth') },
+    { icon: 'akal_ustat', label: 'Akal Ustat', onPress: go(labelHref('dasamgranth', 'bani', 'ਅਕਾਲ ਉਸਤਤਿ', 'Akal Ustat')) },
+    { icon: 'zafarnama', label: 'Zafarnama', onPress: go(labelHref('dasamgranth', 'bani', 'ਜ਼ਫ਼ਰਨਾਮਾ', 'Zafarnama')) },
+    { icon: 'vaaran', label: 'Varan Bhai Gurdas Ji', onPress: browse('vaar') },
+    { icon: 'kabit', label: 'Kabit Bhai Gurdas Ji', onPress: browse('kabitbhaigurdasji') },
+    { icon: 'gazals', label: 'Gazals', onPress: go(labelHref('prosebhainandlalji', 'raag', 'ਗ਼ਜ਼ਲਾਂ', 'Gazals')) },
+    { icon: 'ganjnama', label: 'Ganjnama', onPress: go(labelHref('prosebhainandlalji', 'raag', 'ਗੰਜਨਾਮਾ', 'Ganjnama')) },
+    { icon: 'zindageenama', label: 'Zindageenama', onPress: go(labelHref('prosebhainandlalji', 'raag', 'ਜ਼ਿੰਦਗੀ ਨਾਮਾਂ', 'Zindageenama')) },
+    { icon: 'rahitnama', label: 'Rahitnama', onPress: go(labelHref('prosebhainandlalji', 'raag', 'ਰਹਿਤ ਨਾਮਾ', 'Rahitnama')) },
+    { icon: 'tankhanama', label: 'Tankhanama', onPress: go(labelHref('prosebhainandlalji', 'raag', 'ਤਨਖ਼ਾਹ ਨਾਮਾ', 'Tankhanama')) },
+  ];
+  const searchTiles: Tile[] = [
+    { icon: 'search', label: 'Search Gurbani', onPress: go('/search') },
+    { icon: 'favorites', label: 'Favorites', onPress: go('/favorites') },
+    { icon: 'backup', label: 'Backup Data', onPress: backup },
+    { icon: 'restore', label: 'Restore Data', onPress: restore },
+  ];
+  const daily: Tile[] = [
+    { icon: 'hukumnama', label: 'Hukumnama', onPress: go('/hukumnama') },
+    { icon: 'kosh', label: 'Shabad Kosh', onPress: go('/kosh') },
+    { icon: 'calendar', label: 'Calendar', onPress: go('/calendar') },
+    { icon: 'compiled', label: 'Compiled Hymns', onPress: go('/pothi') },
+  ];
+  const listen: Tile[] = [
+    { icon: 'live_kirtan', label: 'Live Kirtan', onPress: go('/radio') },
+    { icon: 'radio', label: 'Radio Stations', onPress: go('/radio') },
+    { icon: 'local_audio', label: 'Local Audio Files', onPress: go('/local-audio') },
+    { icon: 'videos', label: 'Gurbani Videos', onPress: () => void Linking.openURL(GURBANI_VIDEOS_URL) },
+  ];
+  const app: Tile[] = [
+    { icon: 'settings', label: 'Settings', onPress: go('/settings') },
+    { icon: 'help', label: 'Help', onPress: go('/help') },
+  ];
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: theme.background }]}>
-      <View style={styles.inner}>
+      <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Txt kind="title" style={styles.brand}>
             Gurbani <Txt kind="title" color={theme.accent}>Khoj</Txt>
           </Txt>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder={PLACEHOLDERS[settings.searchMode]}
-            placeholderTextColor={theme.textSecondary}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType={settings.searchMode === 'ang' ? 'number-pad' : 'default'}
-            accessibilityLabel="Search Gurbani"
-            clearButtonMode="while-editing"
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.border, fontFamily: GurbaniFonts.gurmukhi }]}
-          />
-          <Segmented options={MODES} value={settings.searchMode} onChange={(searchMode) => updateSettings({ searchMode })} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {settings.searchMode !== 'ang'
-              ? POSITIONS.map((p) => (
-                  <Chip key={p.value} label={p.label} isSelected={settings.matchPosition === p.value} onPress={() => updateSettings({ matchPosition: p.value })} />
-                ))
-              : null}
-            {settings.searchMode === 'words' ? (
-              <Chip label="Fuzzy" isSelected={settings.fuzzy} onPress={() => updateSettings({ fuzzy: !settings.fuzzy })} />
-            ) : null}
-          </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {ALL_SOURCES.map((source) => (
-              <Chip key={source} label={SOURCE_NAMES[source].short} isSelected={settings.sources.includes(source)} onPress={() => toggleSource(source)} />
-            ))}
-          </ScrollView>
+          <Txt kind="caption">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Txt>
         </View>
-        {renderBody()}
-      </View>
+        <UpcomingEvents />
+        <TileGrid title="Gurbani" tiles={gurbani} />
+        <TileGrid title="Search and favorites" tiles={searchTiles} />
+        <TileGrid title="Daily" tiles={daily} />
+        <TileGrid title="Listen" tiles={listen} />
+        <TileGrid title="App" tiles={app} />
+        <Pressable accessibilityRole="link" onPress={go('/credits')} style={styles.credits}>
+          <Txt kind="caption" color={theme.accent}>
+            Credits: everyone whose work makes this possible ›
+          </Txt>
+        </Pressable>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  inner: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.two },
+  screen: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  content: { paddingBottom: Spacing.five },
+  header: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: 2 },
   brand: { fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
-  input: { borderWidth: 1, borderRadius: Radius.medium, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 20 },
-  chips: { gap: Spacing.two, paddingVertical: 2 },
-  count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  result: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.three, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  events: { marginHorizontal: Spacing.three, marginTop: Spacing.three, padding: Spacing.three, borderWidth: 1, borderRadius: 10, gap: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.two },
+  tile: { width: '25%', alignItems: 'center', paddingVertical: Spacing.two, paddingHorizontal: Spacing.one, borderRadius: 10, gap: 4 },
+  tileImage: { width: 56, height: 56 },
+  tileLabel: { fontSize: 12, lineHeight: 15, textAlign: 'center' },
+  credits: { padding: Spacing.three, alignItems: 'center' },
 });

@@ -11,7 +11,7 @@ const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 export async function shareFavoritesBackup(user: Db): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device');
   const backup = await exportFavorites(user);
-  const file = new File(Paths.cache, `gurbani-khoj-favorites-${new Date().toISOString().slice(0, 10)}.json`);
+  const file = new File(Paths.cache, `gurbani-khoj-backup-${new Date().toISOString().slice(0, 10)}.json`);
   if (file.exists) file.delete();
   file.create();
   file.write(JSON.stringify(backup, null, 2));

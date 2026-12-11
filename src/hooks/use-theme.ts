@@ -1,16 +1,22 @@
-import { Colors, type Palette } from '@/constants/theme';
+import { Palettes, type Palette } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useOptionalSettings } from '@/providers/app-data';
 
-/** 'light' or 'dark', honouring the user's theme setting over the system one. */
-export function useSchemeName(): 'light' | 'dark' {
+type ThemeId = keyof typeof Palettes;
+
+/** The theme in use: the user's choice, or Classic/Dark following the phone. */
+export function useThemeId(): ThemeId {
   const system = useColorScheme();
-  const settings = useOptionalSettings();
-  const preference = settings?.theme ?? 'system';
+  const preference = useOptionalSettings()?.theme ?? 'dark';
   if (preference !== 'system') return preference;
-  return system === 'dark' ? 'dark' : 'light';
+  return system === 'light' ? 'classic' : 'dark';
+}
+
+/** 'light' or 'dark', for the navigation chrome. */
+export function useSchemeName(): 'light' | 'dark' {
+  return useThemeId() === 'classic' ? 'light' : 'dark';
 }
 
 export function useTheme(): Palette {
-  return Colors[useSchemeName()];
+  return Palettes[useThemeId()];
 }

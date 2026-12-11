@@ -1,8 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { GurbaniText } from '@/components/gurbani-text';
 import { KeepAwake } from '@/components/keep-awake';
+import { Reader } from '@/components/reader';
 import { Loading, Message, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
@@ -28,11 +29,9 @@ export default function BaniScreen() {
     <Screen>
       {settings.keepScreenOn ? <KeepAwake /> : null}
       <Stack.Screen options={{ title: bani.data.info.name_en }} />
-      <FlatList
-        data={bani.data.lines}
-        keyExtractor={(l) => String(l.line_order)}
-        initialNumToRender={30}
-        renderItem={({ item }) => (
+      <Reader
+        lines={bani.data.lines.map((l) => ({ ...l, id: l.line_order }))}
+        renderLine={(item) => (
           <View style={item.heading === 1 ? styles.heading : styles.line}>
             <GurbaniText line={item.gurmukhi} isHeading={item.heading === 1} />
           </View>

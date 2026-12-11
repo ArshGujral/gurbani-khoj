@@ -1,11 +1,12 @@
 import { Stack, useRouter } from 'expo-router';
-import { Alert, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { ListRow, Loading, Message, Screen, SectionTitle, Txt } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { listSearchHistory, listShabadHistory, purgeHistory } from '@/lib/db/user';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
+import { confirmAction, notify } from '@/lib/dialogs';
 import { useAppData } from '@/providers/app-data';
 
 function when(iso: string): string {
@@ -21,15 +22,11 @@ export default function HistoryScreen() {
     return { searches, shabads };
   });
 
-  const confirmClear = () =>
-    Alert.alert('Clear history?', 'Your recent searches and viewed shabads will be removed. Saved shabads stay.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Clear',
-        style: 'destructive',
-        onPress: () => purgeHistory(user).then(history.reload, (e: unknown) => Alert.alert('Could not clear', String(e))),
-      },
-    ]);
+  const confirmClear = async () => {
+    const isSure = await confirmAction('Clear history?', 'Your recent searches and viewed shabads will be removed. Saved shabads stay.', 'Clear');
+    if (!isSure) return;
+    purgeHistory(user).then(history.reload, (e: unknown) => notify('Could not clear', String(e)));
+  };
 
   const header = (
     <Stack.Screen
@@ -72,7 +69,7 @@ export default function HistoryScreen() {
             subtitle={`${s.mode} · ${when(s.searched_at)}`}
             onPress={() => {
               updateSettings({ searchMode: s.mode === 'words' || s.mode === 'ang' ? s.mode : 'first-letters' });
-              router.navigate({ pathname: '/', params: { q: s.text } });
+              router.navigate({ pathname: '/search', params: { q: s.text } });
             }}
           />
         ))}

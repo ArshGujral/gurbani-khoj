@@ -131,6 +131,37 @@ export function shabadsWithLabel(db: Db, source: SourceId, kind: 'raag' | 'autho
   );
 }
 
+/** Raag and writer of the given lines (by row id), for grouping saved shabads. */
+export function lineLabels(db: Db, lineIds: readonly number[]): Promise<{ id: number; raag: string | null; author: string | null }[]> {
+  if (lineIds.length === 0) return Promise.resolve([]);
+  return db.getAllAsync(
+    `SELECT l.id, r.text AS raag, a.text AS author FROM lines l
+     LEFT JOIN labels r ON r.id = l.raag_id LEFT JOIN labels a ON a.id = l.author_id
+     WHERE l.id IN (${lineIds.map(() => '?').join(', ')})`,
+    [...lineIds],
+  );
+}
+
+/** A raag / writer / bani label of a granth found by its exact text (used by the home screen tiles). */
+export function findLabel(db: Db, source: SourceId, kind: 'raag' | 'author' | 'bani', text: string): Promise<Label | null> {
+  return db.getFirstAsync<Label>(
+    `SELECT lb.id, lb.text, c.lines FROM label_counts c JOIN labels lb ON lb.id = c.label_id
+     WHERE c.source = ? AND c.kind = ? AND lb.text = ?`,
+    [source, kind, text],
+  );
+}
+
+/** The SGGS shabad on an ang whose line matches `gurmukhi` (vishraam marks ignored). */
+export async function findSggsShabad(db: Db, ang: number, gurmukhi: string): Promise<{ shabadId: string; lineId: number } | null> {
+  const rows = await db.getAllAsync<{ id: number; shabad_id: string; gurmukhi: string }>(
+    "SELECT id, shabad_id, gurmukhi FROM lines WHERE source = 'sggs' AND ang = ? ORDER BY id",
+    [ang],
+  );
+  const target = skeleton(gurmukhi);
+  const match = rows.find((r) => skeleton(r.gurmukhi) === target);
+  return match ? { shabadId: match.shabad_id, lineId: match.id } : null;
+}
+
 // ---------- Gutka (Nitnem and other banis) ----------
 
 export interface GutkaBani {
