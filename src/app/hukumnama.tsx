@@ -84,7 +84,7 @@ export default function HukumnamaScreen() {
         footer={footer}
         renderLine={(line) => (
           <View style={styles.line}>
-            <GurbaniText line={line.gurmukhi} />
+            <GurbaniText line={line.gurmukhi} isCentered />
             {line.english ? (
               <Txt kind="caption" color={theme.translationEnglish}>
                 {line.english}

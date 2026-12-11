@@ -185,7 +185,10 @@ export function ReadingSettings() {
         <ChipRow options={VIEWS} value={settings.readingView} onChange={(readingView) => update({ readingView })} />
       </Labelled>
       <ToggleRow label="Granth view border" value={settings.granthBorder} onChange={(granthBorder) => update({ granthBorder })} />
-      <Stepper label="Auto scroll speed" step={1} min={MIN_SPEED} max={MAX_SPEED} value={settings.autoScrollSpeed} onChange={(autoScrollSpeed) => update({ autoScrollSpeed })} />
+      <ToggleRow label="Auto scroll button" value={settings.autoScroll} onChange={(autoScroll) => update({ autoScroll })} />
+      {settings.autoScroll ? (
+        <Stepper label="Auto scroll speed" step={1} min={MIN_SPEED} max={MAX_SPEED} value={settings.autoScrollSpeed} onChange={(autoScrollSpeed) => update({ autoScrollSpeed })} />
+      ) : null}
       <ToggleRow label="Keep screen on while reading" value={settings.keepScreenOn} onChange={(keepScreenOn) => update({ keepScreenOn })} />
     </>
   );

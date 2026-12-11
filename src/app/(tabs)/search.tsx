@@ -207,7 +207,7 @@ function FilterPanel({ onMoreSettings }: { onMoreSettings: () => void }) {
       </View>
       <View style={styles.filterLinks}>
         <Button kind="quiet" isSmall label="Browse by raag or bani" onPress={() => router.push({ pathname: '/browse/[source]', params: { source: settings.sources[0] ?? 'sggs' } })} />
-        <Button kind="quiet" isSmall label="Results, keyboard and display" onPress={onMoreSettings} />
+        <Button kind="quiet" isSmall label="More settings" icon={<TileIcon name="settings" size={18} />} onPress={onMoreSettings} />
       </View>
     </View>
   );

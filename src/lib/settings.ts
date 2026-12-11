@@ -44,6 +44,8 @@ export interface Settings {
   theme: ThemePreference;
   readingView: ReadingView;
   granthBorder: boolean;
+  /** Show the auto-scroll button on reading pages. */
+  autoScroll: boolean;
   autoScrollSpeed: number;
   favoritesGroupBy: FavoritesGroupBy;
   shareFormat: ShareFormat;
@@ -75,6 +77,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   theme: 'frosted',
   readingView: 'autoscroll',
   granthBorder: true,
+  autoScroll: true,
   autoScrollSpeed: 3,
   favoritesGroupBy: 'shabad',
   shareFormat: 'image',
@@ -175,6 +178,7 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     theme: oneOf(THEMES, legacyTheme(stored.theme), d.theme),
     readingView: oneOf(VIEWS, stored.readingView, d.readingView),
     granthBorder: bool(stored.granthBorder, d.granthBorder),
+    autoScroll: typeof stored.autoScroll === 'boolean' ? stored.autoScroll : d.autoScroll,
     autoScrollSpeed: intIn(stored.autoScrollSpeed, SPEED_MIN, SPEED_MAX, d.autoScrollSpeed),
     favoritesGroupBy: oneOf(GROUPS, stored.favoritesGroupBy, d.favoritesGroupBy),
     shareFormat: oneOf(SHARE_FORMATS, stored.shareFormat, d.shareFormat),

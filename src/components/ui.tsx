@@ -189,11 +189,14 @@ export function Button({
   onPress,
   kind = 'primary',
   isSmall = false,
+  icon,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'quiet';
   isSmall?: boolean;
+  /** A small icon before the label. */
+  icon?: ReactNode;
 }) {
   const theme = useTheme();
   const isPrimary = kind === 'primary';
@@ -204,9 +207,11 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         isSmall && styles.buttonSmall,
+        icon ? styles.buttonWithIcon : null,
         isPrimary ? selectedGlass(theme) : glass(theme),
         { opacity: pressed ? 0.8 : 1 },
       ]}>
+      {icon}
       <Text style={[styles.buttonText, isSmall && styles.buttonTextSmall, { color: isPrimary ? theme.onInk : theme.text }]}>{label}</Text>
     </Pressable>
   );
@@ -248,6 +253,7 @@ const textStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  buttonWithIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   screen: { flex: 1 },
   content: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   scrollContent: { paddingBottom: Spacing.six },
