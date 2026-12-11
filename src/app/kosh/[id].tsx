@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Loading, Message, Screen, SectionTitle, Txt } from '@/components/ui';
-import { GurbaniFonts, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { getKoshEntry } from '@/lib/db/content';
@@ -35,7 +35,9 @@ export default function KoshEntryScreen() {
         <View key={`m${i}`}>
           <SectionTitle>{`Meaning ${i + 1}`}</SectionTitle>
           <Card style={styles.card}>
-            <Txt style={{ fontFamily: GurbaniFonts.gurmukhi, fontSize: 17, lineHeight: 27 }}>{meaning.meaning}</Txt>
+            <Txt kind="gurmukhi" color={theme.text} style={styles.meaning}>
+              {meaning.meaning}
+            </Txt>
             {meaning.examples.map((ex, j) => (
               <View key={`e${j}`} style={[styles.example, { borderLeftColor: theme.accent }]}>
                 <Txt kind="gurmukhi">{ex.line}</Txt>
@@ -58,6 +60,7 @@ export default function KoshEntryScreen() {
 }
 
 const styles = StyleSheet.create({
+  meaning: { fontSize: 17, lineHeight: 27 },
   head: { padding: Spacing.three, gap: Spacing.one },
   word: { fontSize: 34, lineHeight: 52 },
   card: { marginHorizontal: Spacing.three, gap: Spacing.three },

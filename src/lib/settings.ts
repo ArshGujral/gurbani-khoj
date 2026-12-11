@@ -183,3 +183,29 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     designVersion: intIn(stored.designVersion, 0, DESIGN_VERSION, d.designVersion),
   };
 }
+
+/** Each Punjabi translation layer and its Hindi counterpart (Faridkot has none of its own; the Hindi meaning stands in). */
+const PUNJABI_TO_HINDI: Readonly<Partial<Record<TranslationKey, TranslationKey>>> = { pa: 'hi', pa_arth: 'hi_arth', pa_bhav: 'hi_bhav', faridkot: 'hi_bhav' };
+const HINDI_TO_PUNJABI: Readonly<Partial<Record<TranslationKey, TranslationKey>>> = { hi: 'pa', hi_arth: 'pa_arth', hi_bhav: 'pa_bhav' };
+
+function swapTranslations(keys: readonly TranslationKey[], to: KeyboardLanguage): TranslationKey[] {
+  const map = to === 'hindi' ? PUNJABI_TO_HINDI : HINDI_TO_PUNJABI;
+  const swapped = keys.map((k) => map[k] ?? k);
+  return TRANSLATIONS.filter((k) => swapped.includes(k));
+}
+
+/**
+ * One language for the whole app: choosing Gurmukhi or Hindi (on the keyboard or as the shabad
+ * script) sets the keyboard, the Gurbani script and the translation layers together. Choosing
+ * "Both" for shabads leaves the rest as it is.
+ */
+export function linkLanguage(current: Settings, patch: Partial<Settings>): Partial<Settings> {
+  const chosen = patch.keyboardLanguage ?? (patch.shabadLanguage === 'gurmukhi' || patch.shabadLanguage === 'hindi' ? patch.shabadLanguage : undefined);
+  if (!chosen) return patch;
+  return {
+    ...patch,
+    keyboardLanguage: chosen,
+    shabadLanguage: chosen,
+    translations: swapTranslations(patch.translations ?? current.translations, chosen),
+  };
+}

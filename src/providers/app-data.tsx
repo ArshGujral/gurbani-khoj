@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { openDatabases } from '@/lib/db/open';
 import type { Db } from '@/lib/db/types';
 import { saveSetting } from '@/lib/db/user';
-import { DEFAULT_SETTINGS, DESIGN_VERSION, parseSettings, type Settings } from '@/lib/settings';
+import { DEFAULT_SETTINGS, DESIGN_VERSION, linkLanguage, parseSettings, type Settings } from '@/lib/settings';
 
 interface AppData {
   content: Db;
@@ -66,8 +66,10 @@ export function AppDataProvider({ children, fallback }: { children: ReactNode; f
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setState((prev) => {
       if (prev.status !== 'ready') return prev;
-      const next = parseSettings({ ...prev.settings, ...patch });
-      for (const [key, value] of Object.entries(patch)) {
+      // the language choice carries the keyboard, Gurbani script and translations with it
+      const linked = linkLanguage(prev.settings, patch);
+      const next = parseSettings({ ...prev.settings, ...linked });
+      for (const [key, value] of Object.entries(linked)) {
         saveSetting(prev.user, key, next[key as keyof Settings] ?? value).catch(() => {
           // a failed write only loses this preference change; the in-memory value still applies
         });

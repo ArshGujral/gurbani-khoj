@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Screen, SectionTitle, Txt } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useScript } from '@/hooks/use-script';
 
 const TOPICS: readonly { title: string; body: string[] }[] = [
   {
@@ -55,6 +56,7 @@ const TOPICS: readonly { title: string; body: string[] }[] = [
 ];
 
 export default function HelpScreen() {
+  const { text: inScript } = useScript();
   return (
     <Screen scroll>
       {TOPICS.map((topic) => (
@@ -62,7 +64,7 @@ export default function HelpScreen() {
           <SectionTitle>{topic.title}</SectionTitle>
           <View style={styles.body}>
             {topic.body.map((line) => (
-              <Txt key={line}>• {line}</Txt>
+              <Txt key={line}>• {inScript(line)}</Txt>
             ))}
           </View>
         </View>

@@ -15,11 +15,12 @@ import { KEYBOARD_FONTS } from '@/constants/fonts';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useAsync, useDebounced } from '@/hooks/use-async';
 import { useLoadedFont } from '@/hooks/use-font';
+import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
 import { useReportTyping } from '@/hooks/use-typing-mode';
 import { resultDetails, type SearchResult } from '@/lib/db/content';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
-import { listShabadHistory, purgeHistory, recordSearch } from '@/lib/db/user';
+import { listFavorites, listShabadHistory, purgeHistory, recordSearch } from '@/lib/db/user';
 import { confirmAction, notify } from '@/lib/dialogs';
 import { plainLine } from '@/lib/gurmukhi/display';
 import { toDevanagari } from '@/lib/gurmukhi/to-devanagari';
@@ -34,7 +35,7 @@ import { useAppData } from '@/providers/app-data';
 const FONT_PLACEHOLDERS: Record<SearchMode, string> = { 'first-letters': 'rjqq', words: 'rsnw jpqI', ang: '24' };
 const PLAIN_PLACEHOLDERS: Record<SearchMode, string> = {
   'first-letters': 'First letters, e.g. ਰਜਤਤ or rjqq',
-  words: 'Words, e.g. ਰਸਨਾ or रसना',
+  words: 'Words, e.g. ਰਸਨਾ',
   ang: 'Ang number, e.g. 24',
 };
 /** The script name on the toggle back to the built-in keyboard. */
@@ -108,8 +109,8 @@ function SearchHistory({ onScrollStart }: { onScrollStart: () => void }) {
   };
 
   const items = (history.data ?? []).slice(0, HISTORY_SHOWN);
-  // one line per shabad: Hindi only when Hindi alone is chosen; with both scripts, Gurmukhi
-  const isHindi = settings.shabadLanguage === 'hindi';
+  // one line per shabad, in the app language
+  const isHindi = useScript().script === 'hindi';
   return (
     <ScrollView keyboardShouldPersistTaps="handled" onScrollBeginDrag={onScrollStart} contentContainerStyle={styles.history}>
       {items.length === 0 ? <FirstLettersHint language={settings.keyboardLanguage} /> : null}
@@ -216,6 +217,7 @@ export default function SearchScreen() {
   const theme = useTheme();
   const router = useRouter();
   const isFocused = useIsFocused();
+  const { text: inScript } = useScript();
   const { content, user, settings, updateSettings } = useAppData();
   const params = useLocalSearchParams<{ q?: string }>();
   const [text, setText] = useState(params.q ?? '');
@@ -263,6 +265,12 @@ export default function SearchScreen() {
     const rows = await resultDetails(content, detailIds);
     return new Map(rows.map((r) => [r.id, r]));
   });
+  // shabads already in Favorites get a filled heart; re-read when returning to Search
+  const favorites = useAsync('search-favorites', async () => new Set((await listFavorites(user)).map((f) => `${f.source}:${f.shabad_id}`)));
+  const { reload: reloadFavorites } = favorites;
+  useFocusEffect(useCallback(() => reloadFavorites(), [reloadFavorites]));
+  const isFavorite = (item: SearchResult) => favorites.data?.has(`${item.source}:${item.shabad_id}`) ?? false;
+
   const englishOf = (item: SearchResult): string | null => {
     const en = item.en ?? details.data?.get(item.id)?.en ?? null;
     return en ? cleanTranslation(en) : null;
@@ -323,10 +331,11 @@ export default function SearchScreen() {
         renderItem={({ item }) => {
           const where = `${SOURCE_NAMES[item.source].short} · ${SOURCE_NAMES[item.source].pageWord} ${item.ang}`;
           const english = englishOf(item);
+          const isSaved = isFavorite(item);
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${scriptOf(item.gurmukhi)}. ${english ? `${english}. ` : ''}${where}`}
+              accessibilityLabel={`${scriptOf(item.gurmukhi)}. ${english ? `${english.replace(/[.\s]+$/, '')}. ` : ''}${where}${isSaved ? '. In Favorites' : ''}`}
               onPress={() => openResult(item)}
               style={({ pressed }) => [styles.result, glass(theme), { opacity: pressed ? 0.75 : 1 }]}>
               <GurbaniText line={item.gurmukhi} matchedWords={matchedWordIndexes(item.gurmukhi, highlight)} />
@@ -335,7 +344,10 @@ export default function SearchScreen() {
                   {english}
                 </Txt>
               ) : null}
-              <Txt kind="caption">{where}</Txt>
+              <View style={styles.resultMeta}>
+                <Txt kind="caption">{where}</Txt>
+                {isSaved ? <ActionIcon name="heart" isFilled size={18} /> : null}
+              </View>
             </Pressable>
           );
         }}
@@ -355,7 +367,7 @@ export default function SearchScreen() {
               onChangeText={type}
               onFocus={() => setKeyboardOpen(true)}
               onSubmitEditing={submit}
-              placeholder={usesKeyboardFont || (isBuiltin && !text) ? FONT_PLACEHOLDERS[settings.searchMode] : PLAIN_PLACEHOLDERS[settings.searchMode]}
+              placeholder={usesKeyboardFont || (isBuiltin && !text) ? FONT_PLACEHOLDERS[settings.searchMode] : inScript(PLAIN_PLACEHOLDERS[settings.searchMode])}
               placeholderTextColor={theme.textSecondary}
               autoCapitalize="none"
               autoCorrect={false}
@@ -468,6 +480,7 @@ const styles = StyleSheet.create({
   refreshing: { opacity: 0.45 },
   resultsContent: { paddingBottom: Spacing.five },
   count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  resultMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   result: { marginHorizontal: Spacing.three, marginBottom: Spacing.two, padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
   history: { padding: Spacing.three, paddingBottom: Spacing.five, gap: Spacing.two },
   historyList: { borderRadius: Radius.large - 4, overflow: 'hidden' },

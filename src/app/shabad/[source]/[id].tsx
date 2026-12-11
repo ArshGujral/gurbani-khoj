@@ -10,6 +10,7 @@ import { Button, Loading, Message, Screen, Txt } from '@/components/ui';
 import { glass } from '@/constants/glass';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
+import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
 import { getShabad, type ShabadLine } from '@/lib/db/content';
 import { addFavorite, isFavorite, recordShabadView, removeFavorite } from '@/lib/db/user';
@@ -20,14 +21,15 @@ import { shareShabad } from '@/lib/share-shabad';
 import { isSourceId, SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
 
-function headerLine(first: ShabadLine): string {
-  return [first.raag, first.author, `${SOURCE_NAMES[first.source].pageWord} ${first.ang}`].filter(Boolean).join(' · ');
+function headerLine(first: ShabadLine, inScript: (gurmukhi: string) => string): string {
+  return [first.raag && inScript(first.raag), first.author && inScript(first.author), `${SOURCE_NAMES[first.source].pageWord} ${first.ang}`].filter(Boolean).join(' · ');
 }
 
 export default function ShabadScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { content, user, settings } = useAppData();
+  const { text: inScript } = useScript();
   const params = useLocalSearchParams<{ source: string; id: string; line?: string }>();
   const source = isSourceId(params.source) ? params.source : null;
   const highlightId = params.line ? Number(params.line) : null;
@@ -68,7 +70,7 @@ export default function ShabadScreen() {
         lines: shown,
         fontLines,
         fontFamily: isHindi ? fonts.hindi : fonts.gurmukhi,
-        caption: headerLine(first),
+        caption: headerLine(first, inScript),
         colors: { background: theme.background, text: textColour(isHindi), caption: theme.textSecondary },
       },
       settings.shareFormat === 'image',
@@ -125,7 +127,7 @@ export default function ShabadScreen() {
         header={
           <View style={[styles.meta, { borderBottomColor: theme.border }]}>
             <Txt kind="label" color={theme.accentText}>
-              {headerLine(first)}
+              {headerLine(first, inScript)}
             </Txt>
             {first.bani ? <Txt kind="caption">{first.bani}</Txt> : null}
           </View>

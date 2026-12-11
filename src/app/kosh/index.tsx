@@ -5,6 +5,7 @@ import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { ListRow, Loading, Message, Screen } from '@/components/ui';
 import { GurbaniFonts, Radius, Spacing } from '@/constants/theme';
 import { useAsync, useDebounced } from '@/hooks/use-async';
+import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
 import { searchKosh } from '@/lib/db/content';
 import { useAppData } from '@/providers/app-data';
@@ -13,12 +14,13 @@ export default function KoshScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { content } = useAppData();
+  const { text: inScript } = useScript();
   const [text, setText] = useState('');
   const query = useDebounced(text.trim(), 250);
   const matches = useAsync(query ? `kosh:${query}` : null, () => searchKosh(content, query));
 
   const body = () => {
-    if (!query) return <Message title="ਗੁਰਬਾਣੀ ਕੋਸ਼" detail="Type a word in Gurmukhi or the ASCII font scheme to see its meanings." />;
+    if (!query) return <Message title={inScript('ਗੁਰਬਾਣੀ ਕੋਸ਼')} detail="Type a word in Gurmukhi or the ASCII font scheme to see its meanings." />;
     if (matches.error) return <Message isError title="Could not search" detail={matches.error} />;
     if (!matches.data) return <Loading />;
     if (matches.data.length === 0) return <Message title="No words found" />;
@@ -45,7 +47,7 @@ export default function KoshScreen() {
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="e.g. ਅੰਮ੍ਰਿਤ or AMimRq"
+          placeholder={`e.g. ${inScript('ਅੰਮ੍ਰਿਤ')} or AMimRq`}
           placeholderTextColor={theme.textSecondary}
           autoCapitalize="none"
           autoCorrect={false}

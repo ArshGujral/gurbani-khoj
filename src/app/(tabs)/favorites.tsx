@@ -8,6 +8,7 @@ import { Button, Card, Chip, Loading, Message, Txt } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useBackup } from '@/hooks/use-backup';
+import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
 import { lineLabels } from '@/lib/db/content';
 import { listFavorites, listTags, type Favorite } from '@/lib/db/user';
@@ -49,6 +50,7 @@ export default function FavoritesScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { content, user, settings } = useAppData();
+  const { text: inScript } = useScript();
   const [tag, setTag] = useState<string | null>(null);
 
   const groupBy = settings.favoritesGroupBy;
@@ -77,7 +79,7 @@ export default function FavoritesScreen() {
         renderSectionHeader={({ section }) =>
           section.title ? (
             <Txt kind="label" color={theme.accentText} style={styles.group}>
-              {section.title} ({section.data.length})
+              {inScript(section.title)} ({section.data.length})
             </Txt>
           ) : null
         }

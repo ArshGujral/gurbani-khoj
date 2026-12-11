@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { backdrop, glass, selectedGlass, softShadow } from '@/constants/glass';
 import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
 
 /** The page background: the theme colour and, in the Frosted themes, a soft glow. */
@@ -51,10 +52,14 @@ export function Txt({
   numberOfLines?: number;
 }) {
   const theme = useTheme();
-  const defaultColor = kind === 'caption' || kind === 'label' ? theme.textSecondary : kind === 'gurmukhi' ? theme.gurbani : theme.text;
+  const { script, text, fontFamily } = useScript();
+  // Gurbani-script text (bani names, raags, Kosh) follows the app language: Devanagari when Hindi is chosen
+  const isScript = kind === 'gurmukhi';
+  const scriptColor = script === 'hindi' ? theme.hindi : theme.gurbani;
+  const defaultColor = kind === 'caption' || kind === 'label' ? theme.textSecondary : isScript ? scriptColor : theme.text;
   return (
-    <Text numberOfLines={numberOfLines} style={[textStyles[kind], { color: color ?? defaultColor }, style]}>
-      {children}
+    <Text numberOfLines={numberOfLines} style={[textStyles[kind], { color: color ?? defaultColor }, isScript && { fontFamily }, style]}>
+      {isScript && typeof children === 'string' ? text(children) : children}
     </Text>
   );
 }
