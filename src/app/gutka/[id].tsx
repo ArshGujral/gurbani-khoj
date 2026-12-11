@@ -33,7 +33,7 @@ export default function BaniScreen() {
         lines={bani.data.lines.map((l) => ({ ...l, id: l.line_order }))}
         renderLine={(item) => (
           <View style={item.heading === 1 ? styles.heading : styles.line}>
-            <GurbaniText line={item.gurmukhi} isHeading={item.heading === 1} isCentered />
+            <GurbaniText line={item.gurmukhi} isHeading={item.heading === 1} followsAlignment />
           </View>
         )}
       />

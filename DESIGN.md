@@ -346,6 +346,7 @@ the tap highlight transparent, so fast typing never zooms or selects.
 - **Do** treat Gurmukhi/Hindi as one app language: switching the keyboard switches Gurbani, bani and raag
   names, Kosh and Help text, and Punjabi translations to their Hindi versions (and back).
 - **Do** mark search results already in Favorites with the circled saved-heart badge (kesri wash, kesri rim)
+- Do let readers choose how reading lines sit: left, centre (the default, like a gutka) or right, from three word-processor-style icon buttons in Aa. Gurbani, transliteration and translations all follow it; gutka headings stay centred and lists and search results stay left.
   beside the source line, the same badge as on the shabad page.
 - **Do** make touch targets at least 44px, and let a key's or row's Pressable fill its whole cell.
 - **Do** keep blur on bars, sheets and cards only.

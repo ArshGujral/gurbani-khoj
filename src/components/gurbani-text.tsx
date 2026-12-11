@@ -27,8 +27,8 @@ interface ScriptLineProps {
   asciiFamily: string | null;
   isHeading: boolean;
   isHighlighted: boolean;
-  /** Reading views centre each line, like a gutka; lists keep it to the left. */
-  isCentered: boolean;
+  /** Reading views follow the alignment chosen in Aa (centred by default); lists keep to the left. */
+  followsAlignment: boolean;
   matchedWords?: ReadonlySet<number>;
 }
 
@@ -38,7 +38,7 @@ function matchStyle(theme: Palette): TextStyle {
   return { textDecorationLine: 'underline', textDecorationColor: theme.accent, ...web } as TextStyle;
 }
 
-function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted, isCentered, matchedWords }: ScriptLineProps) {
+function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted, followsAlignment, matchedWords }: ScriptLineProps) {
   const theme = useTheme();
   const [settings] = useSettings();
   const isAscii = asciiFamily !== null;
@@ -63,7 +63,7 @@ function ScriptLine({ line, script, asciiFamily, isHeading, isHighlighted, isCen
   return (
     <Text
       style={[
-        { fontFamily, fontSize: size, lineHeight: Math.round(size * 1.5), textAlign: isHeading || isCentered ? 'center' : 'left' },
+        { fontFamily, fontSize: size, lineHeight: Math.round(size * 1.5), textAlign: isHeading ? 'center' : followsAlignment ? settings.textAlign : 'left' },
         isHighlighted && { backgroundColor: theme.accentSoft },
       ]}>
       {words.map((word, index) => (
@@ -81,15 +81,15 @@ export function GurbaniText({
   line,
   isHeading = false,
   isHighlighted = false,
-  isCentered = false,
+  followsAlignment = false,
   matchedWords,
 }: {
   line: string;
   isHeading?: boolean;
   /** Granth view: a soft kesri wash behind the line the user searched for. */
   isHighlighted?: boolean;
-  /** Centre the line (reading views); lists and search results keep it to the left. */
-  isCentered?: boolean;
+  /** Reading views: follow the alignment chosen in Aa. Lists and search results keep to the left. */
+  followsAlignment?: boolean;
   /** Words to underline (indexes of the shown words), e.g. what a search matched. */
   matchedWords?: ReadonlySet<number>;
 }) {
@@ -106,7 +106,7 @@ export function GurbaniText({
           asciiFamily={script === 'hindi' ? fonts.hindi : fonts.gurmukhi}
           isHeading={isHeading}
           isHighlighted={isHighlighted}
-          isCentered={isCentered}
+          followsAlignment={followsAlignment}
           matchedWords={matchedWords}
         />
       ))}
@@ -132,8 +132,8 @@ function Translation({ text, translationKey, settings }: { text: string; transla
   const theme = useTheme();
   return (
     <View style={styles.translation}>
-      <Text style={[styles.translationLabel, styles.centered, { color: theme.textSecondary }]}>{TRANSLATION_LABELS[translationKey].split(' — ')[0]}</Text>
-      <Text style={[{ fontSize: settings.translationSize, lineHeight: Math.round(settings.translationSize * 1.5) }, styles.centered, translationStyle(translationKey, theme)]}>
+      <Text style={[styles.translationLabel, { textAlign: settings.textAlign }, { color: theme.textSecondary }]}>{TRANSLATION_LABELS[translationKey].split(' — ')[0]}</Text>
+      <Text style={[{ fontSize: settings.translationSize, lineHeight: Math.round(settings.translationSize * 1.5) }, { textAlign: settings.textAlign }, translationStyle(translationKey, theme)]}>
         {cleanTranslation(text)}
       </Text>
     </View>
@@ -151,9 +151,9 @@ export function ShabadLineView({ line, isHighlighted }: { line: ShabadLine; isHi
   return (
     <View
       style={[styles.line, isHighlighted && [styles.searchedLine, { backgroundColor: theme.accentSoft, borderColor: theme.accent }]]}>
-      <GurbaniText line={line.gurmukhi} isCentered />
+      <GurbaniText line={line.gurmukhi} followsAlignment />
       {settings.showTransliteration && line.translit ? (
-        <Text style={[styles.translit, styles.centered, { color: theme.textSecondary, fontSize: settings.translationSize }]}>{line.translit}</Text>
+        <Text style={[styles.translit, { textAlign: settings.textAlign }, { color: theme.textSecondary, fontSize: settings.translationSize }]}>{line.translit}</Text>
       ) : null}
       {translations.map(({ key, text }) => (
         <Translation key={key} text={text} translationKey={key} settings={settings} />
@@ -172,7 +172,7 @@ export function GranthPage({ lines, highlightId }: { lines: readonly { id: numbe
   return (
     <View style={[styles.granth, settings.granthBorder && { borderColor: theme.accent, borderWidth: 2 }]}>
       {lines.map((l) => (
-        <GurbaniText key={l.id} line={l.gurmukhi} isHighlighted={l.id === highlightId} isCentered />
+        <GurbaniText key={l.id} line={l.gurmukhi} isHighlighted={l.id === highlightId} followsAlignment />
       ))}
     </View>
   );
@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
   // the searched line: a soft kesri wash with a hairline kesri edge all round, like light on glass
   searchedLine: { marginHorizontal: Spacing.two, paddingHorizontal: Spacing.two, borderWidth: 1, borderRadius: Radius.medium },
   translit: { fontStyle: 'italic' },
-  centered: { textAlign: 'center' },
   translation: { marginTop: Spacing.one },
   translationLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 1 },
   granth: { margin: Spacing.three, padding: Spacing.three, gap: Spacing.two, borderRadius: 4 },

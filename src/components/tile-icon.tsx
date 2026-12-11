@@ -254,7 +254,19 @@ const ICONS: Record<TileIconName, (ink: Ink) => ReactElement> = {
 };
 
 /** Small line icons for actions (shabad header, search bar, keyboard). The heart fills when `isFilled`. */
-export type ActionIconName = 'share' | 'add' | 'heart' | 'search' | 'delete' | 'shift' | 'hide' | 'keyboard' | 'close';
+export type ActionIconName =
+  | 'share'
+  | 'add'
+  | 'heart'
+  | 'search'
+  | 'delete'
+  | 'shift'
+  | 'hide'
+  | 'keyboard'
+  | 'close'
+  | 'align-left'
+  | 'align-center'
+  | 'align-right';
 
 const ACTION_PATHS: Readonly<Record<Exclude<ActionIconName, 'heart'>, readonly string[]>> = {
   share: ['M12 15V4M8 7.5 12 3.5l4 4', 'M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1'],
@@ -265,6 +277,10 @@ const ACTION_PATHS: Readonly<Record<Exclude<ActionIconName, 'heart'>, readonly s
   hide: ['M4 7.5h16M6 11.5h12', 'm8.5 16 3.5 3.5 3.5-3.5'],
   keyboard: ['M4 6.5h16A1.5 1.5 0 0 1 21.5 8v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 16V8A1.5 1.5 0 0 1 4 6.5Z', 'M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8'],
   close: ['M6.5 6.5l11 11M17.5 6.5l-11 11'],
+  // text alignment, as in a word processor: long and short lines against the left, middle or right
+  'align-left': ['M4 6h16M4 10h10M4 14h16M4 18h10'],
+  'align-center': ['M4 6h16M7 10h10M4 14h16M7 18h10'],
+  'align-right': ['M4 6h16M10 10h10M4 14h16M10 18h10'],
 };
 
 export function ActionIcon({

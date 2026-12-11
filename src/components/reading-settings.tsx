@@ -3,11 +3,14 @@
  * Settings screen and in the floating panel of every reading screen; changes apply at once.
  */
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { ActionIcon } from '@/components/tile-icon';
 import { Button, Chip, SectionTitle, Segmented, ToggleRow, Txt } from '@/components/ui';
+import { glass, selectedGlass } from '@/constants/glass';
 import { GURMUKHI_FONTS, HINDI_FONTS } from '@/constants/fonts';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
 import type { MatchPosition, SearchMode } from '@/lib/search/query';
 import {
@@ -19,6 +22,7 @@ import {
   type ReadingView,
   type Settings,
   type ShabadLanguage,
+  type TextAlignment,
   type ThemePreference,
   type TranslationKey,
 } from '@/lib/settings';
@@ -62,6 +66,12 @@ const KEYBOARD_LANGUAGES = [
   { value: 'gurmukhi', label: 'Gurmukhi' },
   { value: 'hindi', label: 'Hindi' },
 ] as const satisfies readonly { value: KeyboardLanguage; label: string }[];
+
+const ALIGNMENTS = [
+  { value: 'left', label: 'Align left', icon: 'align-left' },
+  { value: 'center', label: 'Centre', icon: 'align-center' },
+  { value: 'right', label: 'Align right', icon: 'align-right' },
+] as const satisfies readonly { value: TextAlignment; label: string; icon: string }[];
 
 const SIZE_STEP = 2;
 const MIN_SPEED = 1;
@@ -121,6 +131,32 @@ export function Labelled({ label, children }: { label: string; children: ReactNo
   );
 }
 
+/** Left, centre or right, as three icon buttons side by side like a word processor's toolbar. */
+export function AlignmentButtons({ value, onChange }: { value: TextAlignment; onChange: (value: TextAlignment) => void }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.alignRow}>
+      <Txt style={styles.grow}>Alignment</Txt>
+      <View role="radiogroup" aria-label="Alignment" style={[styles.alignGroup, glass(theme)]}>
+        {ALIGNMENTS.map((option) => {
+          const isSelected = option.value === value;
+          return (
+            <Pressable
+              key={option.value}
+              role="radio"
+              aria-checked={isSelected}
+              accessibilityLabel={option.label}
+              onPress={() => onChange(option.value)}
+              style={({ pressed }) => [styles.alignButton, isSelected && selectedGlass(theme), pressed && styles.pressed]}>
+              <ActionIcon name={option.icon} size={22} color={isSelected ? theme.onInk : theme.text} />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 /** Dark Cursive is the Dark theme with the Raajaa font, as in the original app. */
 export function themeChange(theme: ThemePreference): Partial<Settings> {
   if (theme === 'dark-cursive') return { theme, gurmukhiFont: 'raajaa' };
@@ -170,6 +206,7 @@ export function ReadingSettings() {
       ) : null}
 
       <SectionTitle>Gurbani display</SectionTitle>
+      <AlignmentButtons value={settings.textAlign} onChange={(textAlign) => update({ textAlign })} />
       <ToggleRow label="Larivaar (words joined)" value={settings.larivaar} onChange={(larivaar) => update({ larivaar })} />
       <ToggleRow label="Colour vishraam (pauses)" value={settings.showVishraam} onChange={(showVishraam) => update({ showVishraam })} />
       <ToggleRow label="English transliteration" value={settings.showTransliteration} onChange={(showTransliteration) => update({ showTransliteration })} />
@@ -250,4 +287,9 @@ const styles = StyleSheet.create({
   chips: { gap: Spacing.two, paddingVertical: 2, paddingHorizontal: Spacing.three, alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   grow: { flex: 1 },
+  alignRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  alignGroup: { flexDirection: 'row', padding: 3, gap: 2, borderRadius: Radius.medium },
+  // 44px targets
+  alignButton: { width: 48, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.small, borderWidth: 1, borderColor: 'transparent' },
+  pressed: { opacity: 0.7 },
 });

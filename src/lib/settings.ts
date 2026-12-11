@@ -19,6 +19,9 @@ export type ReadingView = 'autoscroll' | 'granth';
 
 export type ShareFormat = 'image' | 'text';
 
+/** How reading lines (Gurbani, transliteration, translations) sit across the page. */
+export type TextAlignment = 'left' | 'center' | 'right';
+
 /** Translation / teeka layers that can be shown under each line. */
 export type TranslationKey = 'en' | 'pa' | 'pa_arth' | 'pa_bhav' | 'faridkot' | 'hi' | 'hi_arth' | 'hi_bhav';
 
@@ -44,6 +47,8 @@ export interface Settings {
   theme: ThemePreference;
   readingView: ReadingView;
   granthBorder: boolean;
+  /** Reading pages: left, centred (the default, like a gutka) or right. */
+  textAlign: TextAlignment;
   /** Show the auto-scroll button on reading pages. */
   autoScroll: boolean;
   autoScrollSpeed: number;
@@ -77,6 +82,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   theme: 'frosted',
   readingView: 'autoscroll',
   granthBorder: true,
+  textAlign: 'center',
   autoScroll: true,
   autoScrollSpeed: 3,
   favoritesGroupBy: 'shabad',
@@ -113,6 +119,7 @@ const HINDI_FONT_IDS: readonly HindiFontId[] = ['gurbanihindi', 'amarhindi', 'ap
 const GROUPS: readonly FavoritesGroupBy[] = ['shabad', 'raag', 'author', 'tag'];
 const VIEWS: readonly ReadingView[] = ['autoscroll', 'granth'];
 const SHARE_FORMATS: readonly ShareFormat[] = ['image', 'text'];
+const ALIGNMENTS: readonly TextAlignment[] = ['left', 'center', 'right'];
 const TRANSLATIONS = Object.keys(TRANSLATION_LABELS) as TranslationKey[];
 
 export const FONT_MIN = 12;
@@ -178,6 +185,7 @@ export function parseSettings(stored: Readonly<Record<string, unknown>>): Settin
     theme: oneOf(THEMES, legacyTheme(stored.theme), d.theme),
     readingView: oneOf(VIEWS, stored.readingView, d.readingView),
     granthBorder: bool(stored.granthBorder, d.granthBorder),
+    textAlign: oneOf(ALIGNMENTS, stored.textAlign, d.textAlign),
     autoScroll: typeof stored.autoScroll === 'boolean' ? stored.autoScroll : d.autoScroll,
     autoScrollSpeed: intIn(stored.autoScrollSpeed, SPEED_MIN, SPEED_MAX, d.autoScrollSpeed),
     favoritesGroupBy: oneOf(GROUPS, stored.favoritesGroupBy, d.favoritesGroupBy),
