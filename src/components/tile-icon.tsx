@@ -253,6 +253,33 @@ const ICONS: Record<TileIconName, (ink: Ink) => ReactElement> = {
   ),
 };
 
+/** Small action icons (shabad header). The heart fills when `isFilled`. */
+export type ActionIconName = 'share' | 'add' | 'heart';
+
+export function ActionIcon({ name, isFilled = false, size = 22 }: { name: ActionIconName; isFilled?: boolean; size?: number }) {
+  const theme = useTheme();
+  const s = theme.text;
+  const a = theme.accent;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      {name === 'share' ? (
+        <>
+          <Path d="M12 15V4M8 7.5 12 3.5l4 4" stroke={s} />
+          <Path d="M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1" stroke={s} />
+        </>
+      ) : name === 'add' ? (
+        <Path d="M12 5v14M5 12h14" stroke={s} />
+      ) : (
+        <Path
+          d="M12 20s-7.5-4.6-7.5-10A4 4 0 0 1 12 7.5 4 4 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"
+          stroke={a}
+          fill={isFilled ? a : 'none'}
+        />
+      )}
+    </Svg>
+  );
+}
+
 export function TileIcon({ name, size = 34 }: { name: TileIconName; size?: number }) {
   const theme = useTheme();
   return (

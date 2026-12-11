@@ -5,8 +5,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ShabadLineView, useGurbaniFonts } from '@/components/gurbani-text';
 import { KeepAwake } from '@/components/keep-awake';
 import { Reader } from '@/components/reader';
+import { ActionIcon } from '@/components/tile-icon';
 import { Button, Loading, Message, Screen, Txt } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { glass } from '@/constants/glass';
+import { Radius, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { getShabad, type ShabadLine } from '@/lib/db/content';
@@ -102,14 +104,20 @@ export default function ShabadScreen() {
           title: SOURCE_NAMES[source].short,
           headerRight: () => (
             <View style={styles.headerActions}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Share shabad" onPress={share} hitSlop={8}>
-                <Txt color={theme.accent}>Share</Txt>
+              <Pressable accessibilityRole="button" accessibilityLabel="Share shabad" onPress={share} hitSlop={4} style={({ pressed }) => [styles.headerButton, glass(theme), pressed && styles.pressed]}>
+                <ActionIcon name="share" />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Add to compiled hymns" onPress={addToPothi} hitSlop={8}>
-                <Txt color={theme.accent}>＋</Txt>
+              <Pressable accessibilityRole="button" accessibilityLabel="Add to compiled hymns" onPress={addToPothi} hitSlop={4} style={({ pressed }) => [styles.headerButton, glass(theme), pressed && styles.pressed]}>
+                <ActionIcon name="add" />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? 'Remove from saved' : 'Save shabad'} onPress={toggleSaved} hitSlop={8}>
-                <Txt color={theme.accent}>{isSaved ? '♥' : '♡'}</Txt>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isSaved ? 'Remove from favourites' : 'Add to favourites'}
+                accessibilityState={{ selected: isSaved }}
+                onPress={toggleSaved}
+                hitSlop={4}
+                style={({ pressed }) => [styles.headerButton, glass(theme), isSaved && { backgroundColor: theme.accentSoft, borderColor: theme.accent }, pressed && styles.pressed]}>
+                <ActionIcon name="heart" isFilled={isSaved} size={24} />
               </Pressable>
             </View>
           ),
@@ -144,7 +152,9 @@ export default function ShabadScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerActions: { flexDirection: 'row', gap: Spacing.three, alignItems: 'center', paddingRight: Spacing.two },
+  headerActions: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center', paddingRight: Spacing.two },
+  headerButton: { width: 42, height: 42, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.6, transform: [{ scale: 0.94 }] },
   meta: { padding: Spacing.three, gap: 2, borderBottomWidth: StyleSheet.hairlineWidth },
   footer: { flexDirection: 'row', justifyContent: 'space-between', padding: Spacing.three, gap: Spacing.two },
 });

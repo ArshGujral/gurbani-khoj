@@ -165,7 +165,17 @@ export function ToggleRow({ label, value, onChange }: { label: string; value: bo
   );
 }
 
-export function Button({ label, onPress, kind = 'primary' }: { label: string; onPress: () => void; kind?: 'primary' | 'quiet' }) {
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  isSmall = false,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: 'primary' | 'quiet';
+  isSmall?: boolean;
+}) {
   const theme = useTheme();
   const isPrimary = kind === 'primary';
   return (
@@ -174,10 +184,11 @@ export function Button({ label, onPress, kind = 'primary' }: { label: string; on
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        isSmall && styles.buttonSmall,
         isPrimary ? { backgroundColor: theme.ink, borderColor: theme.ink, borderWidth: 1 } : glass(theme),
         { opacity: pressed ? 0.8 : 1 },
       ]}>
-      <Text style={[styles.buttonText, { color: isPrimary ? theme.onInk : theme.text }]}>{label}</Text>
+      <Text style={[styles.buttonText, isSmall && styles.buttonTextSmall, { color: isPrimary ? theme.onInk : theme.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -237,6 +248,8 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   button: { borderRadius: Radius.pill, paddingVertical: 11, paddingHorizontal: Spacing.four, alignItems: 'center' },
   buttonText: { fontSize: 15, fontWeight: '500' },
+  buttonSmall: { paddingVertical: 6, paddingHorizontal: Spacing.three },
+  buttonTextSmall: { fontSize: 13 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.two },
   centerText: { textAlign: 'center' },
 });

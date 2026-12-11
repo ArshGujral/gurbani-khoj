@@ -1,19 +1,18 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, SectionList, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GurbaniText } from '@/components/gurbani-text';
 import { Button, Card, Chip, Loading, Message, Txt } from '@/components/ui';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useBackup } from '@/hooks/use-backup';
 import { useTheme } from '@/hooks/use-theme';
 import { lineLabels } from '@/lib/db/content';
-import { listFavorites, listTags, setFavoriteNote, setFavoriteTags, type Favorite } from '@/lib/db/user';
+import { listFavorites, listTags, type Favorite } from '@/lib/db/user';
 import type { FavoritesGroupBy } from '@/lib/settings';
 import { SOURCE_NAMES } from '@/lib/sources';
-import { notify } from '@/lib/dialogs';
 import { useAppData } from '@/providers/app-data';
 
 interface FavoriteSection {
@@ -46,49 +45,11 @@ function groupFavorites(
     .map(([title, data]) => ({ title, data }));
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong';
-}
-
-function FavoriteEditor({ favorite, onDone }: { favorite: Favorite; onDone: () => void }) {
-  const theme = useTheme();
-  const { user } = useAppData();
-  const [note, setNote] = useState(favorite.note);
-  const [tags, setTags] = useState(favorite.tags.join(', '));
-
-  const save = async () => {
-    try {
-      await setFavoriteNote(user, favorite.id, note);
-      await setFavoriteTags(user, favorite.id, tags.split(','));
-      onDone();
-    } catch (error) {
-      notify('Could not save', errorMessage(error));
-    }
-  };
-
-  const inputStyle = [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }];
-  return (
-    <View style={styles.editor}>
-      <TextInput value={note} onChangeText={setNote} placeholder="Note" placeholderTextColor={theme.textSecondary} style={inputStyle} accessibilityLabel="Note" />
-      <TextInput
-        value={tags}
-        onChangeText={setTags}
-        placeholder="Tags, separated by commas"
-        placeholderTextColor={theme.textSecondary}
-        style={inputStyle}
-        accessibilityLabel="Tags"
-      />
-      <Button label="Save" onPress={save} />
-    </View>
-  );
-}
-
 export default function FavoritesScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { content, user, settings } = useAppData();
   const [tag, setTag] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<number | null>(null);
 
   const groupBy = settings.favoritesGroupBy;
   const data = useAsync(`favorites:${tag ?? ''}:${groupBy}`, async () => {
@@ -105,7 +66,7 @@ export default function FavoritesScreen() {
     if (data.error) return <Message isError title="Could not load saved shabads" detail={data.error} />;
     if (!data.data) return <Loading />;
     if (data.data.favorites.length === 0) {
-      return <Message title="Nothing saved yet" detail="Tap ♡ on a shabad to keep it here. Add notes and tags to organise them." />;
+      return <Message title="Nothing saved yet" detail="Tap ♡ on a shabad to keep it here." />;
     }
     return (
       <SectionList
@@ -121,31 +82,19 @@ export default function FavoritesScreen() {
           ) : null
         }
         renderItem={({ item }) => (
-          <Card style={styles.card}>
-            <GurbaniText line={item.gurmukhi} />
-            <Txt kind="label" color={theme.accent}>
-              {SOURCE_NAMES[item.source].short}
-              {item.tags.length ? `  ·  ${item.tags.join(' · ')}` : ''}
-            </Txt>
-            {item.note ? <Txt kind="caption">{item.note}</Txt> : null}
-            <View style={styles.actions}>
-              <Button
-                kind="quiet"
-                label="Open"
-                onPress={() => router.push({ pathname: '/shabad/[source]/[id]', params: { source: item.source, id: item.shabad_id, line: String(item.line_id) } })}
-              />
-              <Button kind="quiet" label={editingId === item.id ? 'Close' : 'Note & tags'} onPress={() => setEditingId(editingId === item.id ? null : item.id)} />
-            </View>
-            {editingId === item.id ? (
-              <FavoriteEditor
-                favorite={item}
-                onDone={() => {
-                  setEditingId(null);
-                  reload();
-                }}
-              />
-            ) : null}
-          </Card>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open shabad"
+            onPress={() => router.push({ pathname: '/shabad/[source]/[id]', params: { source: item.source, id: item.shabad_id, line: String(item.line_id) } })}
+            style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>
+            <Card style={styles.card}>
+              <GurbaniText line={item.gurmukhi} />
+              <Txt kind="label" color={theme.accent}>
+                {SOURCE_NAMES[item.source].short}
+                {item.tags.length ? `  ·  ${item.tags.join(' · ')}` : ''}
+              </Txt>
+            </Card>
+          </Pressable>
         )}
       />
     );
@@ -158,8 +107,8 @@ export default function FavoritesScreen() {
           Favorites
         </Txt>
         <View style={styles.actions}>
-          <Button kind="quiet" label="Backup" onPress={backup} />
-          <Button kind="quiet" label="Restore" onPress={restore} />
+          <Button kind="quiet" isSmall label="Backup" onPress={backup} />
+          <Button kind="quiet" isSmall label="Restore" onPress={restore} />
         </View>
       </View>
       {data.data && (tag !== null || data.data.tags.length > 0) ? (
@@ -182,8 +131,6 @@ const styles = StyleSheet.create({
   tags: { gap: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   list: { padding: Spacing.three, gap: Spacing.three },
   group: { paddingTop: Spacing.two },
-  card: { gap: Spacing.two },
+  card: { gap: Spacing.one },
   actions: { flexDirection: 'row', gap: Spacing.two },
-  editor: { gap: Spacing.two, marginTop: Spacing.two },
-  input: { borderWidth: 1, borderRadius: Radius.small, paddingHorizontal: Spacing.three, paddingVertical: 10, fontSize: 15 },
 });

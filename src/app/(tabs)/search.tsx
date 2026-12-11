@@ -17,9 +17,9 @@ import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
 import { resultDetails, type SearchResult } from '@/lib/db/content';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
-import { listSearchHistory, purgeHistory, recordSearch } from '@/lib/db/user';
+import { listShabadHistory, purgeHistory, recordSearch } from '@/lib/db/user';
 import { confirmAction, notify } from '@/lib/dialogs';
-import { toGurmukhi, type MatchPosition, type SearchMode } from '@/lib/search/query';
+import { type MatchPosition, type SearchMode } from '@/lib/search/query';
 import { onePerShabad, prefetchSearchIndex, RESULTS_NEED_DETAILS, search } from '@/lib/search/search';
 import { SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
@@ -51,16 +51,17 @@ const HISTORY_SHOWN = 30;
 const FAB_SIZE = 48;
 const UNICODE_SCRIPT = /[ऀ-ॿ਀-੿]/;
 
-function SearchHistory({ onPick }: { onPick: (text: string) => void }) {
+/** Shabads opened before, newest first; tap one to open it again. */
+function SearchHistory() {
   const theme = useTheme();
   const router = useRouter();
   const { user } = useAppData();
-  const history = useAsync('search-history', () => listSearchHistory(user));
+  const history = useAsync('shabad-history', () => listShabadHistory(user));
   const { reload } = history;
   useFocusEffect(useCallback(() => reload(), [reload]));
 
   const purge = async () => {
-    const isSure = await confirmAction('Purge history?', 'Your recent searches and viewed shabads will be removed. Favorites stay.', 'Purge');
+    const isSure = await confirmAction('Purge history?', 'Your recent searches and opened shabads will be removed. Favorites stay.', 'Purge');
     if (!isSure) return;
     purgeHistory(user).then(reload, (e: unknown) => notify('Could not purge history', String(e)));
   };
@@ -69,18 +70,20 @@ function SearchHistory({ onPick }: { onPick: (text: string) => void }) {
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.history}>
       <View style={styles.historyHeader}>
-        <Txt kind="label" color={theme.accent}>
-          Search History
-        </Txt>
-        <View style={styles.row}>
-          <Button kind="quiet" label="Viewed shabads" onPress={() => router.push('/history')} />
-          {items.length > 0 ? <Button kind="quiet" label="Purge History" onPress={purge} /> : null}
-        </View>
+        <Txt kind="label">Recently opened</Txt>
+        {items.length > 0 ? <Button kind="quiet" isSmall label="Purge history" onPress={purge} /> : null}
       </View>
-      {items.length === 0 ? <Txt kind="caption">Searches you open appear here.</Txt> : null}
+      {items.length === 0 ? <Txt kind="caption">Shabads you open appear here.</Txt> : null}
       {items.map((item) => (
-        <Pressable key={item.id} accessibilityRole="button" onPress={() => onPick(item.text)} style={[styles.historyRow, { borderBottomColor: theme.border }]}>
-          <GurbaniText line={toGurmukhi(item.text)} />
+        <Pressable
+          key={`${item.source}:${item.shabad_id}`}
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/shabad/[source]/[id]', params: { source: item.source, id: item.shabad_id, line: String(item.line_id) } })}
+          style={({ pressed }) => [styles.historyRow, glass(theme), { opacity: pressed ? 0.75 : 1 }]}>
+          <GurbaniText line={item.gurmukhi} />
+          <Txt kind="label" color={theme.accent}>
+            {SOURCE_NAMES[item.source].short}
+          </Txt>
         </Pressable>
       ))}
     </ScrollView>
@@ -159,7 +162,7 @@ export default function SearchScreen() {
   };
 
   const renderBody = () => {
-    if (!query) return <SearchHistory onPick={(t) => setText(t)} />;
+    if (!query) return <SearchHistory />;
     if (results.error) return <Message title="Can't search that" detail={results.error} />;
     if (results.isLoading && !results.data) return <Loading />;
     if (results.data && results.data.length === 0) return <Message title="No matches" detail="Try 'Anywhere', fuzzy matching, or more granths." />;
@@ -321,8 +324,8 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   result: { marginHorizontal: Spacing.three, marginBottom: Spacing.two, padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
-  history: { padding: Spacing.three, gap: Spacing.one },
+  history: { padding: Spacing.three, gap: Spacing.two },
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' },
   row: { flexDirection: 'row', gap: Spacing.one },
-  historyRow: { paddingVertical: Spacing.two, borderBottomWidth: StyleSheet.hairlineWidth },
+  historyRow: { padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
 });
