@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "title": "Design System: Gurbani Khoj",
+  "extensions": {
+    "colorMeta": {
+      "sand": { "role": "neutral", "displayName": "Sand", "canonical": "#EEE7DF", "tonalRamp": ["#2B2622", "#4A433D", "#6C645C", "#91887F", "#B6ADA4", "#D6CEC5", "#EEE7DF", "#F8F5F1"] },
+      "kesri": { "role": "primary", "displayName": "Kesri", "canonical": "#DE6F28", "tonalRamp": ["#3A1A07", "#5E2C0E", "#8A4214", "#B9541A", "#DE6F28", "#EE9A60", "#F7C39C", "#FCE8D8"] },
+      "kesri-deep": { "role": "primary", "displayName": "Deep Kesri", "canonical": "#B9541A" },
+      "kesri-glow": { "role": "primary", "displayName": "Kesri Glow", "canonical": "#F08A3C" },
+      "kesri-wash": { "role": "primary", "displayName": "Kesri Wash", "canonical": "rgba(222, 111, 40, 0.13)" },
+      "ink-text": { "role": "neutral", "displayName": "Ink Text", "canonical": "#1E1B18", "tonalRamp": ["#1E1B18", "#36312C", "#504943", "#7A716A", "#A1988F", "#C6BEB6", "#E3DDD7", "#F5F2EF"] },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#7A716A" },
+      "glass": { "role": "neutral", "displayName": "Glass", "canonical": "rgba(255, 255, 255, 0.42)" },
+      "glass-edge": { "role": "neutral", "displayName": "Glass Edge", "canonical": "rgba(255, 255, 255, 0.75)" },
+      "glass-strong": { "role": "neutral", "displayName": "Glass Strong", "canonical": "rgba(247, 243, 238, 0.86)" },
+      "glass-selected": { "role": "neutral", "displayName": "Glass Selected", "canonical": "rgba(255, 255, 255, 0.88)" },
+      "gurbani": { "role": "tertiary", "displayName": "Gurbani", "canonical": "#2A2420" },
+      "hindi-indigo": { "role": "secondary", "displayName": "Hindi Indigo", "canonical": "#3F5F8A", "tonalRamp": ["#141E2C", "#22334B", "#314A6B", "#3F5F8A", "#5F7FA9", "#89A2C2", "#B7C7DB", "#E3EAF2"] },
+      "punjabi-olive": { "role": "tertiary", "displayName": "Punjabi Olive", "canonical": "#5D6B3A" },
+      "night": { "role": "neutral", "displayName": "Night", "canonical": "#15110E" },
+      "night-kesri": { "role": "primary", "displayName": "Night Kesri", "canonical": "#F0974B" }
+    },
+    "typographyMeta": {
+      "logo": { "displayName": "Logo", "purpose": "The \"Gurbani Khoj\" heading on Home only." },
+      "title": { "displayName": "Title", "purpose": "Screen titles." },
+      "body": { "displayName": "Body", "purpose": "Interface text and settings rows." },
+      "label": { "displayName": "Label", "purpose": "Section titles, chip, segment and button labels." },
+      "caption": { "displayName": "Caption", "purpose": "Source, ang and raag metadata, and timestamps." },
+      "gurmukhi": { "displayName": "Gurmukhi", "purpose": "Gurbani lines in Gurmukhi; the user sets the size." },
+      "devanagari": { "displayName": "Devanagari", "purpose": "Gurbani lines and translation in Hindi script." }
+    },
+    "shadows": [
+      { "name": "soft-lift", "value": "0 12px 32px rgba(40, 24, 10, 0.08)", "purpose": "Cards." },
+      { "name": "selected-glass", "value": "inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 14px rgba(60, 35, 15, 0.14)", "purpose": "Selected chips, segments, primary buttons and pressed keys." },
+      { "name": "tab-bubble", "value": "inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(120, 80, 40, 0.10), 0 6px 18px rgba(60, 35, 15, 0.16)", "purpose": "The liquid-glass bubble behind the current tab." }
+    ],
+    "backdropFilters": [
+      { "name": "panel-blur", "value": "blur(20px) saturate(160%)", "purpose": "Bars, sheets and cards only." },
+      { "name": "bubble-blur", "value": "blur(6px) saturate(180%) brightness(1.08)", "purpose": "Tab bubble." }
+    ],
+    "motion": [
+      { "name": "tab-slide", "value": "spring(damping 16, stiffness 170, mass 0.9)", "purpose": "Tab bubble moves to the selected tab." },
+      { "name": "tab-stretch", "value": "scaleX 1.22 over 140ms ease-out-quad, then spring(damping 9, stiffness 180)", "purpose": "Drop-like stretch while the bubble travels." },
+      { "name": "delete-repeat", "value": "420ms long press, then every 70ms", "purpose": "Keyboard delete repeat." }
+    ],
+    "breakpoints": [
+      { "name": "content-max", "value": "800px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action: bright selected glass with deep kesri text.",
+      "html": "<button class=\"ds-btn-primary\">Search</button>",
+      "css": ".ds-btn-primary { font: 500 15px 'Spline Sans', Inter, system-ui, sans-serif; color: #B9541A; background: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 11px 24px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 4px 14px rgba(60,35,15,0.14); cursor: pointer; transition: opacity .15s; } .ds-btn-primary:hover { background: #fff; } .ds-btn-primary:active { opacity: .8; } .ds-btn-primary:focus-visible { outline: 2px solid #DE6F28; outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary action on resting glass.",
+      "html": "<button class=\"ds-btn-quiet\">Backup</button>",
+      "css": ".ds-btn-quiet { font: 500 15px 'Spline Sans', Inter, system-ui, sans-serif; color: #1E1B18; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 11px 24px; cursor: pointer; } .ds-btn-quiet:hover { background: rgba(255,255,255,0.6); } .ds-btn-quiet:active { opacity: .8; } .ds-btn-quiet:focus-visible { outline: 2px solid #DE6F28; outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter choice; selected chips become bright glass with kesri text.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">SGGS</button><button class=\"ds-chip\">Dasam</button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; padding: 16px; background: #EEE7DF; } .ds-chip { font: 500 14px 'Spline Sans', Inter, system-ui, sans-serif; color: #1E1B18; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 7px 16px; cursor: pointer; } .ds-chip:hover { background: rgba(255,255,255,0.6); } .ds-chip:active { opacity: .75; } .ds-chip:focus-visible { outline: 2px solid #DE6F28; outline-offset: 2px; } .ds-chip-on { color: #B9541A; background: rgba(255,255,255,0.88); box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 4px 14px rgba(60,35,15,0.14); }"
+    },
+    {
+      "name": "Segmented",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Search mode switch (1st chars, word, ang).",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-item ds-seg-on\">1st chars</button><button class=\"ds-seg-item\">Word</button><button class=\"ds-seg-item\">Ang</button></div>",
+      "css": ".ds-seg { display: flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); } .ds-seg-item { flex: 1; font: 500 14px 'Spline Sans', Inter, system-ui, sans-serif; color: #7A716A; background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 9px 0; cursor: pointer; } .ds-seg-item:hover { color: #1E1B18; } .ds-seg-item:focus-visible { outline: 2px solid #DE6F28; outline-offset: 2px; } .ds-seg-on { color: #B9541A; background: rgba(255,255,255,0.88); border-color: rgba(255,255,255,0.75); box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 4px 14px rgba(60,35,15,0.14); }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "52px glass pill typed with the built-in keyboard.",
+      "html": "<input class=\"ds-input\" placeholder=\"ਪਹਿਲੇ ਅੱਖਰ\" />",
+      "css": ".ds-input { box-sizing: border-box; width: 100%; height: 52px; font: 400 19px 'Noto Sans Gurmukhi', sans-serif; color: #2A2420; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 8px 40px 8px 24px; outline: none; } .ds-input::placeholder { color: #7A716A; } .ds-input:hover { background: rgba(255,255,255,0.55); } .ds-input:focus-visible { border-color: #DE6F28; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Frosted panel with soft warm lift.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-gurbani\">ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ</div><div class=\"ds-card-meta\">SGGS · Ang 1</div></div>",
+      "css": ".ds-card { padding: 20px; border-radius: 24px; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 12px 32px rgba(40,24,10,0.08); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); } .ds-card-gurbani { font: 400 19px/30px 'Noto Sans Gurmukhi', sans-serif; color: #2A2420; } .ds-card-meta { font: 400 13px/18px 'Spline Sans', Inter, system-ui, sans-serif; color: #7A716A; }"
+    },
+    {
+      "name": "Liquid Glass Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Floating glass pill with a bright bubble behind the current tab.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-on\" href=\"#\">Home</a><a class=\"ds-tab\" href=\"#\">Search</a><a class=\"ds-tab\" href=\"#\">Favorites</a><a class=\"ds-tab\" href=\"#\">Settings</a></nav>",
+      "css": ".ds-tabs { display: flex; padding: 5px; border-radius: 999px; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); } .ds-tab { flex: 1; text-align: center; padding: 10px 0; font: 400 14px 'Spline Sans', Inter, system-ui, sans-serif; color: #7A716A; text-decoration: none; border-radius: 999px; border: 1px solid transparent; transition: background .2s; } .ds-tab:hover { color: #1E1B18; } .ds-tab:focus-visible { outline: 2px solid #DE6F28; outline-offset: 2px; } .ds-tab-on { color: #1E1B18; background: rgba(255,255,255,0.62); border-color: rgba(255,255,255,0.95); box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), inset 0 -1px 2px rgba(120,80,40,0.10), 0 6px 18px rgba(60,35,15,0.16); }"
+    },
+    {
+      "name": "Gurbani Keyboard Key",
+      "kind": "custom",
+      "refersTo": "keyboard-key",
+      "description": "44px glass key; pressed keys turn to selected glass.",
+      "html": "<div class=\"ds-keys\"><button class=\"ds-key\">ਕ</button><button class=\"ds-key\">ਖ</button><button class=\"ds-key ds-key-on\">ਗ</button></div>",
+      "css": ".ds-keys { display: flex; padding: 8px; background: #EEE7DF; } .ds-key { flex: 1; margin: 3px; height: 44px; font: 400 20px 'Noto Sans Gurmukhi', sans-serif; color: #2A2420; background: rgba(247,243,238,0.86); border: 1px solid rgba(255,255,255,0.75); border-radius: 8px; touch-action: manipulation; user-select: none; cursor: pointer; } .ds-key:active, .ds-key-on { color: #B9541A; background: rgba(255,255,255,0.88); box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 4px 14px rgba(60,35,15,0.14); } .ds-key:focus-visible { outline: 2px solid #DE6F28; outline-offset: 1px; }"
+    },
+    {
+      "name": "Favourite Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Round glass icon button; saved state gets a kesri wash and filled heart.",
+      "html": "<button class=\"ds-icon ds-icon-saved\" aria-label=\"Remove from favourites\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\"><path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\" fill=\"#DE6F28\" stroke=\"#DE6F28\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.75); cursor: pointer; } .ds-icon:hover { background: rgba(255,255,255,0.6); } .ds-icon:active { opacity: .8; } .ds-icon:focus-visible { outline: 2px solid #DE6F28; outline-offset: 2px; } .ds-icon-saved { background: rgba(222,111,40,0.13); border-color: #DE6F28; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Light through glass",
+    "overview": "Gurbani Khoj should feel like morning light coming through a frosted gurdwara window onto warm sand.\nEvery surface is a pane of frosted glass resting on a soft sand ground. One quiet kesri glow sits behind\nthe page, in the top-right and bottom-left corners. Nothing on screen competes with the Gurbani itself:\nthe shabad text is the darkest, clearest thing on the page, and the chrome around it stays pale and\ntranslucent.\n\nThe mood is calm, warm and devotional. It is used in a gurdwara, during kirtan or path, in one hand,\noften in low light. So it stays still and soft, reads clearly at arm's length, and gives the user one\nobvious next action. Kesri is a light, not a paint: it shows up as a glow, as the text on a selected\nitem, and as a thin edge. It never appears as a block of colour.\n\nThe design rejects loud saffron banners and religious clip-art. It rejects near-black solid pill\nbuttons, busy gradients and neon. It also rejects the crowded tiles, badges and promos of typical\nGurbani apps.",
+    "keyCharacteristics": [
+      "Warm sand ground (#EEE7DF) with a faint kesri glow, never a flat white page.",
+      "Frosted, translucent panels with a hairline light edge. On the web they also blur what is behind them.",
+      "Selection is shown as brighter, clearer glass with kesri text, never as a dark or solid fill.",
+      "Gurbani text in Noto Sans Gurmukhi or Noto Sans Devanagari. The interface itself is in light-weight\n  Spline Sans.",
+      "Pills and generous radii everywhere, and spring motion only where it shows where something went."
+    ],
+    "rules": [
+      { "name": "The Kesri Is Light Rule", "body": "Kesri appears as glow, selected text, or a 1px edge. Never fill a button,\nbanner or header with solid kesri.", "section": "colors" },
+      { "name": "The Two Scripts Rule", "body": "Gurmukhi and Devanagari always have different colours (Gurbani versus Hindi\nIndigo), so a reader showing both scripts can tell them apart at a glance.", "section": "colors" },
+      { "name": "The Gurbani Leads Rule", "body": "Gurbani lines are always larger, darker and taller in line-height than the\ninterface text around them.", "section": "typography" },
+      { "name": "The Blur Few Rule", "body": "Only blur large, few surfaces. Never blur each key, tile or row.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do set every page on the sand-and-glow backdrop (`backdrop(theme)`), never a flat colour, in the\n  frosted themes.",
+      "Do show selection with `selectedGlass(theme)` and `theme.onInk` text (#B9541A in light, #F6A866\n  in dark).",
+      "Do keep Gurmukhi (#2A2420) and Hindi (#3F5F8A) in different colours, and let the reading\n  settings decide the script everywhere Gurbani appears, including history.",
+      "Do make touch targets at least 44px, and let a key's or row's Pressable fill its whole cell.",
+      "Do keep blur on bars, sheets and cards only.",
+      "Do use pills (999px) for every control, and 24px corners for cards."
+    ],
+    "donts": [
+      "Don't use solid saffron or kesri banners, headers or full-width buttons, or religious clip-art.",
+      "Don't bring back dark solid pill buttons (#1E1B18 fills) for selection or primary actions in the\n  frosted themes.",
+      "Don't add busy gradients, neon or glowing text. The only gradient is the backdrop's soft glow.",
+      "Don't add badges, promos, ad slots or crowded tile grids.",
+      "Don't put text-label buttons (like \"Open\" or \"Notes\") where tapping the item itself is enough.",
+      "Don't blur each key, chip or list row."
+    ]
+  }
+}
