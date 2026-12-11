@@ -1,7 +1,7 @@
 /** Search Gurbani: first letters, words or ang, typed on the built-in Gurmukhi/Hindi keyboard or the phone's. */
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GurbaniKeyboard } from '@/components/gurbani-keyboard';
@@ -19,6 +19,7 @@ import { resultDetails, type SearchResult } from '@/lib/db/content';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
 import { listShabadHistory, purgeHistory, recordSearch } from '@/lib/db/user';
 import { confirmAction, notify } from '@/lib/dialogs';
+import { plainLine } from '@/lib/gurmukhi/display';
 import { type MatchPosition, type SearchMode } from '@/lib/search/query';
 import { onePerShabad, prefetchSearchIndex, RESULTS_NEED_DETAILS, search } from '@/lib/search/search';
 import { SOURCE_NAMES } from '@/lib/sources';
@@ -31,10 +32,10 @@ const MODES = [
 ] as const satisfies readonly { value: SearchMode; label: string }[];
 
 const POSITIONS = [
-  { value: 'start', label: 'Starts with' },
-  { value: 'anywhere', label: 'Anywhere' },
-  { value: 'exact', label: 'Exact' },
-] as const satisfies readonly { value: MatchPosition; label: string }[];
+  { value: 'start', label: 'Starts with', short: 'Start' },
+  { value: 'anywhere', label: 'Anywhere', short: 'Anywhere' },
+  { value: 'exact', label: 'Exact', short: 'Exact' },
+] as const satisfies readonly { value: MatchPosition; label: string; short: string }[];
 
 /** Placeholders in the ASCII scheme: the keyboard font draws them as Gurmukhi or Hindi. */
 const FONT_PLACEHOLDERS: Record<SearchMode, string> = { 'first-letters': 'rjqq', words: 'rsnw jpqI', ang: '24' };
@@ -47,7 +48,7 @@ const PLAIN_PLACEHOLDERS: Record<SearchMode, string> = {
 const DEBOUNCE_MS = 150;
 /** Translations fetched for the first results (the website reads them over the network). */
 const DETAILS_BATCH = 25;
-const HISTORY_SHOWN = 30;
+const HISTORY_SHOWN = 100;
 const FAB_SIZE = 48;
 const UNICODE_SCRIPT = /[ऀ-ॿ਀-੿]/;
 
@@ -55,7 +56,7 @@ const UNICODE_SCRIPT = /[ऀ-ॿ਀-੿]/;
 function SearchHistory() {
   const theme = useTheme();
   const router = useRouter();
-  const { user } = useAppData();
+  const { user, settings } = useAppData();
   const history = useAsync('shabad-history', () => listShabadHistory(user));
   const { reload } = history;
   useFocusEffect(useCallback(() => reload(), [reload]));
@@ -74,18 +75,29 @@ function SearchHistory() {
         {items.length > 0 ? <Button kind="quiet" isSmall label="Purge history" onPress={purge} /> : null}
       </View>
       {items.length === 0 ? <Txt kind="caption">Shabads you open appear here.</Txt> : null}
-      {items.map((item) => (
-        <Pressable
-          key={`${item.source}:${item.shabad_id}`}
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/shabad/[source]/[id]', params: { source: item.source, id: item.shabad_id, line: String(item.line_id) } })}
-          style={({ pressed }) => [styles.historyRow, glass(theme), { opacity: pressed ? 0.75 : 1 }]}>
-          <GurbaniText line={item.gurmukhi} />
-          <Txt kind="label" color={theme.accent}>
-            {SOURCE_NAMES[item.source].short}
-          </Txt>
-        </Pressable>
-      ))}
+      {items.length > 0 ? (
+        <View style={[styles.historyList, glass(theme)]}>
+          {items.map((item, index) => (
+            <Pressable
+              key={`${item.source}:${item.shabad_id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${plainLine(item.gurmukhi, { hindiScript: false, larivaar: false })}`}
+              onPress={() => router.push({ pathname: '/shabad/[source]/[id]', params: { source: item.source, id: item.shabad_id, line: String(item.line_id) } })}
+              style={({ pressed }) => [
+                styles.historyRow,
+                index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+                pressed && { backgroundColor: theme.accentSoft },
+              ]}>
+              <Text numberOfLines={1} style={[styles.historyLine, { color: theme.gurbani }]}>
+                {plainLine(item.gurmukhi, { hindiScript: false, larivaar: settings.larivaar })}
+              </Text>
+              <Txt kind="label" color={theme.accent}>
+                {SOURCE_NAMES[item.source].short}
+              </Txt>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
@@ -98,6 +110,7 @@ export default function SearchScreen() {
   const [text, setText] = useState(params.q ?? '');
   const [isKeyboardOpen, setKeyboardOpen] = useState(true);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
+  const [areFiltersOpen, setFiltersOpen] = useState(false);
   // A search picked from History arrives as ?q=; adopt it when it changes (state adjusted during render).
   const [seenQ, setSeenQ] = useState(params.q);
   if (params.q !== seenQ) {
@@ -144,6 +157,10 @@ export default function SearchScreen() {
     const next = has ? settings.sources.filter((s) => s !== source) : [...settings.sources, source];
     if (next.length > 0) updateSettings({ sources: next });
   };
+
+  const granthLabel = settings.sources.length === 1 ? SOURCE_NAMES[settings.sources[0]].short : `${settings.sources.length} granths`;
+  const positionLabel = settings.searchMode === 'ang' ? null : POSITIONS.find((p) => p.value === settings.matchPosition)?.short;
+  const filterSummary = positionLabel ? `${granthLabel} · ${positionLabel}` : granthLabel;
 
   const remember = () => recordSearch(user, settings.searchMode, query).catch(() => undefined);
 
@@ -247,23 +264,45 @@ export default function SearchScreen() {
               </Txt>
             </Pressable>
           </View>
-          <Segmented options={MODES} value={settings.searchMode} onChange={(searchMode) => updateSettings({ searchMode })} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
-            {settings.searchMode !== 'ang'
-              ? POSITIONS.map((p) => (
-                  <Chip key={p.value} label={p.label} isSelected={settings.matchPosition === p.value} onPress={() => updateSettings({ matchPosition: p.value })} />
-                ))
-              : null}
-            {settings.searchMode === 'words' ? (
-              <Chip label="Fuzzy" isSelected={settings.fuzzy} onPress={() => updateSettings({ fuzzy: !settings.fuzzy })} />
-            ) : null}
-            <Chip label="Raag / Bani ›" isSelected={false} onPress={() => router.push({ pathname: '/browse/[source]', params: { source: settings.sources[0] ?? 'sggs' } })} />
-          </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
-            {ALL_SOURCES.map((source) => (
-              <Chip key={source} label={SOURCE_NAMES[source].short} isSelected={settings.sources.includes(source)} onPress={() => toggleSource(source)} />
-            ))}
-          </ScrollView>
+          <View style={styles.modeRow}>
+            <View style={styles.modeSegments}>
+              <Segmented options={MODES} value={settings.searchMode} onChange={(searchMode) => updateSettings({ searchMode })} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Search filters"
+              accessibilityState={{ expanded: areFiltersOpen }}
+              onPress={() => setFiltersOpen(!areFiltersOpen)}
+              style={({ pressed }) => [
+                styles.filterButton,
+                areFiltersOpen ? { backgroundColor: theme.ink } : glass(theme),
+                pressed && { opacity: 0.7 },
+              ]}>
+              <Txt kind="caption" numberOfLines={1} color={areFiltersOpen ? theme.onInk : theme.text} style={styles.filterText}>
+                {filterSummary} {areFiltersOpen ? '⌃' : '⌄'}
+              </Txt>
+            </Pressable>
+          </View>
+          {areFiltersOpen ? (
+            <View style={[styles.filterPanel, glass(theme)]}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+                {settings.searchMode !== 'ang'
+                  ? POSITIONS.map((p) => (
+                      <Chip key={p.value} label={p.label} isSelected={settings.matchPosition === p.value} onPress={() => updateSettings({ matchPosition: p.value })} />
+                    ))
+                  : null}
+                {settings.searchMode === 'words' ? (
+                  <Chip label="Fuzzy" isSelected={settings.fuzzy} onPress={() => updateSettings({ fuzzy: !settings.fuzzy })} />
+                ) : null}
+                <Chip label="Raag / Bani ›" isSelected={false} onPress={() => router.push({ pathname: '/browse/[source]', params: { source: settings.sources[0] ?? 'sggs' } })} />
+              </ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+                {ALL_SOURCES.map((source) => (
+                  <Chip key={source} label={SOURCE_NAMES[source].short} isSelected={settings.sources.includes(source)} onPress={() => toggleSource(source)} />
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
         </View>
         <View style={styles.body}>
           {renderBody()}
@@ -321,11 +360,18 @@ const styles = StyleSheet.create({
   },
   fabText: { fontSize: 18, fontWeight: '700' },
   chips: { gap: Spacing.two, paddingVertical: 2 },
+  modeRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  modeSegments: { flex: 1, minWidth: 0 },
+  filterButton: { height: 44, maxWidth: 140, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  filterText: { fontWeight: '600' },
+  filterPanel: { gap: Spacing.two, padding: Spacing.two, borderRadius: Radius.large - 4 },
   body: { flex: 1 },
   count: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   result: { marginHorizontal: Spacing.three, marginBottom: Spacing.two, padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
   history: { padding: Spacing.three, gap: Spacing.two },
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' },
   row: { flexDirection: 'row', gap: Spacing.one },
-  historyRow: { padding: Spacing.three, gap: 4, borderRadius: Radius.large - 4 },
+  historyList: { borderRadius: Radius.large - 4, overflow: 'hidden' },
+  historyRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.three, minHeight: 46 },
+  historyLine: { flex: 1, fontFamily: GurbaniFonts.gurmukhi, fontSize: 18, lineHeight: 26 },
 });
