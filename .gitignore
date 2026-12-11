@@ -51,3 +51,4 @@ example
 /public/sqlite.worker.js
 /public/sql-wasm-httpvfs.wasm
 /public/sqljs/
+/public/search/

@@ -1,6 +1,6 @@
 /** Search Gurbani: first letters, words or ang, typed on the built-in Gurmukhi/Hindi keyboard or the phone's. */
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,12 +12,12 @@ import { GurbaniFonts, MaxContentWidth, Radius, Spacing } from '@/constants/them
 import { useAsync, useDebounced } from '@/hooks/use-async';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useTheme } from '@/hooks/use-theme';
-import type { SearchResult } from '@/lib/db/content';
+import { resultDetails, type SearchResult } from '@/lib/db/content';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
 import { listSearchHistory, purgeHistory, recordSearch } from '@/lib/db/user';
 import { confirmAction, notify } from '@/lib/dialogs';
 import { toGurmukhi, type MatchPosition, type SearchMode } from '@/lib/search/query';
-import { onePerShabad, search } from '@/lib/search/search';
+import { onePerShabad, prefetchSearchIndex, RESULTS_NEED_DETAILS, search } from '@/lib/search/search';
 import { SOURCE_NAMES } from '@/lib/sources';
 import { useAppData } from '@/providers/app-data';
 
@@ -41,7 +41,9 @@ const PLAIN_PLACEHOLDERS: Record<SearchMode, string> = {
   ang: 'Ang number, e.g. 24',
 };
 
-const DEBOUNCE_MS = 250;
+const DEBOUNCE_MS = 150;
+/** Translations fetched for the first results (the website reads them over the network). */
+const DETAILS_BATCH = 25;
 const HISTORY_SHOWN = 30;
 const UNICODE_SCRIPT = /[ऀ-ॿ਀-੿]/;
 
@@ -117,6 +119,18 @@ export default function SearchScreen() {
     { keepPrevious: true },
   );
 
+  // the website downloads its search index once; start now so the first search is quick
+  const sourcesKey = settings.sources.join(',');
+  useEffect(() => prefetchSearchIndex(sourcesKey.split(',') as SourceId[]), [sourcesKey]);
+
+  // the website's results arrive without translations; fetch them for the lines on screen first
+  const detailIds = RESULTS_NEED_DETAILS ? (results.data ?? []).slice(0, DETAILS_BATCH).map((r) => r.id) : [];
+  const details = useAsync(detailIds.length ? `details:${detailIds.join(',')}` : null, async () => {
+    const rows = await resultDetails(content, detailIds);
+    return new Map(rows.map((r) => [r.id, r]));
+  });
+  const englishOf = (item: SearchResult): string | null => item.en ?? details.data?.get(item.id)?.en ?? null;
+
   const toggleSource = (source: SourceId) => {
     const has = settings.sources.includes(source);
     const next = has ? settings.sources.filter((s) => s !== source) : [...settings.sources, source];
@@ -161,9 +175,9 @@ export default function SearchScreen() {
             onPress={() => openResult(item)}
             style={({ pressed }) => [styles.result, { borderBottomColor: theme.border, backgroundColor: pressed ? theme.backgroundSelected : 'transparent' }]}>
             <GurbaniText line={item.gurmukhi} />
-            {item.en ? (
+            {englishOf(item) ? (
               <Txt kind="caption" numberOfLines={2} color={theme.translationEnglish}>
-                {item.en}
+                {englishOf(item)}
               </Txt>
             ) : null}
             <Txt kind="label" color={theme.accent}>

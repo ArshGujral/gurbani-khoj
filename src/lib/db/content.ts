@@ -131,6 +131,12 @@ export function shabadsWithLabel(db: Db, source: SourceId, kind: 'raag' | 'autho
   );
 }
 
+/** Transliteration and English of search results (the website's search index holds Gurbani only). */
+export function resultDetails(db: Db, ids: readonly number[]): Promise<{ id: number; translit: string | null; en: string | null }[]> {
+  if (ids.length === 0) return Promise.resolve([]);
+  return db.getAllAsync(`SELECT id, translit, en FROM lines WHERE id IN (${ids.map(() => '?').join(', ')}) ORDER BY id`, [...ids]);
+}
+
 /** Raag and writer of the given lines (by row id), for grouping saved shabads. */
 export function lineLabels(db: Db, lineIds: readonly number[]): Promise<{ id: number; raag: string | null; author: string | null }[]> {
   if (lineIds.length === 0) return Promise.resolve([]);

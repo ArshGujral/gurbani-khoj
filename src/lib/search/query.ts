@@ -87,11 +87,8 @@ export function buildFirstLettersQuery(req: SearchRequest): SqlQuery {
       : req.position === 'start'
         ? // range scan on the (source, first_letters) index
           { clause: "l.first_letters >= ? AND l.first_letters < ?", params: [letters, `${letters}￿`] }
-        : // the subquery reads only the (source, first_letters) index, never the full rows
-          {
-            clause: `l.id IN (SELECT x.id FROM lines x WHERE x.source = l.source AND x.first_letters LIKE ? ESCAPE '\\')`,
-            params: [`%${likeLiteral(letters)}%`],
-          };
+        : // a plain LIKE; a correlated IN-subquery here re-ran for every line (minutes on several granths)
+          { clause: "l.first_letters LIKE ? ESCAPE '\\'", params: [`%${likeLiteral(letters)}%`] };
   return {
     sql: `SELECT ${RESULT_COLUMNS} FROM lines l WHERE ${src.clause} AND ${match.clause} ORDER BY ${SOURCE_ORDER}, l.id LIMIT ?`,
     params: [...src.params, ...match.params, clampLimit(req.limit)],
