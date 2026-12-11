@@ -4,21 +4,43 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import { Loading, Message, Screen } from '@/components/ui';
+import { LogoMark } from '@/components/logo-mark';
+import { Message, Screen, Txt } from '@/components/ui';
 import { useSchemeName, useTheme } from '@/hooks/use-theme';
+import { hideWebSplash } from '@/lib/web-splash';
 import { AppDataProvider } from '@/providers/app-data';
 
 SplashScreen.preventAutoHideAsync();
 
+/** While Gurbani opens: the logo plays its intro, then breathes until the app is ready. */
 function StartupScreen({ error }: { error?: string }) {
+  const theme = useTheme();
+  useEffect(() => {
+    // an error must be seen, so the website's splash steps aside for it
+    if (error) hideWebSplash();
+  }, [error]);
   return (
     <Screen>
-      {error ? <Message isError title="Could not open Gurbani" detail={error} /> : <Loading />}
+      {error ? (
+        <Message isError title="Could not open Gurbani" detail={error} />
+      ) : (
+        <View style={startup.center} role="status" aria-label="Opening Gurbani Khoj">
+          <LogoMark width={168} isAnimated />
+          <Txt style={startup.word}>
+            Gurbani <Txt style={startup.word} color={theme.accentText}>Khoj</Txt>
+          </Txt>
+        </View>
+      )}
     </Screen>
   );
 }
+
+const startup = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingBottom: 48 },
+  word: { fontSize: 30, fontWeight: '300', letterSpacing: -0.5 },
+});
 
 /**
  * On the website the page behind the app takes the theme's background, so the phone's status bar and
@@ -38,6 +60,7 @@ function ThemedStack() {
   const scheme = useSchemeName();
   const palette = useTheme();
   usePageBackground(palette.background);
+  useEffect(hideWebSplash, []);
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,

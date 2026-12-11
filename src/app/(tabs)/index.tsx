@@ -3,6 +3,7 @@ import { useRouter, type Href } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LogoMark } from '@/components/logo-mark';
 import { TileIcon, type TileIconName } from '@/components/tile-icon';
 import { Backdrop, SectionTitle, Txt } from '@/components/ui';
 import { glass, softShadow } from '@/constants/glass';
@@ -145,9 +146,12 @@ export default function HomeScreen() {
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Spacing.five + tabBarSpace }]}>
         <View style={styles.header}>
-          <Txt style={styles.logo}>
-            Gurbani <Txt style={styles.logo} color={theme.accentText}>Khoj</Txt>
-          </Txt>
+          <View style={styles.brand}>
+            <LogoMark width={60} />
+            <Txt style={styles.logo}>
+              Gurbani <Txt style={styles.logo} color={theme.accentText}>Khoj</Txt>
+            </Txt>
+          </View>
           <Txt kind="caption">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</Txt>
         </View>
         <UpcomingEvents />
@@ -173,8 +177,9 @@ const styles = StyleSheet.create({
   outer: { flex: 1 },
   screen: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   content: { paddingBottom: Spacing.five },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   header: { paddingHorizontal: Spacing.three + 4, paddingTop: Spacing.four },
-  logo: { fontSize: 46, lineHeight: 54, fontWeight: '300', letterSpacing: -1.4 },
+  logo: { fontSize: 40, lineHeight: 48, fontWeight: '300', letterSpacing: -1.2 },
   events: { marginHorizontal: Spacing.three, marginTop: Spacing.four, padding: Spacing.three + 4, borderRadius: Radius.large, gap: Spacing.two },
   eventsHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   dot: { width: 8, height: 8, borderRadius: 4 },
