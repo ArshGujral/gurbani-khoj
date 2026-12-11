@@ -69,6 +69,8 @@ function SearchHistory() {
   };
 
   const items = (history.data ?? []).slice(0, HISTORY_SHOWN);
+  // one line per shabad: Hindi only when Hindi alone is chosen; with both scripts, Gurmukhi
+  const isHindi = settings.shabadLanguage === 'hindi';
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.history}>
       <View style={styles.historyHeader}>
@@ -89,8 +91,10 @@ function SearchHistory() {
                 index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
                 pressed && { backgroundColor: theme.accentSoft },
               ]}>
-              <Text numberOfLines={1} style={[styles.historyLine, { color: theme.gurbani }]}>
-                {plainLine(item.gurmukhi, { hindiScript: false, larivaar: settings.larivaar })}
+              <Text
+                numberOfLines={1}
+                style={[styles.historyLine, isHindi ? { fontFamily: GurbaniFonts.devanagari, color: theme.hindi } : { color: theme.gurbani }]}>
+                {plainLine(item.gurmukhi, { hindiScript: isHindi, larivaar: settings.larivaar })}
               </Text>
               <Txt kind="label" color={theme.accent}>
                 {SOURCE_NAMES[item.source].short}
