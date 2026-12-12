@@ -297,7 +297,8 @@ export default function SearchScreen() {
     remember();
   };
 
-  const type = (next: string) => {
+  // an updater, so two keys typed in the same instant (two thumbs) both land
+  const type = (next: string | ((current: string) => string)) => {
     setText(next);
     setFiltersOpen(false);
   };
@@ -458,7 +459,7 @@ export default function SearchScreen() {
               key={settings.searchMode === 'ang' ? 'numeric' : 'letters'}
               language={settings.keyboardLanguage}
               isNumeric={settings.searchMode === 'ang'}
-              onKey={(k) => type(text + k)}
+              onKey={(k) => type((t) => t + k)}
               onBackspace={() => setText((t) => [...t].slice(0, -1).join(''))}
               onSubmit={submit}
               onToggleLanguage={() => updateSettings({ keyboardLanguage: settings.keyboardLanguage === 'hindi' ? 'gurmukhi' : 'hindi' })}
