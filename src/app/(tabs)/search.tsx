@@ -1,5 +1,5 @@
 /** Search Gurbani: first letters, words or ang, typed on the built-in Gurmukhi/Hindi keyboard or the phone's. */
-import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +18,6 @@ import { useAsync, useDebounced } from '@/hooks/use-async';
 import { useLoadedFont } from '@/hooks/use-font';
 import { useScript } from '@/hooks/use-script';
 import { useTheme } from '@/hooks/use-theme';
-import { useReportTyping } from '@/hooks/use-typing-mode';
 import { resultDetails, type SearchResult } from '@/lib/db/content';
 import { ALL_SOURCES, type SourceId } from '@/lib/db/types';
 import { listFavorites, listShabadHistory, purgeHistory, recordSearch } from '@/lib/db/user';
@@ -219,7 +218,6 @@ export default function SearchScreen() {
   const theme = useTheme();
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
-  const isFocused = useIsFocused();
   const { text: inScript } = useScript();
   const { content, user, settings, updateSettings } = useAppData();
   const params = useLocalSearchParams<{ q?: string }>();
@@ -238,7 +236,6 @@ export default function SearchScreen() {
   const isBuiltin = settings.builtinKeyboard;
   const usesKeyboardFont = isBuiltin && keyboardFont !== null && !UNICODE_SCRIPT.test(text);
   const isBuiltinOpen = isBuiltin && isKeyboardOpen;
-  useReportTyping(isBuiltinOpen && isFocused);
 
   const key = query ? JSON.stringify([query, settings.searchMode, settings.matchPosition, settings.fuzzy, settings.sources, settings.onePerShabad, settings.maxHits]) : null;
   const results = useAsync(
@@ -455,16 +452,19 @@ export default function SearchScreen() {
           <ReadingSettings />
         </SettingsSheet>
         {isBuiltinOpen ? (
-          <GurbaniKeyboard
-            key={settings.searchMode === 'ang' ? 'numeric' : 'letters'}
-            language={settings.keyboardLanguage}
-            isNumeric={settings.searchMode === 'ang'}
-            onKey={(k) => type(text + k)}
-            onBackspace={() => setText((t) => [...t].slice(0, -1).join(''))}
-            onSubmit={submit}
-            onToggleLanguage={() => updateSettings({ keyboardLanguage: settings.keyboardLanguage === 'hindi' ? 'gurmukhi' : 'hindi' })}
-            onHide={() => setKeyboardOpen(false)}
-          />
+          // on the website the tab bar floats at the bottom: the keyboard sits just above it, with a gap
+          <View style={tabBarSpace > 0 && { paddingBottom: tabBarSpace + Spacing.two }}>
+            <GurbaniKeyboard
+              key={settings.searchMode === 'ang' ? 'numeric' : 'letters'}
+              language={settings.keyboardLanguage}
+              isNumeric={settings.searchMode === 'ang'}
+              onKey={(k) => type(text + k)}
+              onBackspace={() => setText((t) => [...t].slice(0, -1).join(''))}
+              onSubmit={submit}
+              onToggleLanguage={() => updateSettings({ keyboardLanguage: settings.keyboardLanguage === 'hindi' ? 'gurmukhi' : 'hindi' })}
+              onHide={() => setKeyboardOpen(false)}
+            />
+          </View>
         ) : null}
       </View>
     </SafeAreaView>

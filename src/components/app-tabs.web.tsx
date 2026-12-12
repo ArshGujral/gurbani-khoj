@@ -3,7 +3,7 @@
  * Liquid glass: a frosted bar with a clear, bright glass bubble behind the current tab. When the tab
  * changes, the bubble slides over with a spring and stretches a little while it moves, like a drop.
  * The bar floats over the screen, so the page runs behind its glass right to the bottom edge.
- * The bar steps aside while the built-in Gurbani keyboard is open, so the keyboard owns the bottom.
+ * The bar stays while the built-in Gurbani keyboard is open; the keyboard sits just above it.
  */
 import { usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
@@ -15,7 +15,6 @@ import { glass, softShadow } from '@/constants/glass';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { TabBarSpaceContext } from '@/hooks/use-tab-bar-space';
 import { useSchemeName, useTheme } from '@/hooks/use-theme';
-import { useIsTyping } from '@/hooks/use-typing-mode';
 
 const TABS = [
   { name: 'index', href: '/', label: 'Home' },
@@ -102,8 +101,6 @@ export default function AppTabs() {
   const slotWidth = barWidth > 0 ? (barWidth - BAR_PADDING * 2) / TABS.length : 0;
   const bubble = useBubble(index, slotWidth);
 
-  const isTyping = useIsTyping();
-  // a hidden bar measures 0 wide; keep the last width so the bubble stays put
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     if (width > 0) setBarWidth(width);
@@ -112,13 +109,13 @@ export default function AppTabs() {
 
   return (
     <Tabs style={styles.root}>
-      <TabBarSpaceContext.Provider value={isTyping ? 0 : barHeight + bottomGap}>
+      <TabBarSpaceContext.Provider value={barHeight + bottomGap}>
         <TabSlot style={styles.slot} />
       </TabBarSpaceContext.Provider>
       <TabList
         onLayout={onLayout}
         role="tablist"
-        style={[isTyping && styles.hidden, styles.bar, glass(theme, false, true), softShadow, { bottom: bottomGap }]}>
+        style={[styles.bar, glass(theme, false, true), softShadow, { bottom: bottomGap }]}>
         {slotWidth > 0 ? (
           <Animated.View
             pointerEvents="none"
@@ -162,7 +159,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     borderWidth: 1,
   },
-  hidden: { display: 'none' },
   // 44px tall touch targets
   button: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   label: { fontSize: 14 },
