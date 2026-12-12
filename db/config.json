@@ -1,0 +1,9 @@
+{
+  "serverMode": "chunked",
+  "requestChunkSize": 65536,
+  "databaseLengthBytes": 149749760,
+  "serverChunkSize": 10485760,
+  "urlPrefix": "gurbani.db.",
+  "suffixLength": 3,
+  "cacheBust": "15b1c707cef2e432"
+}

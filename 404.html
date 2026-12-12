@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gurbani Khoj</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="/gurbani-khoj/favicon.ico"/><link rel="preload" href="/gurbani-khoj/_expo/static/css/global-87fd0564cfa78f37afcb8d7603e15d75.css" as="style">
+<link rel="stylesheet" href="/gurbani-khoj/_expo/static/css/global-87fd0564cfa78f37afcb8d7603e15d75.css">    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Gurbani Khoj" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#EEE7DF" />
+    <style>html,body{background-color:#EEE7DF}</style>
+    <link rel="apple-touch-icon" href="/gurbani-khoj/apple-touch-icon.png" />
+    <link rel="manifest" href="/gurbani-khoj/manifest.webmanifest" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/favorites-275bb40df0f928e8c93576db7dcf7092.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/gutka-d0c499e2f64ec8a413ec765bc5917cdd.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/index-08ae0a7f8b53a8314de841e0750c07ee.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/index-610ba473da1bc6358ae087c9b7ff66d0.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/index-769ba8baca871401b18ef73b0bc3780d.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/index-e6fe2e54257e5668ae07219db46ead12.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/search-80d7d4dbee782d4b97af95feaf2e3965.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/_layout-138d144113eafa08c80e491764a85e88.js" />
+    <link rel="preload" as="script" href="/gurbani-khoj/_expo/static/js/web/_layout-c0d5e7be15a0bc404baca1e0fdf85058.js" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/gurbani-khoj/assets/assets/fonts/AmarLipi.961bc7fe8af05d91e827bc0494598175.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/gurbani-khoj/assets/assets/fonts/GurbaniHindi.5c21a195cddb27fdb9b086b8400e0d83.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/gurbani-khoj/assets/assets/fonts/GurbaniLipi.ef5b19d876b9bd4fd76dc2706ccaad01.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/gurbani-khoj/assets/node_modules/@expo-google-fonts/noto-sans-devanagari/400Regular/NotoSansDevanagari_400Regular.c8be130b065cd36139aa442e6a2ebb56.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/gurbani-khoj/assets/node_modules/@expo-google-fonts/noto-sans-gurmukhi/400Regular/NotoSansGurmukhi_400Regular.1fc899121c87fba5e950461f0caa8e74.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/gurbani-khoj/assets/node_modules/@expo-google-fonts/noto-sans-gurmukhi/700Bold/NotoSansGurmukhi_700Bold.58697f50a4ac0ec92d703707bc6759bf.ttf" />
+    <link rel="preload" as="script" href="/gurbani-khoj/sqljs/sql-wasm.js" />
+    <link rel="preload" as="fetch" crossorigin href="/gurbani-khoj/sqljs/sql-wasm.wasm" />
+    <link rel="prefetch" href="/gurbani-khoj/sqlite.worker.js" />
+    <link rel="prefetch" href="/gurbani-khoj/sql-wasm-httpvfs.wasm" />
+    <link rel="prefetch" href="/gurbani-khoj/db/config.json" />
+    <link rel="prefetch" href="/gurbani-khoj/search-index/sggs.9ba7d3e73a67.txt" />
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/gurbani-khoj/sw.js', { scope: '/gurbani-khoj/' }).catch(function () {});
+        });
+      }
+    </script>
+      <style>
+      #gk-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:48px;background:#EEE7DF;transition:opacity .35s ease}
+      #gk-splash.gk-hide{opacity:0;pointer-events:none}
+      .gk-m{position:relative;width:168px;height:133px}
+      .gk-m img,.gk-book{position:absolute;left:0;top:0;width:100%;height:100%}
+      .gk-book{animation:gk-drop .52s cubic-bezier(.22,1,.36,1) both}
+      .gk-cr,.gk-pr{transform-origin:50% 98%;backface-visibility:visible}
+      .gk-cr{animation:gk-swing .82s .48s cubic-bezier(.65,0,.35,1) both}
+      .gk-pr{animation:gk-swing .82s .6s cubic-bezier(.65,0,.35,1) both}
+      .gk-s{position:absolute;left:81px;top:104px;width:6px;height:6px;border-radius:3px;background:#EA8826;opacity:0;animation:gk-spark .9s 1.15s cubic-bezier(.33,1,.68,1) both}
+      .gk-onk{animation:gk-pop .64s 1.18s cubic-bezier(.34,1.56,.64,1) both,gk-float 3.2s 1.9s ease-in-out infinite}
+      .gk-arc{transform-origin:50% 98%;animation:gk-arc .72s 1.42s cubic-bezier(.34,1.4,.64,1) both,gk-breathe 3.2s 2.2s ease-in-out infinite}
+      .gk-w{margin:0;font:300 30px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.5px;color:#1E1B18;animation:gk-word .7s 1.6s cubic-bezier(.22,1,.36,1) both}
+      .gk-w span{color:#A84B14;font-weight:400}
+      @keyframes gk-drop{from{opacity:0;transform:translateY(-30px) scale(.9)}}
+      @keyframes gk-swing{from{transform:perspective(700px) rotateY(180deg)}to{transform:perspective(700px) rotateY(0deg)}}
+      @keyframes gk-spark{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1;transform:translate(calc(var(--dx) * .25),calc(var(--dy) * .25)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+      @keyframes gk-pop{0%{opacity:0;transform:translateY(42px) scale(.25)}30%{opacity:1}100%{opacity:1;transform:none}}
+      @keyframes gk-float{50%{transform:translateY(-3px)}}
+      @keyframes gk-arc{0%{opacity:0;transform:scale(.35) rotate(-14deg)}40%{opacity:1}100%{opacity:1;transform:none}}
+      @keyframes gk-breathe{50%{opacity:.7}}
+      @keyframes gk-word{from{opacity:0;transform:translateY(10px)}}
+      @media (prefers-reduced-motion:reduce){#gk-splash *{animation:none!important}}
+    </style>
+  </head>
+
+  <body>
+    <div id="gk-splash" role="status" aria-label="Opening Gurbani Khoj">
+      <div class="gk-m">
+        <img class="gk-arc" src="/gurbani-khoj/logo/arc.png" alt="" />
+        <div class="gk-book">
+          <img src="/gurbani-khoj/logo/pages-left.png" alt="" />
+          <img src="/gurbani-khoj/logo/covers-left.png" alt="" />
+          <img class="gk-pr" src="/gurbani-khoj/logo/pages-right.png" alt="" />
+          <img class="gk-cr" src="/gurbani-khoj/logo/covers-right.png" alt="" />
+        </div>
+        <i class="gk-s" style="--dx:-34px;--dy:-60px"></i><i class="gk-s" style="--dx:-15px;--dy:-81px"></i><i class="gk-s" style="--dx:3px;--dy:-92px"></i><i class="gk-s" style="--dx:20px;--dy:-74px"></i><i class="gk-s" style="--dx:37px;--dy:-55px"></i>
+        <img class="gk-onk" src="/gurbani-khoj/logo/onkar.png" alt="" />
+      </div>
+      <p class="gk-w">Gurbani <span>Khoj</span></p>
+    </div>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/gurbani-khoj/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js" defer></script><script src="/gurbani-khoj/_expo/static/js/web/__common-3605e4358f90c1b59dd3e964c1dd7308.js" defer></script><script src="/gurbani-khoj/_expo/static/js/web/entry-e6997f3cf5a8813c1597a16f1b8e3721.js" defer></script>
+</body>
+</html>
